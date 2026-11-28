@@ -41,7 +41,8 @@ try {
   }
   // Compare the static-image wrapper with the named interactive group using native AX data.
   for(const baseline of [true,false]) {
-    const page=await browser.newPage({viewport:{width:1280,height:900}});
+    const context=await browser.newContext({viewport:{width:1280,height:900}});
+    const page=await context.newPage();
     const errors=[],unexpected=[];
     let pauseRefs=false,releaseRefs,refsPaused,pauseCases=false,releaseCases,casesPaused,rejectCases=false,caseRequests=0,unwrappedDetails=false,ignoreHashNavigation=false;
     page.on('pageerror',e=>errors.push(e.message));
@@ -2054,7 +2055,7 @@ try {
       console.log('PASS: named group exposes all case/source buttons; native Tab, Enter/Space inspection and Tab exit work at 320/768/1280px.');
     }
     assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
-    await page.close();
+    await context.close();
   }
   const touch=await browser.newPage({viewport:{width:320,height:900},hasTouch:true});
   const touchUnexpected=[],touchErrors=[];touch.on('pageerror',e=>touchErrors.push(e.message));
