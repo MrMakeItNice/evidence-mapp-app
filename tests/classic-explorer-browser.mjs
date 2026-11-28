@@ -28,13 +28,13 @@ try {
     const initial=await mobile.evaluate(()=>visualViewport.scale),session=await mobile.context().newCDPSession(mobile);
     await session.send('Input.synthesizePinchGesture',{x:box.x+box.width/2,y:box.y+box.height/4,scaleFactor:1.5,relativeSpeed:400,gestureSourceType:'touch'});
     await mobile.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-    if(baselinePinch)assert.equal(await mobile.evaluate(()=>visualViewport.scale),initial,'baseline touch-action none blocks native pinch magnification');
-    else{
-      const cx=box.x+box.width/2,cy=box.y+box.height/4;
-      const send=async(type,distance)=>{await session.send('Input.dispatchTouchEvent',{type,touchPoints:distance?[{id:11,x:cx-distance,y:cy},{id:12,x:cx+distance,y:cy}]:[]});await mobile.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))};
-      if(await mobile.evaluate(()=>visualViewport.scale)<=initial*1.01){await send('touchStart',35);for(const distance of [45,60,80,100])await send('touchMove',distance);await send('touchEnd',0)}
-      const actual=await mobile.evaluate(()=>visualViewport.scale);assert.ok(actual>initial*1.01,'native touch sequence magnifies browser viewport: '+JSON.stringify({initial,actual}));
-    }
+    const cx=box.x+box.width/2,cy=box.y+box.height/4;
+    const send=async(type,distance)=>{await session.send('Input.dispatchTouchEvent',{type,touchPoints:distance?[{id:11,x:cx-distance,y:cy},{id:12,x:cx+distance,y:cy}]:[]});await mobile.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))};
+    await send('touchStart',35);for(const distance of [45,60,80,100])await send('touchMove',distance);await send('touchEnd',0);
+    const actual=await mobile.evaluate(()=>visualViewport.scale);
+    if(baselinePinch)assert.equal(actual,initial,'baseline none blocks the explicit two-finger viewport magnification');
+    else assert.ok(actual>initial*1.01,'native touch sequence magnifies browser viewport: '+JSON.stringify({initial,actual}));
+    console.log('Native mobile pinch scale: '+JSON.stringify({baselinePinch,initial,actual}));
     assert.equal(await mobile.locator('#graph').innerHTML(),cards);assert.equal(new URL(mobile.url()).hash,hash);assert.equal(requests,beforeRequests);assert.equal(await mobile.evaluate(()=>localStorage.length),0);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
     console.log('PASS: '+(baselinePinch?'baseline none blocks':'pinch-zoom permits')+' native browser-injected touch pinch viewport magnification over the diagram without evidence/hash/request/storage changes.');
     await mobile.close();
@@ -2020,6 +2020,7 @@ try {
   const touchBox=await touch.locator('#graph').boundingBox(),tx=touchBox.x+12,ty=touchBox.y+12;
   const touchSession=await touch.context().newCDPSession(touch);
   const sendTouches=async(type,points)=>{await touchSession.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([id,x,y])=>({id,x,y}))});await touch.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))};
+  await touch.evaluate(()=>{window.diagramTouchCancels=0;document.querySelector('#graph').addEventListener('pointercancel',e=>{if(e.isTrusted)window.diagramTouchCancels++})});
   await sendTouches('touchStart',[[1,tx,ty]]);
   await sendTouches('touchMove',[[1,tx+10,ty+5]]);
   const primaryView=(await touch.locator('#graph').getAttribute('viewBox')).split(' ').map(Number);
@@ -2029,11 +2030,15 @@ try {
   assert.deepEqual((await touch.locator('#graph').getAttribute('viewBox')).split(' ').map(Number),primaryView,'second touch does not take over active pan');
   await sendTouches('touchMove',[[1,tx+20,ty+10],[2,tx+80,ty+40]]);
   const continued=(await touch.locator('#graph').getAttribute('viewBox')).split(' ').map(Number);
-  assert.ok(Math.abs(continued[0]-2*primaryView[0])<1e-8,'original primary touch keeps its pan origin: '+JSON.stringify({primaryView,continued}));
+  assert.deepEqual(continued,primaryView,'browser pinch takeover stops the diagram drag');
+  assert.ok(await touch.evaluate(()=>window.diagramTouchCancels)>0,'native browser pointer cancellation reaches the drag handler');
   await sendTouches('touchEnd',[]);
   assert.equal(await touch.locator('#graph').innerHTML(),touchCards);assert.equal(new URL(touch.url()).hash,touchHash);
   await touch.locator('#resetView').tap();
-  console.log('PASS: browser-injected primary touch pans; a second touch cannot take over and the original touch continues from its own origin, retaining evidence/case identity.');
+  const freshBox=await touch.locator('#graph').boundingBox();
+  await sendTouches('touchStart',[[3,freshBox.x+12,freshBox.y+12]]);await sendTouches('touchMove',[[3,freshBox.x+32,freshBox.y+22]]);
+  assert.notEqual((await touch.locator('#graph').getAttribute('viewBox')).split(' ').map(Number)[0],0,'fresh single-finger drag works after browser cancellation');await sendTouches('touchEnd',[]);await touch.locator('#resetView').tap();
+  console.log('PASS: browser-injected single touch pans; two-finger browser takeover triggers trusted pointercancel and stops stale diagram movement; a fresh single-finger drag and Reset recover while evidence/case identity stay intact.');
   await touch.locator('#panTools summary').tap();
   for(const [id,x,y] of [['panRight',76,0],['panDown',76,52],['panLeft',0,52],['panUp',0,0]]) {
     await touch.locator('#'+id).tap();
