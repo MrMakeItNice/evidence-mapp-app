@@ -1040,6 +1040,37 @@ try {
       assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),draftStorageKey),deleteFixtures,'failed delete preserves every draft');
       await page.evaluate(({key,value})=>{Storage.prototype.setItem=window.fixtureSetItem;delete window.fixtureSetItem;localStorage.setItem(key,value)},{key:draftStorageKey,value:previousDrafts});
       await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
+      const writer=await page.context().newPage();
+      await writer.route('**/*',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Isolated storage writer fixture</title>'}));
+      await writer.goto('https://classic.example/storage-writer-fixture');
+      const changedLists=[
+        [{type:'case',title:'Other tab addition',custom:{preserve:true}},...deleteFixtures],
+        deleteFixtures.slice(1),[...deleteFixtures].reverse(),
+        deleteFixtures.map((d,i)=>i===1?{...d,notes:'Other tab edit',custom:{preserve:true}}:d)
+      ];
+      for(const width of [320,768,1280])for(const [index,changed] of changedLists.entries()) {
+        await page.setViewportSize({width,height:900});
+        await page.evaluate(({key,drafts})=>localStorage.setItem(key,JSON.stringify(drafts)),{key:draftStorageKey,drafts:deleteFixtures});
+        await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
+        await page.locator('#newCase').click();await page.locator('#draftTitle').fill('Keep unfinished stale-delete title');await page.locator('#draftNotes').fill('Keep unfinished stale-delete notes');
+        const graph=await page.locator('#graph').innerHTML(),view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,requests=caseRequests;
+        const bytes=JSON.stringify(changed);
+        await writer.evaluate(({key,bytes})=>localStorage.setItem(key,bytes),{key:draftStorageKey,bytes});
+        const stale=page.getByRole('button',{name:'Delete draft: Middle deletion fixture',exact:true});
+        await stale.press(index%2?'Space':'Enter');
+        assert.equal(await page.evaluate(key=>localStorage.getItem(key),draftStorageKey),bytes,'stale row action preserves exact newer storage bytes');
+        assert.equal(await page.locator('#draftList button').count(),changed.length,'newer list is rendered for review');
+        assert.equal(await page.locator('#draftStatus').textContent(),'Saved drafts changed since this list was shown. Nothing was deleted. Review the refreshed list before deleting.');
+        assert.equal(await page.locator('#exportDrafts').evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'stale control removal gives a stable visible keyboard focus destination');
+        assert.ok(await page.locator('#draftStatus').evaluate(el=>el.scrollWidth<=el.clientWidth&&el.getBoundingClientRect().right<=innerWidth),'refresh guidance wraps');
+        assert.equal(await page.locator('#draftTitle').inputValue(),'Keep unfinished stale-delete title');assert.equal(await page.locator('#draftNotes').inputValue(),'Keep unfinished stale-delete notes');
+        assert.equal(await page.locator('#graph').innerHTML(),graph);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);
+        await page.getByRole('button',{name:'Delete draft: Middle deletion fixture',exact:true}).press('Enter');
+        assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),draftStorageKey),changed.filter(d=>d.title!=='Middle deletion fixture'),'reviewed fresh action removes only intended draft and retains newer metadata');
+      }
+      await writer.close();
+      await page.evaluate(({key,value})=>localStorage.setItem(key,value),{key:draftStorageKey,value:previousDrafts});await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
+      console.log('PASS: actual same-origin second-tab additions, removal, reordering and edits reject stale Enter/Space deletion at 320/768/1280px; exact newer bytes survive, refreshed rows/status and visible Export focus replace the stale control, unfinished text/graph/view/hash/requests remain, and a fresh reviewed delete removes only the intended row.');
       console.log('PASS: native Enter/Space draft deletion retains named next/previous focus and visible outline at 320/768/1280px; last removal focuses Add case with normal Tab continuation and accurate status; storage failure preserves all drafts, row controls and focus without page errors.');
       const exportBefore=await page.evaluate(key=>localStorage.getItem(key),draftStorageKey);let emptyExportDownloads=0;const trackEmptyExport=()=>emptyExportDownloads++;page.on('download',trackEmptyExport);
       for(const width of [320,768,1280])for(const raw of [null,'[]']) {
