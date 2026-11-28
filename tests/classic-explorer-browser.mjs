@@ -131,6 +131,29 @@ try {
         assert.equal(await page.locator('#graph').innerHTML(),cards);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);assert.equal(await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1')),stored);
       }
       console.log('PASS: native draft form landmark uses the current visible case/trail heading at 320/768/1280px; Enter/Space entry, type switching, title focus and Tab order work; Escape/Cancel remove the hidden landmark and restore entry focus without graph, hash, request or storage changes.');
+      for(const width of [320,768,1280])for(const trigger of ['newCase','newTrail']) {
+        await page.setViewportSize({width,height:900});
+        const view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,requests=caseRequests,stored=await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1'));
+        await page.locator('#'+trigger).press('Enter');
+        const title=page.getByRole('textbox',{name:'Title (required)',exact:true}),counter=page.locator('#draftTitleCount');
+        assert.equal(await title.getAttribute('aria-describedby'),'draftTitleCount');
+        assert.equal(await counter.textContent(),'Length: 0 / 180.');
+        assert.equal(await counter.getAttribute('aria-live'),null);assert.equal(await counter.getAttribute('role'),null,'length feedback does not announce every keystroke');
+        await title.fill('a'.repeat(178));await title.pressSequentially('bc');
+        assert.equal(await title.inputValue(),'a'.repeat(178)+'bc');assert.equal(await counter.textContent(),'Length: 180 / 180. Limit reached.');
+        await title.press('d');assert.equal((await title.inputValue()).length,180,'native maxlength blocks an extra typed unit');
+        const {nodes:titleAX}=await cdp.send('Accessibility.getFullAXTree');
+        const fieldAX=titleAX.find(n=>!n.ignored&&n.role?.value==='textbox'&&n.name?.value==='Title (required)');
+        assert.equal(fieldAX?.description?.value,'Length: 180 / 180. Limit reached.','native accessible description exposes current length');
+        assert.ok(await counter.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&el.scrollWidth<=el.clientWidth}),'counter fits viewport at the limit');
+        await title.press('Backspace');assert.equal(await counter.textContent(),'Length: 179 / 180.');
+        await page.keyboard.press('Escape');await page.locator('#'+trigger).press('Enter');
+        assert.equal(await counter.textContent(),'Length: 179 / 180.','reopening preserves unfinished title length');
+        await title.fill('A😀');assert.equal(await counter.textContent(),'Length: 3 / 180.','count matches native maxlength UTF-16 units');
+        await title.fill('');assert.equal(await counter.textContent(),'Length: 0 / 180.');await page.locator('#cancelDraft').click();
+        assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);assert.equal(await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1')),stored,'editing length feedback writes no draft');
+      }
+      console.log('PASS: title length feedback follows native typing to 180, blocked extra input, Backspace, UTF-16 length and Escape/reopen for case/trail drafts at 320/768/1280px; native AX describes the current count without a live region, viewport overflow, graph/hash/request changes or storage writes.');
       async function expectInspectorName(name){
         const {nodes}=await cdp.send('Accessibility.getFullAXTree');
         const landmarks=nodes.filter(n=>!n.ignored&&n.role?.value==='complementary');
@@ -1158,7 +1181,7 @@ try {
           await page.getByRole('button',{name:'Save private draft',exact:true}).press('Enter');
           assert.equal(await page.locator('#draftTitle').evaluate(el=>el===document.activeElement),true,'blank-title rejection focuses the labeled field');
           assert.equal(await page.locator('#draftTitle').getAttribute('aria-invalid'),'true');
-          assert.equal(await page.locator('#draftTitle').getAttribute('aria-describedby'),'draftTitleError');
+          assert.equal(await page.locator('#draftTitle').getAttribute('aria-describedby'),'draftTitleCount draftTitleError');
           assert.equal(await page.locator('#draftTitleError').isVisible(),true);
           assert.equal(await page.locator('#draftTitle').evaluate(el=>el.validationMessage),'Enter a title with at least one non-space character.');
           assert.ok(await page.locator('#draftTitleError').evaluate(el=>{const r=el.getBoundingClientRect();return r.right<=innerWidth&&el.scrollWidth<=el.clientWidth}),'specific error fits the viewport');
@@ -1168,7 +1191,7 @@ try {
           assert.equal(await page.evaluate(key=>localStorage.getItem(key),draftStorageKey),before,'invalid submission does not save');
           await page.locator('#draftTitle').fill('  Corrected title fixture  ');
           assert.equal(await page.locator('#draftTitle').getAttribute('aria-invalid'),null);
-          assert.equal(await page.locator('#draftTitle').getAttribute('aria-describedby'),null);
+          assert.equal(await page.locator('#draftTitle').getAttribute('aria-describedby'),'draftTitleCount');
           assert.equal(await page.locator('#draftTitleError').isVisible(),false);
           assert.equal(await page.locator('#draftTitle').evaluate(el=>el.validationMessage),'','editing clears stale custom validity');
           await page.getByRole('button',{name:'Save private draft',exact:true}).press('Space');
@@ -1181,6 +1204,7 @@ try {
           assert.equal(stored.at(-1).related,'Keep related context');
           assert.equal(stored.at(-1).url,'https://records.example/title-check?id=42#page=7');
           assert.equal(await page.locator('#draftTitleError').isVisible(),false,'successful reset clears error state');
+          assert.equal(await page.locator('#draftTitleCount').textContent(),'Length: 0 / 180.','successful save resets title length feedback');
           await page.evaluate(({key,value})=>localStorage.setItem(key,value),{key:draftStorageKey,value:before});
           await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
         }
