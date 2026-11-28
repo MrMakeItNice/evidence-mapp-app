@@ -1343,8 +1343,20 @@ try {
           assert.equal(await button.evaluate(el=>el===document.activeElement),true,'visible Return restores exact numbered control');
         }
         assert.equal(await page.locator('#graph').innerHTML(),graph);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);
+        const storedBeforeShortcut=await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1'));
+        for(const modifier of ['Control','Meta'])for(const origin of [summary,list.getByRole('button').last(),list.getByRole('link').last()]) {
+          await page.locator('#search').fill('Fixture');await origin.focus();await page.keyboard.press(modifier+'+k');
+          const state=await page.locator('#search').evaluate(el=>({focus:el===document.activeElement,start:el.selectionStart,end:el.selectionEnd,length:el.value.length,top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,height:innerHeight}));
+          assert.ok(state.focus&&state.start===0&&state.end===state.length&&state.top>=0&&state.bottom<=state.height,'citation-list shortcut reveals and selects existing query');
+          assert.equal(await list.getAttribute('open'),'','shortcut preserves expanded citations');
+          assert.equal(await page.locator('#graph').innerHTML(),graph);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);
+          assert.equal(await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1')),storedBeforeShortcut);
+          await page.keyboard.type('No citation shortcut match');assert.equal(await page.locator('#search').inputValue(),'No citation shortcut match');assert.equal(await page.locator('#results button').count(),0);
+        }
+        await page.locator('#search').fill('');
         assert.doesNotMatch(await list.textContent(),/user:secret/);await summary.press('Space');
       }
+      console.log('PASS: Control+K/Meta+K from complete-list summary, tail inspection button and original-source link reveals/selects search at 320/768/1280px; query replacement works with expansion, graph, view, hash, request count and stored drafts preserved.');
       references.splice(listIdentityStart);await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
       console.log('PASS: same-title complete-list inspection controls have unique matching visible/native AX citation positions at 320/768/1280px; long labels wrap, duplicates deduplicate, Enter/Space opens exact tail/untitled/blocked records and Return reaches the exact origin without graph/view/hash/refetch changes.');
       const completeStart=references.length,completeCaseStart=cases.length;
@@ -1849,7 +1861,7 @@ try {
       await page.goto('https://classic.example/connection-explorer.html#case=24');
       await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===2);
       const idSearchRequests=caseRequests;
-      assert.equal(await page.locator('#searchHelp').textContent(),'Search by title or exact case ID, such as #42. From the diagram or details, Ctrl+K (Command+K on Mac) focuses search. From search results, Escape returns to search.');
+      assert.equal(await page.locator('#searchHelp').textContent(),'Search by title or exact case ID, such as #42. From the diagram, citation list or details, Ctrl+K (Command+K on Mac) focuses search. From search results, Escape returns to search.');
       for(const width of [320,768,1280]) {
         await page.setViewportSize({width,height:900});
         assert.ok(await page.locator('#searchHelp').evaluate(el=>el.scrollWidth<=el.clientWidth&&el.getBoundingClientRect().right<=innerWidth),'persistent search instructions wrap');
