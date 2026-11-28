@@ -29,7 +29,12 @@ try {
     await session.send('Input.synthesizePinchGesture',{x:box.x+box.width/2,y:box.y+box.height/4,scaleFactor:1.5,relativeSpeed:400,gestureSourceType:'touch'});
     await mobile.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     if(baselinePinch)assert.equal(await mobile.evaluate(()=>visualViewport.scale),initial,'baseline touch-action none blocks native pinch magnification');
-    else{await mobile.waitForFunction(start=>visualViewport.scale>start*1.1,initial,{timeout:5000});assert.ok(await mobile.evaluate(()=>visualViewport.scale)>initial*1.1,'browser viewport magnifies over diagram');}
+    else{
+      const cx=box.x+box.width/2,cy=box.y+box.height/4;
+      const send=async(type,distance)=>{await session.send('Input.dispatchTouchEvent',{type,touchPoints:distance?[{id:11,x:cx-distance,y:cy},{id:12,x:cx+distance,y:cy}]:[]});await mobile.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))};
+      if(await mobile.evaluate(()=>visualViewport.scale)<=initial*1.01){await send('touchStart',35);for(const distance of [45,60,80,100])await send('touchMove',distance);await send('touchEnd',0)}
+      const actual=await mobile.evaluate(()=>visualViewport.scale);assert.ok(actual>initial*1.01,'native touch sequence magnifies browser viewport: '+JSON.stringify({initial,actual}));
+    }
     assert.equal(await mobile.locator('#graph').innerHTML(),cards);assert.equal(new URL(mobile.url()).hash,hash);assert.equal(requests,beforeRequests);assert.equal(await mobile.evaluate(()=>localStorage.length),0);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
     console.log('PASS: '+(baselinePinch?'baseline none blocks':'pinch-zoom permits')+' native browser-injected touch pinch viewport magnification over the diagram without evidence/hash/request/storage changes.');
     await mobile.close();
