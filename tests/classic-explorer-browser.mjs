@@ -9,6 +9,31 @@ const references=[{case_id:1,title:'Fixture source A',publisher:'Fixture archive
   {case_id:1,title:'Fixture source B',publisher:'Fixture archive',url:'https://records.example/b'}];
 const browser=await chromium.launch();
 try {
+  for(const baselinePinch of [true,false]) {
+    const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    const unexpected=[],errors=[];let requests=0;
+    mobile.on('pageerror',e=>errors.push(e.message));
+    await mobile.route('**/*',route=>{
+      const u=new URL(route.request().url());
+      if(u.origin==='https://classic.example'&&u.pathname==='/connection-explorer.html')return route.fulfill({contentType:'text/html',body:baselinePinch?original.replace('touch-action:pinch-zoom','touch-action:none'):original});
+      if(u.origin==='https://classic.example'&&u.pathname==='/paper-trails-data.json')return route.fulfill({json:{references:[]}});
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'&&u.pathname==='/functions/v1/evidence-atlas/api/cases'){requests++;return route.fulfill({json:[{id:1,title:'Mobile pinch fixture'}],headers:{'access-control-allow-origin':'*'}})}
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});
+      unexpected.push(u.href);return route.abort();
+    });
+    await mobile.goto('https://classic.example/connection-explorer.html#case=1');await mobile.waitForFunction(()=>document.querySelectorAll('#graph .node').length===1);
+    await mobile.locator('#graph').scrollIntoViewIfNeeded();
+    const box=await mobile.locator('#graph').boundingBox(),cards=await mobile.locator('#graph').innerHTML(),hash=new URL(mobile.url()).hash,beforeRequests=requests;
+    assert.equal(await mobile.locator('#graph').evaluate(el=>getComputedStyle(el).touchAction),baselinePinch?'none':'pinch-zoom');
+    const initial=await mobile.evaluate(()=>visualViewport.scale),session=await mobile.context().newCDPSession(mobile);
+    await session.send('Input.synthesizePinchGesture',{x:box.x+box.width/2,y:box.y+box.height/4,scaleFactor:1.5,relativeSpeed:400,gestureSourceType:'touch'});
+    await mobile.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    if(baselinePinch)assert.equal(await mobile.evaluate(()=>visualViewport.scale),initial,'baseline touch-action none blocks native pinch magnification');
+    else{await mobile.waitForFunction(start=>visualViewport.scale>start*1.1,initial,{timeout:5000});assert.ok(await mobile.evaluate(()=>visualViewport.scale)>initial*1.1,'browser viewport magnifies over diagram');}
+    assert.equal(await mobile.locator('#graph').innerHTML(),cards);assert.equal(new URL(mobile.url()).hash,hash);assert.equal(requests,beforeRequests);assert.equal(await mobile.evaluate(()=>localStorage.length),0);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
+    console.log('PASS: '+(baselinePinch?'baseline none blocks':'pinch-zoom permits')+' native browser-injected touch pinch viewport magnification over the diagram without evidence/hash/request/storage changes.');
+    await mobile.close();
+  }
   // Compare the static-image wrapper with the named interactive group using native AX data.
   for(const baseline of [true,false]) {
     const page=await browser.newPage({viewport:{width:1280,height:900}});
