@@ -5,6 +5,41 @@ const {chromium}=await import(process.env.GUIDE_PLAYWRIGHT_MODULE?pathToFileURL(
 const original=await readFile(new URL('../first-investigation-guide.html',import.meta.url),'utf8');
 const baseline=new Map(),browser=await chromium.launch();
 try {
+  const sourceContext=await browser.newContext();const sourceErrors=[],sourceUnexpected=[];
+  const sourceUrls=['https://egymonuments.gov.eg/','https://whc.unesco.org/en/list/86/'];
+  sourceContext.on('page',page=>page.on('pageerror',error=>sourceErrors.push(error.message)));
+  await sourceContext.route('**/*',route=>{
+    const u=new URL(route.request().url());
+    if(u.origin==='https://guide.example'&&u.pathname==='/first-investigation-guide.html')return route.fulfill({contentType:'text/html',body:original});
+    if(sourceUrls.includes(u.href))return route.fulfill({contentType:'text/html',body:'<h1>Isolated heritage source</h1>'});
+    if(u.pathname==='/favicon.ico')return route.fulfill({status:204});
+    sourceUnexpected.push(u.href);return route.abort();
+  });
+  const sourcePage=await sourceContext.newPage(),sourceCdp=await sourceContext.newCDPSession(sourcePage);
+  for(const width of [320,768,1280]) {
+    await sourcePage.setViewportSize({width,height:900});await sourcePage.goto('https://guide.example/first-investigation-guide.html');
+    await sourcePage.locator('#next').press('Enter');
+    const status=await sourcePage.locator('#guideStatus').textContent(),story=await sourcePage.locator('#story').innerHTML();
+    const hint=sourcePage.locator('#source-tab-note');assert.equal(await hint.textContent(),'External source links open in a new tab.');
+    await hint.scrollIntoViewIfNeeded();const r=await hint.boundingBox();assert.ok(r.height>0&&r.x>=0&&r.x+r.width<=width,'visible warning fits viewport');
+    const {nodes}=await sourceCdp.send('Accessibility.getFullAXTree');
+    for(const href of sourceUrls) {
+      const link=sourcePage.locator('.links a[href="'+href+'"]'),name=await link.textContent();
+      assert.equal(nodes.find(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value===name)?.description?.value,'External source links open in a new tab.','native accessible description gives advance notice');
+      for(let tab=0;tab<12;tab++) {await sourcePage.keyboard.press('Tab');if(await link.evaluate(el=>el===document.activeElement))break;}
+      assert.equal(await link.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+      const opened=sourceContext.waitForEvent('page');await sourcePage.keyboard.press('Enter');const child=await opened;
+      await child.waitForLoadState();assert.equal(child.url(),href);
+      assert.equal(await child.getByRole('heading',{name:'Isolated heritage source'}).count(),1);
+      assert.equal(await child.evaluate(()=>window.opener),null,'existing noopener protection remains');await child.close();
+      assert.equal(sourcePage.url(),'https://guide.example/first-investigation-guide.html');
+      assert.equal(await sourcePage.locator('#guideStatus').textContent(),status);assert.equal(await sourcePage.locator('#story').innerHTML(),story,'source opens preserve current step');
+    }
+    assert.equal(await sourcePage.locator('.links a:not([target="_blank"])').evaluateAll(links=>links.every(el=>!el.hasAttribute('aria-describedby')&&!el.hasAttribute('target'))),true,'internal links receive no new-tab description or target');
+    assert.equal(await sourcePage.evaluate(()=>localStorage.length+sessionStorage.length),0);
+  }
+  assert.deepEqual(sourceErrors,[]);assert.deepEqual(sourceUnexpected,[]);await sourceContext.close();
+  console.log('PASS: visible new-tab hint fits 320/768/1280px and describes exactly two external links in native AX; native Tab/Enter opens both exact isolated heritage URLs in new pages with null opener and preserved guide step. Internal links remain undescribed/same-tab; no storage/errors/unexpected requests.');
   const skipPage=await browser.newPage();const skipErrors=[],skipUnexpected=[];let documents=0;
   skipPage.on('pageerror',error=>skipErrors.push(error.message));
   await skipPage.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin==='https://guide.example'&&u.pathname==='/first-investigation-guide.html'){documents++;return route.fulfill({contentType:'text/html',body:original})}if(u.pathname==='/favicon.ico')return route.fulfill({status:204});skipUnexpected.push(u.href);return route.abort()});
