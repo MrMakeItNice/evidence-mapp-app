@@ -6,6 +6,42 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  const longTitle='fixture'+'W'.repeat(800),longAuthor='A'.repeat(600),longCategory='C'.repeat(500),longSummary='S'.repeat(500);
+  for(const oldWrap of [true,false])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage();
+    const errors=[],unexpected=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    const html=oldWrap?original.replace('.panel{min-width:0;border:','.panel{border:').replace('.result{overflow-wrap:anywhere;padding:','.result{padding:'):original;
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:html});
+      if(u.origin==='https://search.example'&&u.pathname==='/paper-trails.html')return route.fulfill({contentType:'text/html',body:'<h1>Isolated paper trail</h1>'});
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co')return json([{id:'long-case',title:longTitle,category:longCategory,summary:longSummary}]);
+      if(u.hostname==='api.openalex.org')return json({results:[{id:'https://openalex.org/Wfixture',display_name:longTitle,publication_date:'2026-01-01',doi:'https://doi.org/10.fixture/record',authorships:[{author:{display_name:longAuthor}}]}]});
+      if(u.hostname==='api.crossref.org')return json({message:{items:[]}});
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html?q=fixture');
+    await page.waitForFunction(()=>document.querySelector('#results h3 a')&&document.querySelector('#live-results h3 a'));
+    assert.equal(await page.locator('#results h3 a').textContent(),longTitle);
+    assert.equal(await page.locator('#live-results h3 a').textContent(),longTitle+' ↗');
+    assert.equal(await page.locator('#live-results .result p').textContent(),longAuthor);
+    assert.equal(await page.locator('#results .result p').textContent(),longSummary.slice(0,320),'existing summary preview length preserved');
+    assert.equal(await page.locator('#results .result small').textContent(),longCategory+' · #long-case');
+    assert.equal(await page.locator('#live-results h3 a').getAttribute('href'),'https://doi.org/10.fixture/record');
+    const overflow=await page.evaluate(()=>({page:document.documentElement.scrollWidth>document.documentElement.clientWidth,panels:[...document.querySelectorAll('.panel')].some(el=>el.scrollWidth>el.clientWidth+1)}));
+    if(oldWrap)assert.ok(overflow.page||overflow.panels,'baseline reproduces long-text overflow');
+    else {
+      assert.deepEqual(overflow,{page:false,panels:false},'wrapped results fit viewport/panels');
+      await page.keyboard.press('Tab');await page.keyboard.press('Enter');await page.keyboard.press('Tab');await page.keyboard.press('Tab');
+      assert.equal(await page.locator('#live-results h3 a').evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+      await page.keyboard.press('Tab');assert.equal(await page.locator('#results h3 a').evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+      await page.keyboard.press('Enter');assert.equal(page.url(),'https://search.example/paper-trails.html#case-long-case');
+      assert.equal(await page.getByRole('heading',{name:'Isolated paper trail'}).count(),1);
+    }
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: six old/new long-result scenarios reproduce overflow and verify panel/page fit at 320/768/1280px. Full archive/scholarly titles, author/category, existing summary preview and hrefs retained; native Tab focus and Enter open exact isolated case destination, no errors/unexpected requests.');
   for(const initial of ['', 'Giza'])for(const method of ['Enter','pointer'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage();
     const errors=[],unexpected=[],apiRequests=[];let documents=0;
