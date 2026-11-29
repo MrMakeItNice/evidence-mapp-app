@@ -1,0 +1,31 @@
+name: Global search navigation
+on:
+  pull_request:
+    paths:
+      - 'global-search.html'
+      - 'tests/global-search-browser.mjs'
+      - '.github/workflows/global-search-navigation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check syntax and existing web behavior
+        run: |
+          node --check tests/global-search-browser.mjs
+          node tests/web-checks.mjs
+      - name: Install pinned browser dependency
+        run: npm install --prefix "$RUNNER_TEMP/search-browser" --no-audit --no-fund --ignore-scripts playwright@1.62.1
+      - name: Install Chromium
+        run: node "$RUNNER_TEMP/search-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Check delayed archive search interactions
+        env:
+          SEARCH_PLAYWRIGHT_MODULE: ${{ runner.temp }}/search-browser/node_modules/playwright/index.mjs
+        run: node tests/global-search-browser.mjs
