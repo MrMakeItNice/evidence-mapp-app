@@ -6,6 +6,44 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  const waiting='Loading the public case archive… Your search will run when it is ready.';
+  const failed='Archive unavailable. External research links remain accessible.';
+  for(const oldPending of [true,false])for(const outcome of ['success','empty','failure'])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage();
+    const errors=[],unexpected=[];let release,started,requests=0,documents=0;
+    const gate=new Promise(resolve=>release=resolve),archiveStarted=new Promise(resolve=>started=resolve);
+    const html=oldPending?original.replace("status.textContent=archiveFailed?'"+failed+"':'"+waiting+"'", "status.textContent='"+failed+"'"):original;
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',async route=>{
+      const u=new URL(route.request().url());
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html'){documents++;return route.fulfill({contentType:'text/html',body:html})}
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co') {requests++;started();await gate;return route.fulfill({status:outcome==='failure'?500:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(outcome==='success'?records:[])})}
+      if(u.hostname==='api.openalex.org'||u.hostname==='api.crossref.org')return route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:u.hostname==='api.openalex.org'?'{"results":[]}':'{"message":{"items":[]}}'});
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html');await archiveStarted;
+    const input=page.getByRole('searchbox',{name:'What are you investigating?'}),status=page.locator('#archive-status');
+    await input.fill('Beta');await input.press('Enter');
+    assert.equal(await status.textContent(),oldPending?failed:waiting,'pending request must not be called unavailable');
+    assert.equal(await status.getAttribute('role'),'status');
+    const r=await status.boundingBox();assert.ok(r.height>0&&r.x>=0&&r.x+r.width<=width,'status fits viewport');
+    assert.equal(await input.evaluate(el=>el===document.activeElement),true);
+    assert.equal(await page.locator('#results h3 a').count(),0);
+    release();
+    await page.waitForFunction(()=>/matching cases|Live case archive could not be loaded/.test(document.getElementById('archive-status').textContent));
+    if(outcome==='failure') {
+      assert.match(await status.textContent(),/^Live case archive could not be loaded/);
+      await input.press('Enter');assert.equal(await status.textContent(),failed,'subsequent submission preserves true unavailable state');
+    } else {
+      assert.match(await status.textContent(),outcome==='empty'?/^0 matching cases among 0/:/^1 matching cases among 4/);
+      assert.deepEqual(await page.locator('#results h3 a').allTextContents(),outcome==='empty'?[]:['Beta']);
+    }
+    assert.equal(await page.locator('#sources a').count(),9,'external discovery remains available');
+    assert.equal(await input.inputValue(),'Beta');assert.equal(await input.evaluate(el=>el===document.activeElement),true);
+    assert.equal(requests,1);assert.equal(documents,1);assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: 18 old/new Chromium scenarios distinguish pending archive search from successful, empty and failed responses at 320/768/1280px. Waiting/status fit, latest results, true failure on resubmit, nine external links, focus, one archive/document request and no storage/errors/unexpected requests verified.');
   const disclosure='Submitting sends your search terms to OpenAlex and Crossref for scholarly discovery. Opening a URL containing a search query does too. Other external providers receive your terms when you open their links.';
   for(const initial of ['', 'Giza'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage();
