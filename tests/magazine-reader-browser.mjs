@@ -8,6 +8,45 @@ const labels=['Globe','Global Search','Case Files','Paper Trails','Connections',
 const baselineBounds=new Map();
 const browser=await chromium.launch();
 try {
+  // Exercise native fragment navigation without invoking focus() or reloading the reader.
+  const returnPage=await browser.newPage();const returnErrors=[],returnUnexpected=[];let readerRequests=0;
+  returnPage.on('pageerror',error=>returnErrors.push(error.message));
+  await returnPage.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    if(url.origin==='https://magazine.example'&&url.pathname==='/investigation-reader.html') {
+      readerRequests++;return route.fulfill({contentType:'text/html',body:original});
+    }
+    if(url.pathname==='/favicon.ico')return route.fulfill({status:204});
+    returnUnexpected.push(url.href);return route.abort();
+  });
+  for(const width of [320,768,1280])for(const story of ['history','money','mind','missing']) {
+    await returnPage.setViewportSize({width,height:900});
+    await returnPage.goto('https://magazine.example/investigation-reader.html?story='+story);
+    const before=await returnPage.evaluate(()=>({title:document.title,article:document.querySelector('#article').innerHTML,current:document.querySelector('#issue-links [aria-current]').outerHTML,local:localStorage.length,session:sessionStorage.length}));
+    const requests=readerRequests;
+    const jump=returnPage.locator('.issue-jump[href="#inside-this-issue"]');
+    const back=returnPage.getByRole('link',{name:'Return to article',exact:true});
+    assert.equal(await back.getAttribute('href'),'#article');
+    for(let round=0;round<2;round++) {
+      await jump.press('Enter');
+      assert.equal(await returnPage.locator('#inside-this-issue').evaluate(el=>el===document.activeElement),true);
+      await returnPage.keyboard.press('Tab');
+      assert.equal(await back.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'first menu Tab reaches the visible Return link');
+      await returnPage.keyboard.press('Enter');
+      assert.equal(new URL(returnPage.url()).hash,'#article');
+      assert.equal(await returnPage.locator('#article').evaluate(el=>el===document.activeElement),true,'native return focuses article start');
+    }
+    await jump.click();
+    await back.scrollIntoViewIfNeeded();
+    const bounds=await back.boundingBox();assert.ok(bounds.height>=44&&bounds.x>=0&&bounds.x+bounds.width<=width,'return hit area fits viewport and is at least 44px high');
+    await back.click();
+    assert.equal(await returnPage.locator('#article').evaluate(el=>el===document.activeElement),true,'pointer return focuses article start');
+    assert.equal(new URL(returnPage.url()).search,'?story='+story);
+    assert.equal(readerRequests,requests,'round trips never request a new reader document');
+    assert.deepEqual(await returnPage.evaluate(()=>({title:document.title,article:document.querySelector('#article').innerHTML,current:document.querySelector('#issue-links [aria-current]').outerHTML,local:localStorage.length,session:sessionStorage.length})),before,'return preserves story, source notice, current marker and storage');
+  }
+  assert.deepEqual(returnErrors,[]);assert.deepEqual(returnUnexpected,[]);await returnPage.close();
+  console.log('PASS: issue-menu Return to article supports repeated native Enter/Tab and pointer round trips, focuses article start, fits 320/768/1280px with a 44px target, and preserves query/title/content/current marker/storage without document reloads, page errors or unexpected requests across known/unknown stories.');
   const readingBaseline=new Map();
   for(const oldLive of [true,false]) {
     const page=await browser.newPage();const errors=[],unexpected=[];
@@ -82,7 +121,7 @@ try {
         assert.equal(await link.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'native header order retains keyboard focus');
         assert.equal(await link.getAttribute('href'),'.'+paths[i]);
       }
-      await page.keyboard.press('Tab');assert.equal(await page.locator('.issue-jump').evaluate(el=>el===document.activeElement),true,'landmark adds no Tab stop');
+      await page.keyboard.press('Tab');assert.equal(await page.locator('.issue-jump[href="#inside-this-issue"]').evaluate(el=>el===document.activeElement),true,'landmark adds no Tab stop');
       assert.equal(await page.evaluate(()=>localStorage.length),0);
       if(!baseline&&story==='history')for(let i=0;i<paths.length;i++) {
         await page.goto(reader);await page.locator('header nav a').nth(i).press('Enter');
