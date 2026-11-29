@@ -6,6 +6,41 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  const noMatches='No results returned by the available scholarly indexes. Try broader search terms.';
+  const unavailable='No scholarly records could be retrieved. External discovery links remain available below.';
+  for(const oldEmpty of [true,false])for(const outcome of ['both-failed','one-empty','both-empty'])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    const html=oldEmpty?original.replace('available?"'+noMatches+'":"'+unavailable+'"','"'+noMatches+'"'):original;
+    assert.ok(!oldEmpty||html!==original,'baseline reverses only empty-result wording');
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=(body,status=200)=>route.fulfill({status,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:html});
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co')return json([]);
+      if(u.hostname==='api.openalex.org'||u.hostname==='api.crossref.org') {
+        if(outcome==='both-failed'||(outcome==='one-empty'&&u.hostname==='api.crossref.org'))return json({},500);
+        return json(u.hostname==='api.openalex.org'?{results:[]}:{message:{items:[]}});
+      }
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html');
+    await page.locator('#q').fill('fixture');await page.locator('#q').press('Enter');
+    await page.waitForFunction(()=>/records returned|APIs unavailable/.test(document.getElementById('live-status').textContent));
+    assert.equal(await page.locator('#live-results .empty').textContent(),!oldEmpty&&outcome==='both-failed'?unavailable:noMatches);
+    const status=await page.locator('#live-status').textContent();
+    if(outcome==='both-failed')assert.equal(status,'Live scholarly APIs unavailable right now. Try external discovery links below.');
+    else assert.ok(status.startsWith('0 records returned from '+(outcome==='one-empty'?1:2)+' scholarly indexes'));
+    assert.equal(await page.locator('#live-status').getAttribute('role'),'status');
+    assert.equal(await page.locator('#live-results h3 a').count(),0);
+    assert.equal(await page.locator('#sources a').count(),9);
+    for(const href of await page.locator('#sources a').evaluateAll(links=>links.map(a=>a.href)))assert.ok(href.includes('fixture'));
+    assert.equal(new URL(page.url()).searchParams.get('q'),'fixture');
+    assert.equal(await page.locator('#q').evaluate(el=>el===document.activeElement),true);
+    const r=await page.locator('#live-results .empty').boundingBox();assert.ok(r.height>0&&r.x>=0&&r.x+r.width<=width,'empty feedback fits viewport');
+    assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: 18 old/new scholarly empty-state scenarios at 320/768/1280px reproduce misleading no-match advice on total failure and verify retrieval-unavailable wording only when both indexes fail; one/two responding empty indexes retain no-match advice. Native Enter preserves query/focus, nine discovery links and status role; feedback fits with no storage/page errors/unexpected requests.');
   const tabNotice='Scholarly source and external discovery links open in a new tab.';
   for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),errors=[],unexpected=[];
