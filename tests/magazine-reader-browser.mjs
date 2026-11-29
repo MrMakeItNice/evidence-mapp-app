@@ -8,6 +8,38 @@ const labels=['Globe','Global Search','Case Files','Paper Trails','Connections',
 const baselineBounds=new Map();
 const browser=await chromium.launch();
 try {
+  const currentBaseline=new Map();
+  for(const oldCue of [true,false])for(const forcedColors of ['none','active']) {
+    const page=await browser.newPage({forcedColors});const errors=[],unexpected=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    const html=oldCue?original.replace('.issue-link.active strong{color:var(--red);text-decoration:underline;text-underline-offset:3px}', '.issue-link.active strong{color:var(--red)}'):original;
+    await page.route('**/*',route=>{
+      const url=new URL(route.request().url());
+      if(url.origin==='https://magazine.example'&&url.pathname==='/investigation-reader.html')return route.fulfill({contentType:'text/html',body:html});
+      if(url.pathname==='/favicon.ico')return route.fulfill({status:204});
+      unexpected.push(url.href);return route.abort();
+    });
+    for(const width of [320,768,1280])for(const story of ['history','money','mind','missing']) {
+      await page.setViewportSize({width,height:900});await page.goto('https://magazine.example/investigation-reader.html?story='+story);
+      const samples=await page.locator('#issue-links a').evaluateAll(links=>links.map(el=>{const strong=el.querySelector('strong'),r=el.getBoundingClientRect();return {current:el.getAttribute('aria-current'),active:el.classList.contains('active'),decoration:getComputedStyle(strong).textDecorationLine,text:el.textContent,href:el.getAttribute('href'),bounds:[r.x,r.y,r.width,r.height]}}));
+      assert.equal(samples.filter(s=>s.current==='page').length,1);
+      for(const sample of samples) {
+        assert.equal(sample.active,sample.current==='page');
+        assert.equal(sample.decoration,(!oldCue&&sample.active)?'underline':'none','only current story carries a persistent non-color cue, including forced colors');
+      }
+      const snapshot=samples.map(({decoration,...rest})=>rest),key=forcedColors+':'+width+':'+story;
+      if(oldCue)currentBaseline.set(key,snapshot);else assert.deepEqual(snapshot,currentBaseline.get(key),'current-cue change preserves names, hrefs, semantic selection and link geometry');
+      if(!oldCue&&story==='missing')for(const selected of ['money','mind','history']) {
+        await page.locator('#issue-links a[href="?story='+selected+'#article"]').press('Enter');
+        await page.waitForURL('**/investigation-reader.html?story='+selected+'#article');
+        assert.equal(await page.locator('#issue-links [aria-current="page"]').getAttribute('href'),'?story='+selected+'#article');
+        assert.equal(await page.locator('#issue-links [aria-current="page"] strong').evaluate(el=>getComputedStyle(el).textDecorationLine),'underline','cue follows keyboard story selection');
+        assert.equal(await page.locator('#article').evaluate(el=>el===document.activeElement),true);
+      }
+    }
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await page.close();
+  }
+  console.log('PASS: current-story underline is unique and persists in normal/forced colors at 320/768/1280px across known/unknown stories; old/new link text, hrefs, aria-current and geometry match; native Enter changes all three stories and moves the underline/current marker with article focus, without errors/unexpected requests.');
   for(const oldBrand of [true,false]) {
     const page=await browser.newPage();const errors=[],unexpected=[];
     page.on('pageerror',error=>errors.push(error.message));
