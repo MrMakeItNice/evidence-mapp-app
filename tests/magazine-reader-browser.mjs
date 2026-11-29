@@ -8,6 +8,38 @@ const labels=['Globe','Global Search','Case Files','Paper Trails','Connections',
 const baselineBounds=new Map();
 const browser=await chromium.launch();
 try {
+  const readingBaseline=new Map();
+  for(const oldLive of [true,false]) {
+    const page=await browser.newPage();const errors=[],unexpected=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    const html=oldLive?original.replace('<article class="article" id="article" tabindex="-1"','<article class="article" id="article" tabindex="-1" aria-live="polite"'):original;
+    await page.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin==='https://magazine.example'&&url.pathname==='/investigation-reader.html')return route.fulfill({contentType:'text/html',body:html});if(url.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(url.href);return route.abort()});
+    const cdp=await page.context().newCDPSession(page);
+    for(const width of [320,768,1280])for(const story of ['history','money','mind','missing']) {
+      await page.setViewportSize({width,height:900});await page.goto('https://magazine.example/investigation-reader.html?story='+story);
+      const {nodes}=await cdp.send('Accessibility.getFullAXTree');
+      const article=nodes.find(n=>!n.ignored&&n.role?.value==='article');assert.ok(article);
+      assert.equal(article.properties?.find(p=>p.name==='live')?.value?.value,oldLive?'polite':undefined,'only baseline full article carries polite live semantics');
+      assert.equal(article.name?.value,await page.locator('#story-title').textContent());
+      assert.equal(article.description?.value,await page.locator('#article-source-status').textContent(),'source limitation remains the article description');
+      const snapshot={title:await page.title(),content:await page.locator('#article').innerHTML(),bounds:await page.locator('#article').evaluate(el=>{const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})};
+      const key=width+':'+story;if(oldLive)readingBaseline.set(key,snapshot);else assert.deepEqual(snapshot,readingBaseline.get(key),'live-region removal preserves article content, title and layout');
+      const statuses=nodes.filter(n=>!n.ignored&&n.role?.value==='status');assert.equal(statuses.length,story==='missing'?1:0);
+      if(story==='missing') {
+        assert.equal(statuses[0].properties?.find(p=>p.name==='live')?.value?.value,'polite','specific unavailable-story status keeps native live semantics');
+        await page.getByRole('link',{name:'Choose another story',exact:true}).press('Enter');
+        assert.equal(new URL(page.url()).hash,'#inside-this-issue');assert.equal(await page.locator('#inside-this-issue').evaluate(el=>el===document.activeElement),true);
+      } else {
+        await page.getByRole('link',{name:'Skip to article',exact:true}).press('Enter');
+        assert.equal(await page.locator('#article').evaluate(el=>el===document.activeElement),true,'reader can explicitly focus the complete article');
+      }
+      await page.locator('#issue-links a').nth(1).press('Enter');await page.waitForURL('**/investigation-reader.html?story=money#article');
+      assert.equal(await page.locator('#story-title').textContent(),'Who funds what—and who benefits?');assert.equal(await page.locator('#article').evaluate(el=>el===document.activeElement),true,'full-page story navigation retains article focus');
+      assert.equal(await page.evaluate(()=>localStorage.length),0);
+    }
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await page.close();
+  }
+  console.log('PASS: full-article polite live semantics are removed while article name, source description, content, title and geometry match the baseline at 320/768/1280px across known/unknown stories; specific unavailable status stays polite, native Skip/story/recovery links focus their targets, with no storage writes/errors/unexpected requests. Actual screen-reader speech unverified.');
   for(const oldTargets of [true,false]) {
     const page=await browser.newPage({viewport:{width:1280,height:900}});
     const html=oldTargets?original.replace('header nav a{color:#b8d3d6;display:inline-flex;align-items:center;min-width:44px;min-height:44px}','header nav a{color:#b8d3d6}@media(max-width:800px){header nav a{display:inline-flex;align-items:center;min-height:44px}}'):original;
