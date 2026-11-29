@@ -4,6 +4,7 @@ on:
     paths:
       - investigation-reader.html
       - tests/magazine-reader-navigation.test.cjs
+      - tests/magazine-reader-browser.mjs
       - .github/workflows/magazine-reader-regression.yml
   workflow_dispatch:
 permissions:
@@ -17,3 +18,19 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/magazine-reader-navigation.test.cjs
+  browser-navigation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser test dependency
+        run: npm install --prefix "$RUNNER_TEMP/magazine-browser" --no-audit --no-fund --ignore-scripts playwright@1.62.1
+      - name: Install Chromium
+        run: node "$RUNNER_TEMP/magazine-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Check magazine landmarks and native navigation
+        env:
+          MAGAZINE_PLAYWRIGHT_MODULE: ${{ runner.temp }}/magazine-browser/node_modules/playwright/index.mjs
+        run: node tests/magazine-reader-browser.mjs
