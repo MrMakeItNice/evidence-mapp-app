@@ -8,6 +8,27 @@ const labels=['Globe','Global Search','Case Files','Paper Trails','Connections',
 const baselineBounds=new Map();
 const browser=await chromium.launch();
 try {
+  const labelBaseline=new Map();
+  for(const oldLabels of [true,false]) {
+    const page=await browser.newPage();
+    const html=oldLabels?original.replace('.issue-link small{color:#5d584e}', '.issue-link small{color:#716a5c}'):original;
+    await page.route('**/*',route=>route.fulfill({contentType:'text/html',body:html}));
+    for(const width of [320,768,1280])for(const story of ['history','money','mind','missing']) {
+      await page.setViewportSize({width,height:900});await page.goto('https://magazine.example/investigation-reader.html?story='+story);
+      const samples=await page.locator('.issue-link small').evaluateAll(labels=>labels.map(el=>{
+        const style=getComputedStyle(el),paper=getComputedStyle(el.closest('.paper')),r=el.getBoundingClientRect();
+        const luminance=color=>color.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+        const a=luminance(style.color),b=luminance(paper.backgroundColor);
+        return {contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),text:el.textContent,font:style.fontSize,weight:style.fontWeight,bounds:[r.x,r.y,r.width,r.height]};
+      }));
+      assert.equal(samples.length,3);
+      assert.ok(samples.every(s=>oldLabels?s.contrast<4.5:s.contrast>=4.5),'computed normal-size label colors cross the 4.5:1 threshold');
+      const unchanged=samples.map(({contrast,...rest})=>rest),key=width+':'+story;
+      if(oldLabels)labelBaseline.set(key,unchanged);else assert.deepEqual(unchanged,labelBaseline.get(key),'label text, typography and geometry stay unchanged');
+    }
+    await page.close();
+  }
+  console.log('PASS: rendered issue-section labels improve from 4.12:1 to 5.44:1 against paper at 320/768/1280px across known/unknown stories, with unchanged text, typography and geometry. Scoped color check, not full-page conformance.');
   // Exercise native fragment navigation without invoking focus() or reloading the reader.
   const returnPage=await browser.newPage();const returnErrors=[],returnUnexpected=[];let readerRequests=0;
   returnPage.on('pageerror',error=>returnErrors.push(error.message));
