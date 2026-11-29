@@ -6,6 +6,43 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  const tabNotice='Scholarly source and external discovery links open in a new tab.';
+  for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),errors=[],unexpected=[];
+    context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));
+    const destinations=['https://doi.org/10.fixture/record','https://scholar.google.com/scholar?q=fixture'];
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:original});
+      if(destinations.includes(u.href))return route.fulfill({contentType:'text/html',body:'<h1>Isolated external destination</h1>'});
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co')return json([{id:'fixture',title:'fixture case'}]);
+      if(u.hostname==='api.openalex.org')return json({results:[{id:'fixture',display_name:'fixture source',doi:destinations[0]}]});
+      if(u.hostname==='api.crossref.org')return json({message:{items:[]}});
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    const page=await context.newPage();await page.goto('https://search.example/global-search.html?q=fixture');
+    await page.waitForFunction(()=>document.querySelector('#results h3 a')&&document.querySelector('#live-results h3 a'));
+    const hint=page.locator('#external-tab-note');assert.equal(await hint.textContent(),tabNotice);
+    const r=await hint.boundingBox();assert.ok(r.height>0&&r.x>=0&&r.x+r.width<=width,'new-tab notice fits viewport');
+    const cdp=await context.newCDPSession(page),{nodes}=await cdp.send('Accessibility.getFullAXTree');
+    assert.equal(nodes.filter(n=>!n.ignored&&n.role?.value==='link'&&n.description?.value===tabNotice).length,10,'all nine providers and scholarly source expose native description');
+    assert.equal(await page.locator('#results h3 a').getAttribute('aria-describedby'),null,'internal case link has no new-tab description');
+    assert.equal(await page.locator('#results h3 a').getAttribute('target'),null);
+    const before=await page.locator('#results,#live-results').allTextContents(),status=await page.locator('#archive-status').textContent();
+    for(const href of destinations) {
+      const link=page.locator('a[href="'+href+'"]');
+      for(let tab=0;tab<25;tab++) {await page.keyboard.press('Tab');if(await link.evaluate(el=>el===document.activeElement))break;}
+      assert.equal(await link.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+      const opened=context.waitForEvent('page');await page.keyboard.press('Enter');const child=await opened;await child.waitForLoadState();
+      assert.equal(child.url(),href);assert.equal(await child.getByRole('heading',{name:'Isolated external destination'}).count(),1);
+      assert.equal(await child.evaluate(()=>window.opener),null);await child.close();
+      assert.equal(page.url(),'https://search.example/global-search.html?q=fixture');
+      assert.deepEqual(await page.locator('#results,#live-results').allTextContents(),before);assert.equal(await page.locator('#archive-status').textContent(),status);
+    }
+    assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: three new-tab scenarios at 320/768/1280px verify fitting visible notice and native descriptions for nine provider links plus one scholarly source; native Tab/Enter opens exact isolated DOI/provider destinations with null opener and preserved parent query/results/status. Internal case remains same-tab/undescribed; no storage/errors/unexpected requests.');
   const longTitle='fixture'+'W'.repeat(800),longAuthor='A'.repeat(600),longCategory='C'.repeat(500),longSummary='S'.repeat(500);
   for(const oldWrap of [true,false])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage();
