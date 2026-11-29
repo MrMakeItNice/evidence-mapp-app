@@ -5,6 +5,36 @@ const {chromium}=await import(process.env.GUIDE_PLAYWRIGHT_MODULE?pathToFileURL(
 const original=await readFile(new URL('../first-investigation-guide.html',import.meta.url),'utf8');
 const baseline=new Map(),browser=await chromium.launch();
 try {
+  const headerPage=await browser.newPage();const headerErrors=[],headerUnexpected=[];
+  const headerPaths=['/homepage-v2-preview.html','/global-search.html','/investigation-reader.html','/paper-trails.html'];
+  headerPage.on('pageerror',error=>headerErrors.push(error.message));
+  await headerPage.route('**/*',route=>{
+    const u=new URL(route.request().url());
+    if(u.origin==='https://guide.example'&&u.pathname==='/first-investigation-guide.html')return route.fulfill({contentType:'text/html',body:original});
+    if(u.origin==='https://guide.example'&&headerPaths.includes(u.pathname))return route.fulfill({contentType:'text/html',body:'<h1>Isolated Atlas destination</h1>'});
+    if(u.pathname==='/favicon.ico')return route.fulfill({status:204});
+    headerUnexpected.push(u.href);return route.abort();
+  });
+  for(const width of [320,375,480,768,1280]) {
+    await headerPage.setViewportSize({width,height:900});await headerPage.goto('https://guide.example/first-investigation-guide.html');
+    const links=headerPage.locator('header a');assert.equal(await links.count(),4);
+    const rects=await links.evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height,scroll:el.scrollWidth,client:el.clientWidth,href:new URL(el.href).pathname}}));
+    assert.deepEqual(rects.map(r=>r.href),headerPaths);
+    assert.ok(rects.every(r=>r.width>=44&&r.height>=44&&r.x>=0&&r.right<=width&&r.scroll<=r.client),'header targets fit viewport and labels');
+    for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++) {const a=rects[i],b=rects[j];assert.ok(a.right<=b.x||b.right<=a.x||a.bottom<=b.y||b.bottom<=a.y,'header hit areas do not overlap');}
+    await headerPage.keyboard.press('Tab');assert.equal(await headerPage.locator('.skip-guide').evaluate(el=>el===document.activeElement),true);
+    for(let i=0;i<4;i++) {await headerPage.keyboard.press('Tab');assert.equal(await links.nth(i).evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'native header keyboard order and focus remain');}
+    for(let i=0;i<4;i++) {
+      await headerPage.goto('https://guide.example/first-investigation-guide.html');
+      const link=headerPage.locator('header a').nth(i);
+      // Activate inside the newly enlarged vertical area, near the upper edge.
+      await link.click({position:{x:10,y:2}});
+      assert.equal(headerPage.url(),'https://guide.example'+headerPaths[i]);
+      assert.equal(await headerPage.getByRole('heading',{name:'Isolated Atlas destination'}).count(),1);
+    }
+  }
+  assert.deepEqual(headerErrors,[]);assert.deepEqual(headerUnexpected,[]);await headerPage.close();
+  console.log('PASS: four non-overlapping 44px header link targets and labels fit 320/375/480/768/1280px; native Tab order/focus and upper-edge pointer activation reach all four exact same-tab isolated destinations without errors/unexpected requests.');
   const sourceContext=await browser.newContext();const sourceErrors=[],sourceUnexpected=[];
   const sourceUrls=['https://egymonuments.gov.eg/','https://whc.unesco.org/en/list/86/'];
   sourceContext.on('page',page=>page.on('pageerror',error=>sourceErrors.push(error.message)));
