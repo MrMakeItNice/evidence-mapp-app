@@ -6,6 +6,44 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  const navRule='header nav a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 8px}';
+  const navDestinations=[['Globe','/homepage-v2-preview.html'],['Magazine','/investigation-reader.html'],['Start Here','/first-investigation-guide.html'],['Paper Trails','/paper-trails.html'],['Connections','/connection-explorer.html'],['Workspace','/index.html?workspace=1']];
+  for(const oldTargets of [true,false])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    const html=oldTargets?original.replace(navRule,''):original;
+    assert.ok(!oldTargets||html!==original);
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url());
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:html});
+      if(navDestinations.some(([,path])=>u.href==='https://search.example'+path))return route.fulfill({contentType:'text/html',body:'<h1>Isolated navigation destination</h1>'});
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co')return route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'[]'});
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html');
+    const sizes=await page.locator('header nav a').evaluateAll(links=>links.map(a=>{const r=a.getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,right:r.right}}));
+    assert.equal(sizes.length,6);
+    if(oldTargets)assert.ok(sizes.every(r=>r.height<44),'baseline reproduces short targets');
+    else {
+      for(const r of sizes)assert.ok(r.width>=44&&r.height>=44&&r.left>=0&&r.right<=width,'targets fit viewport at enhanced size');
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+      for(const [label,path] of navDestinations) {
+        await page.goto('https://search.example/global-search.html');
+        const link=page.locator('header nav').getByRole('link',{name:label,exact:true});
+        assert.equal(await link.getAttribute('href'),'./'+path.slice(1));
+        for(let tab=0;tab<9;tab++){await page.keyboard.press('Tab');if(await link.evaluate(el=>el===document.activeElement))break;}
+        assert.equal(await link.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+        await Promise.all([page.waitForURL('https://search.example'+path),page.keyboard.press('Enter')]);
+        assert.equal(await page.getByRole('heading',{name:'Isolated navigation destination'}).count(),1);
+      }
+      await page.goto('https://search.example/global-search.html');
+      const globe=page.locator('header nav').getByRole('link',{name:'Globe',exact:true});
+      await Promise.all([page.waitForURL('https://search.example/homepage-v2-preview.html'),globe.click({position:{x:2,y:2}})]);
+      assert.equal(await page.getByRole('heading',{name:'Isolated navigation destination'}).count(),1,'new padded hit area activates native link');
+    }
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: six old/new navigation scenarios at 320/768/1280px reproduce short targets and verify all six links at least 44x44 with no overflow. Native Tab/focus-visible/Enter reaches every exact isolated destination; padded Globe pointer activation works, hrefs unchanged and no page errors/unexpected requests.');
   for(const pending of [false,true])for(const method of ['Enter','Space','pointer'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],requests=[];
     let release;const gate=new Promise(resolve=>release=resolve);if(!pending)release();
