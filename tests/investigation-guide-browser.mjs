@@ -5,6 +5,28 @@ const {chromium}=await import(process.env.GUIDE_PLAYWRIGHT_MODULE?pathToFileURL(
 const original=await readFile(new URL('../first-investigation-guide.html',import.meta.url),'utf8');
 const baseline=new Map(),browser=await chromium.launch();
 try {
+  const navGeometry=new Map(),navRule='header nav{display:flex;gap:25px;flex-wrap:wrap;flex:1}';
+  for(const oldNav of [true,false]) {
+    const page=await browser.newPage();
+    const html=oldNav?original.replace(navRule,'').replace('<nav aria-label="Evidence Atlas">','').replace('</nav></header>','</header>'):original;
+    await page.route('**/*',route=>route.fulfill({contentType:'text/html',body:html}));
+    const cdp=await page.context().newCDPSession(page);
+    for(const width of [320,375,480,768,1280]) {
+      await page.setViewportSize({width,height:900});await page.goto('https://guide.example/first-investigation-guide.html');
+      const geometry=await page.locator('header,header a,main').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}));
+      const {nodes}=await cdp.send('Accessibility.getFullAXTree');
+      const navs=nodes.filter(n=>!n.ignored&&n.role?.value==='navigation');
+      assert.equal(navs.length,oldNav?0:1,'site links expose exactly one native navigation landmark');
+      if(oldNav)navGeometry.set(width,geometry);
+      else {
+        assert.equal(navs[0].name?.value,'Evidence Atlas');
+        assert.equal(await page.getByRole('navigation',{name:'Evidence Atlas',exact:true}).getByRole('link').count(),4);
+        assert.deepEqual(geometry,navGeometry.get(width),'landmark preserves header/link/main geometry at every width');
+      }
+    }
+    await page.close();
+  }
+  console.log('PASS: native AX exposes exactly one Evidence Atlas navigation landmark with four links; header/link/main geometry matches ungrouped baseline at 320/375/480/768/1280px.');
   const headerPage=await browser.newPage();const headerErrors=[],headerUnexpected=[];
   const headerPaths=['/homepage-v2-preview.html','/global-search.html','/investigation-reader.html','/paper-trails.html'];
   headerPage.on('pageerror',error=>headerErrors.push(error.message));
