@@ -1030,6 +1030,36 @@ try {
       }
       await page.evaluate(({key,value})=>localStorage.setItem(key,value),{key:draftStorageKey,value:previousDrafts});await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
       console.log('PASS: repeated private draft titles expose distinct visible type/position and unique native AX Delete names at 320/768/1280px; native Tab/Space/Enter delete only the selected copy, recompute positions and retain next/previous focus without changing graph/view/hash/public requests.');
+      const describedDrafts=[{type:'case',title:'First same-host source',url:'https://records.example/item?id=1#page=2'},
+        {type:'trail',title:'Second same-host source',url:'https://records.example/item?id=2&detail='+('long-context-'.repeat(30))+'#page=9'},
+        {type:'case',title:'Blocked source description',url:'https://user:secret@records.example/private'}];
+      for(const width of [320,768,1280]) {
+        await page.setViewportSize({width,height:900});
+        const bytes=JSON.stringify(describedDrafts);
+        await page.evaluate(({key,bytes})=>localStorage.setItem(key,bytes),{key:draftStorageKey,bytes});await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
+        const view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,requests=caseRequests;
+        const links=page.locator('#draftList .draft-source-link');assert.equal(await links.count(),2);
+        const {nodes:linkAX}=await cdp.send('Accessibility.getFullAXTree');
+        const nativeLinks=linkAX.filter(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value==='Open draft URL at records.example (opens in new tab)');
+        assert.equal(nativeLinks.length,2);
+        assert.deepEqual(nativeLinks.map(n=>n.description?.value),describedDrafts.slice(0,2).map(d=>'Draft URL: '+d.url),'native descriptions retain distinct query/fragment destinations for equal-host action names');
+        for(let i=0;i<2;i++) {
+          const link=links.nth(i),id=await link.getAttribute('aria-describedby');assert.ok(id);
+          assert.equal(await page.locator('[id="'+id+'"]').count(),1,'description ID is unique');
+          assert.equal(await link.locator('..').locator('[id="'+id+'"]').textContent(),'Draft URL: '+describedDrafts[i].url,'description comes from this row');
+          assert.equal(await link.getAttribute('href'),describedDrafts[i].url);assert.equal(await link.getAttribute('rel'),'noopener noreferrer');assert.equal(await link.getAttribute('target'),'_blank');
+          assert.ok(await page.locator('[id="'+id+'"]').evaluate(el=>el.scrollWidth<=el.clientWidth&&el.getBoundingClientRect().right<=innerWidth),'full URL description still wraps visibly');
+        }
+        await page.locator('#exportDrafts').focus();await page.keyboard.press('Tab');assert.equal(await links.nth(0).evaluate(el=>el===document.activeElement),true);
+        await page.keyboard.press('Tab');assert.match(await page.locator(':focus').getAttribute('aria-label'),/^Delete draft: First same-host source/);
+        await page.keyboard.press('Tab');assert.equal(await links.nth(1).evaluate(el=>el===document.activeElement),true,'descriptions add no Tab stops');
+        assert.equal(await page.evaluate(key=>localStorage.getItem(key),draftStorageKey),bytes);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);assert.doesNotMatch(await page.locator('#draftList').textContent(),/user:secret/);
+        await page.getByRole('button',{name:/^Delete draft: First same-host source · /}).press('Enter');
+        const remaining=page.locator('#draftList .draft-source-link');assert.equal(await remaining.count(),1);const id=await remaining.getAttribute('aria-describedby');
+        assert.equal(await page.locator('[id="'+id+'"]').count(),1);assert.equal(await page.locator('[id="'+id+'"]').textContent(),'Draft URL: '+describedDrafts[1].url,'rerender reconnects the remaining link to its own destination');
+      }
+      await page.evaluate(({key,value})=>localStorage.setItem(key,value),{key:draftStorageKey,value:previousDrafts});await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
+      console.log('PASS: same-host saved draft links expose distinct complete URL descriptions in native AX at 320/768/1280px, with unique row-scoped IDs, wrapping, exact safe href/new-tab attributes, unchanged Tab order/storage/view/hash/requests; unsafe credentials stay hidden and deletion reconnects the remaining description correctly.');
       const deleteFixtures=[{type:'case',title:'First deletion fixture',notes:'Keep first'},
         {type:'trail',title:'Middle deletion fixture',notes:'Keep middle',url:'https://records.example/keep'},
         {type:'case',title:'Last deletion fixture',notes:'Keep last'}];
