@@ -80,6 +80,6 @@ test('the source-inspection path labels citation metadata instead of equating it
   assert.match(html, /read the original documents before relying on them/);
   assert.match(html, /id="guideStatus" role="status" aria-live="polite" aria-atomic="true"/);
   assert.match(html, /id="progress" aria-hidden="true"/);
-  assert.match(html, /<div id="story"><\/div>/);
+  assert.match(html, /<div id="story"[^>]*><\/div>/);
   assert.match(html, /\.paper h2:focus\{outline:/);
 });

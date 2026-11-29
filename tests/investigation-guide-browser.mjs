@@ -5,6 +5,37 @@ const {chromium}=await import(process.env.GUIDE_PLAYWRIGHT_MODULE?pathToFileURL(
 const original=await readFile(new URL('../first-investigation-guide.html',import.meta.url),'utf8');
 const baseline=new Map(),browser=await chromium.launch();
 try {
+  const skipPage=await browser.newPage();const skipErrors=[],skipUnexpected=[];let documents=0;
+  skipPage.on('pageerror',error=>skipErrors.push(error.message));
+  await skipPage.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin==='https://guide.example'&&u.pathname==='/first-investigation-guide.html'){documents++;return route.fulfill({contentType:'text/html',body:original})}if(u.pathname==='/favicon.ico')return route.fulfill({status:204});skipUnexpected.push(u.href);return route.abort()});
+  const skipCdp=await skipPage.context().newCDPSession(skipPage);
+  for(const width of [320,375,480,768,1280]) {
+    await skipPage.setViewportSize({width,height:900});await skipPage.goto('https://guide.example/first-investigation-guide.html');
+    const skip=skipPage.getByRole('link',{name:'Skip to current step',exact:true});
+    await skipPage.keyboard.press('Tab');
+    assert.equal(await skip.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'first Tab reaches visible skip link');
+    const r=await skip.boundingBox();assert.ok(r.x>=0&&r.y>=0&&r.x+r.width<=width&&r.height>=44,'focused skip fits viewport');
+    const count=documents;
+    for(let step=1;step<=5;step++) {
+      const before=await skipPage.locator('#story').innerHTML(),status=await skipPage.locator('#guideStatus').textContent();
+      await skip.press('Enter');
+      assert.equal(new URL(skipPage.url()).hash,'#story');
+      assert.equal(await skipPage.locator('#story').evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'native fragment focuses outlined step region');
+      assert.equal(await skipPage.locator('#story').innerHTML(),before);assert.equal(await skipPage.locator('#guideStatus').textContent(),status,'skip does not change step');
+      const {nodes}=await skipCdp.send('Accessibility.getFullAXTree');
+      const headingText=await skipPage.locator('#story h2').textContent();
+      assert.equal(nodes.filter(n=>!n.ignored&&n.role?.value==='region'&&n.name?.value===headingText).length,1,'region follows current heading');
+      await skipPage.keyboard.press('Tab');
+      assert.equal(await skipPage.evaluate(()=>document.activeElement.id),step===1?'next':'back','Tab resumes at first enabled step control');
+      if(step>1)await skipPage.keyboard.press('Tab');
+      await skipPage.keyboard.press('Enter');
+    }
+    assert.equal(documents,count,'repeated skip links do not reload the document');
+    assert.match(await skipPage.locator('#guideStatus').textContent(),/^Step 1 of 5:/);
+    assert.equal(await skipPage.evaluate(()=>localStorage.length+sessionStorage.length),0);
+  }
+  assert.deepEqual(skipErrors,[]);assert.deepEqual(skipUnexpected,[]);await skipPage.close();
+  console.log('PASS: first-Tab skip link fits 320/375/480/768/1280px; repeated native Enter focuses the named current-step region, Tab resumes at enabled controls through all steps/restart, with unchanged step content/status, no reload/storage/errors/unexpected requests.');
   const wideBounds=new Map();
   const mobileRule='@media(max-width:480px){.controls{flex-direction:column}.controls button{min-height:44px}}';
   for(const oldLayout of [true,false]) {
