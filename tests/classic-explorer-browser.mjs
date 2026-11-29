@@ -976,7 +976,7 @@ try {
         assert.equal(await draftLink.evaluate(el=>el===document.activeElement),true,'native Tab reaches the explicitly named destination');
         for(const forcedColors of ['none','active']) {
           await page.emulateMedia({forcedColors});
-          const target=await draftLink.boundingBox(),del=await draftBox.getByRole('button',{name:'Delete draft: Draft destination fixture',exact:true}).boundingBox();
+          const target=await draftLink.boundingBox(),del=await draftBox.getByRole('button',{name:/^Delete draft: Draft destination fixture · /}).boundingBox();
           assert.ok(target.width>=44&&target.height>=44,'saved source link has a 44px target');
           assert.ok(target.x>=0&&target.x+target.width<=width,'source target fits the viewport');
           assert.ok(target.x+target.width<=del.x||del.x+del.width<=target.x||target.y+target.height<=del.y||del.y+del.height<=target.y,'source and Delete targets do not overlap');
@@ -1001,6 +1001,35 @@ try {
       await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
       console.log('PASS: private trail form Save and native Tab expose exact host/new-tab draft destinations with query/fragment and wrapping at 320/768/1280px; unsafe/relative/credential legacy URLs are non-actionable without credential echoes or stored-draft rewrites.');
       console.log('PASS: saved draft source links have non-overlapping wrapping 44px targets and visible keyboard outlines in normal/forced colors at 320/768/1280px; Enter and lower-edge pointer open the exact fixture URL in an isolated new tab without changing drafts, case or request count.');
+      for(const width of [320,768,1280]) {
+        const twins=[{type:'case',title:'Repeated draft title',notes:'Keep first copy',marker:'first'},
+          {type:'trail',title:'Repeated draft title',notes:'Delete selected copy',marker:'middle'},
+          {type:'case',title:'Repeated draft title',notes:'Keep last copy',marker:'last'}];
+        await page.setViewportSize({width,height:900});
+        await page.evaluate(({key,drafts})=>localStorage.setItem(key,JSON.stringify(drafts)),{key:draftStorageKey,drafts:twins});
+        await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
+        const graph=await page.locator('#graph').innerHTML(),view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,requests=caseRequests;
+        const expected=['Case draft 1 of 3','Paper trail draft 2 of 3','Case draft 3 of 3'];
+        const {nodes:identityAX}=await cdp.send('Accessibility.getFullAXTree');
+        for(const context of expected) {
+          const name='Delete draft: Repeated draft title · '+context;
+          const button=page.getByRole('button',{name,exact:true});assert.equal(await button.count(),1);
+          assert.equal(identityAX.filter(n=>!n.ignored&&n.role?.value==='button'&&n.name?.value===name).length,1,'native AX uniquely identifies equal-title delete targets');
+          assert.equal(await button.textContent(),'Delete draft','visible action stays at the start of its accessible name');
+          const row=button.locator('..');assert.equal(await row.getByText(context,{exact:true}).count(),1,'the same type and current position are visible');
+          assert.ok(await row.getByText(context,{exact:true}).evaluate(el=>el.scrollWidth<=el.clientWidth&&el.getBoundingClientRect().right<=innerWidth),'position context fits viewport');
+        }
+        await page.getByRole('button',{name:'Delete draft: Repeated draft title · Case draft 1 of 3',exact:true}).focus();await page.keyboard.press('Tab');
+        const middle=page.getByRole('button',{name:'Delete draft: Repeated draft title · Paper trail draft 2 of 3',exact:true});assert.equal(await middle.evaluate(el=>el===document.activeElement),true);
+        await page.keyboard.press('Space');
+        assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),draftStorageKey),[twins[0],twins[2]],'Space deletes exactly the distinguished paper-trail copy');
+        const next=page.getByRole('button',{name:'Delete draft: Repeated draft title · Case draft 2 of 2',exact:true});assert.equal(await next.evaluate(el=>el===document.activeElement),true,'focus and accessible position update after deletion');
+        await page.keyboard.press('Enter');assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),draftStorageKey),[twins[0]]);
+        assert.equal(await page.getByRole('button',{name:'Delete draft: Repeated draft title · Case draft 1 of 1',exact:true}).evaluate(el=>el===document.activeElement),true);
+        assert.equal(await page.locator('#graph').innerHTML(),graph);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);
+      }
+      await page.evaluate(({key,value})=>localStorage.setItem(key,value),{key:draftStorageKey,value:previousDrafts});await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
+      console.log('PASS: repeated private draft titles expose distinct visible type/position and unique native AX Delete names at 320/768/1280px; native Tab/Space/Enter delete only the selected copy, recompute positions and retain next/previous focus without changing graph/view/hash/public requests.');
       const deleteFixtures=[{type:'case',title:'First deletion fixture',notes:'Keep first'},
         {type:'trail',title:'Middle deletion fixture',notes:'Keep middle',url:'https://records.example/keep'},
         {type:'case',title:'Last deletion fixture',notes:'Keep last'}];
@@ -1009,14 +1038,14 @@ try {
         await page.evaluate(({key,drafts})=>localStorage.setItem(key,JSON.stringify(drafts)),{key:draftStorageKey,drafts:deleteFixtures});
         await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
         const form=await page.locator('#draftForm').getAttribute('hidden');
-        const firstDelete=page.getByRole('button',{name:'Delete draft: First deletion fixture',exact:true});
+        const firstDelete=page.getByRole('button',{name:/^Delete draft: First deletion fixture · /});
         await firstDelete.focus();await page.keyboard.press('Enter');
-        const middleDelete=page.getByRole('button',{name:'Delete draft: Middle deletion fixture',exact:true});
+        const middleDelete=page.getByRole('button',{name:/^Delete draft: Middle deletion fixture · /});
         assert.equal(await middleDelete.evaluate(el=>el===document.activeElement),true,'deleting the first row focuses the next draft');
         assert.equal(await middleDelete.evaluate(el=>getComputedStyle(el).outlineStyle),'solid');
         assert.equal(await page.locator('#draftStatus').textContent(),'Draft deleted from this browser. 2 private drafts remain.');
         assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),draftStorageKey),deleteFixtures.slice(1),'only the activated draft is removed');
-        const lastDelete=page.getByRole('button',{name:'Delete draft: Last deletion fixture',exact:true});
+        const lastDelete=page.getByRole('button',{name:/^Delete draft: Last deletion fixture · /});
         await lastDelete.focus();await page.keyboard.press('Space');
         assert.equal(await middleDelete.evaluate(el=>el===document.activeElement),true,'deleting the last row focuses the previous draft');
         assert.equal(await page.locator('#draftStatus').textContent(),'Draft deleted from this browser. 1 private draft remains.');
@@ -1033,7 +1062,7 @@ try {
       await page.evaluate(({key,drafts})=>localStorage.setItem(key,JSON.stringify(drafts)),{key:draftStorageKey,drafts:deleteFixtures});
       await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
       await page.evaluate(()=>{window.fixtureSetItem=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new DOMException('Fixture storage blocked','QuotaExceededError')}});
-      const blockedDelete=page.getByRole('button',{name:'Delete draft: Middle deletion fixture',exact:true});
+      const blockedDelete=page.getByRole('button',{name:/^Delete draft: Middle deletion fixture · /});
       await blockedDelete.focus();await page.keyboard.press('Enter');
       assert.equal(await blockedDelete.evaluate(el=>el===document.activeElement),true,'storage failure retains focus on the existing control');
       assert.equal(await page.locator('#draftList button').count(),3);
@@ -1057,7 +1086,7 @@ try {
         const graph=await page.locator('#graph').innerHTML(),view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,requests=caseRequests;
         const bytes=JSON.stringify(changed);
         await writer.evaluate(({key,bytes})=>localStorage.setItem(key,bytes),{key:draftStorageKey,bytes});
-        const stale=page.getByRole('button',{name:'Delete draft: Middle deletion fixture',exact:true});
+        const stale=page.getByRole('button',{name:/^Delete draft: Middle deletion fixture · /});
         await stale.press(index%2?'Space':'Enter');
         assert.equal(await page.evaluate(key=>localStorage.getItem(key),draftStorageKey),bytes,'stale row action preserves exact newer storage bytes');
         assert.equal(await page.locator('#draftList button').count(),changed.length,'newer list is rendered for review');
@@ -1066,7 +1095,7 @@ try {
         assert.ok(await page.locator('#draftStatus').evaluate(el=>el.scrollWidth<=el.clientWidth&&el.getBoundingClientRect().right<=innerWidth),'refresh guidance wraps');
         assert.equal(await page.locator('#draftTitle').inputValue(),'Keep unfinished stale-delete title');assert.equal(await page.locator('#draftNotes').inputValue(),'Keep unfinished stale-delete notes');
         assert.equal(await page.locator('#graph').innerHTML(),graph);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);
-        await page.getByRole('button',{name:'Delete draft: Middle deletion fixture',exact:true}).press('Enter');
+        await page.getByRole('button',{name:/^Delete draft: Middle deletion fixture · /}).press('Enter');
         assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),draftStorageKey),changed.filter(d=>d.title!=='Middle deletion fixture'),'reviewed fresh action removes only intended draft and retains newer metadata');
       }
       await writer.close();
