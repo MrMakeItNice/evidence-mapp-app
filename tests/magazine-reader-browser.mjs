@@ -8,6 +8,39 @@ const labels=['Globe','Global Search','Case Files','Paper Trails','Connections',
 const baselineBounds=new Map();
 const browser=await chromium.launch();
 try {
+  for(const oldBrand of [true,false]) {
+    const page=await browser.newPage();const errors=[],unexpected=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    const html=oldBrand?original.replace('header .brand{font-weight:800;letter-spacing:.18em;font-size:14px;display:inline-flex;align-items:center;min-height:44px}', 'header .brand{font-weight:800;letter-spacing:.18em;font-size:14px}'):original;
+    await page.route('**/*',route=>{
+      const url=new URL(route.request().url());
+      if(url.origin==='https://magazine.example'&&url.pathname==='/investigation-reader.html')return route.fulfill({contentType:'text/html',body:html});
+      if(url.origin==='https://magazine.example'&&url.pathname==='/homepage-v2-preview.html')return route.fulfill({contentType:'text/html',body:'<h1>Isolated globe destination</h1>'});
+      if(url.pathname==='/favicon.ico')return route.fulfill({status:204});
+      unexpected.push(url.href);return route.abort();
+    });
+    for(const width of [320,768,1280]) {
+      await page.setViewportSize({width,height:900});
+      const reader='https://magazine.example/investigation-reader.html?story=history';await page.goto(reader);
+      const brand=page.locator('header .brand'),r=await brand.boundingBox();
+      assert.ok(oldBrand?r.height<44:r.height>=44,'brand hit area grows to 44px');
+      assert.ok(r.x>=0&&r.x+r.width<=width&&r.width>=44,'brand fits viewport');
+      assert.equal(await brand.textContent(),'EVIDENCE ◇ ATLAS');assert.equal(await brand.getAttribute('href'),'./homepage-v2-preview.html');
+      const targets=await page.locator('header a').evaluateAll(links=>links.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom}}));
+      for(let i=0;i<targets.length;i++)for(let j=i+1;j<targets.length;j++)assert.ok(targets[i].right<=targets[j].x||targets[j].right<=targets[i].x||targets[i].bottom<=targets[j].y||targets[j].bottom<=targets[i].y,'header hit areas including brand never overlap');
+      if(!oldBrand) {
+        await page.keyboard.press('Tab');await page.keyboard.press('Tab');
+        assert.equal(await brand.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+        await page.keyboard.press('Enter');await page.waitForURL('https://magazine.example/homepage-v2-preview.html');
+        assert.equal(await page.getByRole('heading',{name:'Isolated globe destination'}).count(),1);
+        await page.goto(reader);const target=await brand.boundingBox();await page.mouse.click(target.x+target.width/2,target.y+42);
+        await page.waitForURL('https://magazine.example/homepage-v2-preview.html');
+        assert.equal(await page.getByRole('heading',{name:'Isolated globe destination'}).count(),1,'new lower edge activates the home link');
+      }
+    }
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await page.close();
+  }
+  console.log('PASS: old/new brand target comparison verifies 44px minimum height and viewport fit without overlapping header links at 320/768/1280px; native Tab/Enter and new lower-edge pointer clicks reach the exact isolated globe destination with no errors/unexpected requests.');
   const labelBaseline=new Map();
   for(const oldLabels of [true,false]) {
     const page=await browser.newPage();
