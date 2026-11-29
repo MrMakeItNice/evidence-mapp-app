@@ -6,6 +6,38 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  for(const initial of ['', 'Giza'])for(const method of ['Enter','pointer'])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage();
+    const errors=[],unexpected=[],apiRequests=[];let documents=0;
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url());
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html'){documents++;return route.fulfill({contentType:'text/html',body:original})}
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'||u.hostname==='api.openalex.org'||u.hostname==='api.crossref.org') {
+        apiRequests.push(u.href);return route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:u.hostname==='api.openalex.org'?'{"results":[]}':u.hostname==='api.crossref.org'?'{"message":{"items":[]}}':'[]'});
+      }
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html'+(initial?'?q='+initial:''));
+    await page.waitForFunction(()=>document.getElementById('archive-status').textContent.includes('published case'));
+    if(initial)await page.waitForFunction(()=>document.getElementById('live-status').textContent.startsWith('0 records returned'));
+    const skip=page.getByRole('link',{name:'Skip to search',exact:true}),input=page.getByRole('searchbox',{name:'What are you investigating?'});
+    const before=apiRequests.length,status=await page.locator('#archive-status').textContent();
+    assert.ok((await skip.boundingBox()).y<0,'skip starts off-screen');
+    await page.keyboard.press('Tab');
+    assert.equal(await skip.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'first Tab reveals skip');
+    const r=await skip.boundingBox();assert.ok(r.x>=0&&r.y>=0&&r.x+r.width<=width&&r.height>=44,'focused skip target fits');
+    if(method==='Enter')await page.keyboard.press('Enter');else await skip.click();
+    assert.equal(await input.evaluate(el=>el===document.activeElement),true,'native fragment focuses search');
+    const url=new URL(page.url());assert.equal(url.hash,'#q');assert.equal(url.searchParams.get('q')||'',initial);
+    assert.equal(await input.inputValue(),initial);assert.equal(await page.locator('#archive-status').textContent(),status);
+    await page.keyboard.press('Tab');
+    assert.equal(await page.getByRole('button',{name:'Search intelligence ↗'}).evaluate(el=>el===document.activeElement),true,'next Tab reaches submit');
+    assert.equal(apiRequests.length,before,'skip does not start another search');assert.equal(documents,1,'skip does not reload');
+    assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: 12 native Chromium skip scenarios at 320/768/1280px verify first-Tab visibility/44px fit, Enter/pointer fragment focus on search, next Tab to submit, preserved initial query/status, no new search/reload/storage/errors/unexpected requests.');
   const waiting='Loading the public case archive… Your search will run when it is ready.';
   const failed='Archive unavailable. External research links remain accessible.';
   for(const oldPending of [true,false])for(const outcome of ['success','empty','failure'])for(const width of [320,768,1280]) {
