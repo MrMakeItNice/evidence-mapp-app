@@ -6,6 +6,56 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  for(const pending of [false,true])for(const method of ['Enter','Space','pointer'])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],requests=[];
+    let release;const gate=new Promise(resolve=>release=resolve);if(!pending)release();
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',async route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:original});
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'){requests.push(u.href);await gate;return json([{id:'fixture',title:'fixture case'},{id:'alpha',title:'Alpha case'}]);}
+      if(u.hostname==='api.openalex.org'||u.hostname==='api.crossref.org') {
+        requests.push(u.href);await gate;
+        return json(u.hostname==='api.openalex.org'?{results:[{id:'https://openalex.org/Wfixture',display_name:'fixture source'}]}:{message:{items:[]}});
+      }
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html?workspace=keep&q=fixture#q');
+    if(pending)await page.waitForFunction(()=>document.getElementById('live-status').textContent.startsWith('Searching'));
+    else await page.waitForFunction(()=>document.querySelector('#results h3 a')&&document.querySelector('#live-results h3 a'));
+    const before=requests.length;assert.equal(before,3);
+    await page.locator('#q').fill('fixture');
+    const clear=page.getByRole('button',{name:'Clear search',exact:true});
+    if(method==='pointer')await clear.click();
+    else {
+      await page.keyboard.press('Tab');await page.keyboard.press('Tab');
+      assert.equal(await clear.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+      await page.keyboard.press(method==='Space'?'Space':'Enter');
+    }
+    assert.equal(await page.locator('#q').inputValue(),'');
+    assert.equal(await page.locator('#q').evaluate(el=>el===document.activeElement),true);
+    assert.equal(new URL(page.url()).searchParams.has('q'),false);assert.equal(new URL(page.url()).searchParams.get('workspace'),'keep');assert.equal(new URL(page.url()).hash,'#q');
+    assert.equal(await page.locator('#results h3 a,#live-results h3 a').count(),0);
+    assert.equal(await page.locator('#live-status').textContent(),'Enter a search to retrieve live scholarly results.');
+    const box=await clear.boundingBox();assert.ok(box.height>=44&&box.x>=0&&box.x+box.width<=width);
+    assert.equal(await page.locator('#sources a').count(),9);
+    for(const href of await page.locator('#sources a').evaluateAll(links=>links.map(a=>a.href)))assert.ok(href.includes('public%20records'));
+    if(pending) {
+      const responses=Promise.all(['api.openalex.org','api.crossref.org'].map(host=>page.waitForResponse(r=>new URL(r.url()).hostname===host)));
+      release();await responses;
+    }
+    await page.waitForFunction(()=>document.getElementById('archive-status').textContent.startsWith('2 published cases loaded'));
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert.equal(await page.locator('#results h3 a,#live-results h3 a').count(),0,'late responses do not restore cleared results');
+    assert.equal(await page.locator('#live-status').textContent(),'Enter a search to retrieve live scholarly results.');
+    assert.equal(requests.length,before,'clear sends no request and does not reload archive');
+    await page.locator('#q').fill('Alpha');await page.locator('#q').press('Enter');
+    await page.waitForFunction(()=>document.querySelector('#results h3 a')?.textContent==='Alpha case'&&document.getElementById('live-status').textContent.startsWith('1 records returned'));
+    assert.equal(new URL(page.url()).searchParams.get('q'),'Alpha');assert.equal(requests.length,5);
+    assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: 18 clear-search cases at 320/768/1280px use native Tab/Enter, Space and pointer with ready or pending data. Clear resets input/results/status/query/provider links, retains unrelated URL state, returns input focus, fits a 44px target, sends no request, ignores late replies and supports a subsequent search; no storage/page errors/unexpected requests.');
   const noMatches='No results returned by the available scholarly indexes. Try broader search terms.';
   const unavailable='No scholarly records could be retrieved. External discovery links remain available below.';
   for(const oldEmpty of [true,false])for(const outcome of ['both-failed','one-empty','both-empty'])for(const width of [320,768,1280]) {
@@ -105,7 +155,7 @@ try {
     if(oldWrap)assert.ok(overflow.page||overflow.panels,'baseline reproduces long-text overflow');
     else {
       assert.deepEqual(overflow,{page:false,panels:false},'wrapped results fit viewport/panels');
-      await page.keyboard.press('Tab');await page.keyboard.press('Enter');await page.keyboard.press('Tab');await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');await page.keyboard.press('Enter');await page.keyboard.press('Tab');await page.keyboard.press('Tab');await page.keyboard.press('Tab');
       assert.equal(await page.locator('#live-results h3 a').evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
       await page.keyboard.press('Tab');assert.equal(await page.locator('#results h3 a').evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
       await Promise.all([page.waitForURL('https://search.example/paper-trails.html#case-long-case'),page.keyboard.press('Enter')]);assert.equal(page.url(),'https://search.example/paper-trails.html#case-long-case');
