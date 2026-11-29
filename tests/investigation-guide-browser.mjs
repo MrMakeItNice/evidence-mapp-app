@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+const {chromium}=await import(process.env.GUIDE_PLAYWRIGHT_MODULE?pathToFileURL(process.env.GUIDE_PLAYWRIGHT_MODULE).href:'playwright');
+const original=await readFile(new URL('../first-investigation-guide.html',import.meta.url),'utf8');
+const baseline=new Map(),browser=await chromium.launch();
+try {
+  for(const oldRing of [true,false]) {
+    const page=await browser.newPage();const errors=[],unexpected=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    const html=oldRing?original.replace('.paper button:focus-visible{outline-color:#973e32}',''):original;
+    await page.route('**/*',route=>{
+      const u=new URL(route.request().url());
+      if(u.origin==='https://guide.example'&&u.pathname==='/first-investigation-guide.html')return route.fulfill({contentType:'text/html',body:html});
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});
+      unexpected.push(u.href);return route.abort();
+    });
+    async function tabTo(id) {
+      for(let i=0;i<9;i++) {
+        await page.keyboard.press('Tab');
+        if(await page.locator('#'+id).evaluate(el=>el===document.activeElement))return;
+      }
+      assert.fail('native Tab did not reach '+id);
+    }
+    async function checkRing(id) {
+      const ring=await page.locator('#'+id).evaluate(el=>{
+        const s=getComputedStyle(el),paper=getComputedStyle(el.closest('.paper'));
+        const lum=c=>c.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+        const a=lum(s.outlineColor),b=lum(paper.backgroundColor);
+        return {contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),visible:el.matches(':focus-visible'),width:s.outlineWidth,style:s.outlineStyle,offset:s.outlineOffset};
+      });
+      assert.equal(ring.visible,true);assert.equal(ring.width,'3px');assert.equal(ring.style,'solid');assert.equal(ring.offset,'3px');
+      assert.ok(oldRing?ring.contrast<3:ring.contrast>=3,'external focus ring contrasts with surrounding paper');
+    }
+    for(const width of [320,768,1280]) {
+      await page.setViewportSize({width,height:900});await page.goto('https://guide.example/first-investigation-guide.html');
+      const snapshot=await page.locator('.paper,#back,#next').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}));
+      if(oldRing)baseline.set(width,snapshot);else assert.deepEqual(snapshot,baseline.get(width),'ring color preserves geometry');
+      assert.equal(await page.locator('#back').isDisabled(),true);
+      for(let step=1;step<=5;step++) {
+        assert.match(await page.locator('#guideStatus').textContent(),new RegExp('^Step '+step+' of 5:'));
+        await tabTo('next');await checkRing('next');
+        await page.keyboard.press(step===5?'Space':'Enter');
+        assert.equal(await page.locator('#story h2').evaluate(el=>el===document.activeElement),true,'step changes focus the rendered heading');
+      }
+      assert.match(await page.locator('#guideStatus').textContent(),/^Step 1 of 5:/);
+      await tabTo('next');await page.keyboard.press('Enter');
+      await tabTo('back');await checkRing('back');await page.keyboard.press('Enter');
+      assert.match(await page.locator('#guideStatus').textContent(),/^Step 1 of 5:/);assert.equal(await page.locator('#back').isDisabled(),true);
+      assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+    }
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await page.close();
+  }
+  console.log('PASS: native Tab/Enter/Space traverses five guide steps, restart and Previous with heading focus at 320/768/1280px. Old/new external button focus contrast crosses 3:1 while preserving 3px solid outline, 3px offset and geometry; no storage writes/errors/unexpected requests.');
+} finally {await browser.close()}
