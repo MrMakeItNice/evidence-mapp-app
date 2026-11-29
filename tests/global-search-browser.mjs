@@ -36,7 +36,7 @@ try {
       await page.keyboard.press('Tab');await page.keyboard.press('Enter');await page.keyboard.press('Tab');await page.keyboard.press('Tab');
       assert.equal(await page.locator('#live-results h3 a').evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
       await page.keyboard.press('Tab');assert.equal(await page.locator('#results h3 a').evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
-      await page.keyboard.press('Enter');assert.equal(page.url(),'https://search.example/paper-trails.html#case-long-case');
+      await Promise.all([page.waitForURL('https://search.example/paper-trails.html#case-long-case'),page.keyboard.press('Enter')]);assert.equal(page.url(),'https://search.example/paper-trails.html#case-long-case');
       assert.equal(await page.getByRole('heading',{name:'Isolated paper trail'}).count(),1);
     }
     assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
