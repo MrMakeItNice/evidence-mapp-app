@@ -6,6 +6,56 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  const alsoReturned='+(x.returnedBy.length>1?" · Also returned by: "+x.returnedBy.slice(1).join(", "):"")';
+  for(const oldProvenance of [true,false])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];let archives=0,providers=0,releaseOpenAlex;
+    const openAlexGate=new Promise(resolve=>releaseOpenAlex=resolve),html=oldProvenance?original.replace(alsoReturned,''):original;assert.ok(!oldProvenance||html!==original);
+    const oaShared={id:'oa-shared',display_name:'First preview',publication_date:'2026-01-02',doi:'https://doi.org/10.fixture/shared',authorships:[{author:{display_name:'First author'}}]};
+    const crossShared={DOI:'10.FIXTURE/SHARED',title:['Later preview'],URL:'https://publisher.example/later',published:{'date-parts':[[2025,2,3]]},author:[{given:'Later',family:'Author'}]};
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',async route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:html});
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'){archives++;return json([]);}
+      if(u.hostname==='api.openalex.org') {
+        providers++;if(u.searchParams.get('search')==='solo')return route.fulfill({status:500,headers:{'access-control-allow-origin':'*'},body:'unavailable'});
+        await openAlexGate;return json({results:[oaShared,{...oaShared,display_name:'Same-index repeat'},{id:'oa-unique',display_name:'OpenAlex only',doi:'https://doi.org/10.fixture/oa'}]});
+      }
+      if(u.hostname==='api.crossref.org') {
+        providers++;return json({message:{items:u.searchParams.get('query')==='solo'?[crossShared]:[crossShared,{...crossShared,DOI:'10.fixture/shared'},{DOI:'10.fixture/different',title:['First preview'],URL:'https://doi.org/10.fixture/different'}]}});
+      }
+      if(u.hostname==='doi.org')return route.fulfill({contentType:'text/html',body:'<h1>Isolated scholarly source</h1>'});
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    const crossrefResponse=page.waitForResponse(r=>new URL(r.url()).hostname==='api.crossref.org');
+    await page.goto('https://search.example/global-search.html?q=fixture');await crossrefResponse;releaseOpenAlex();
+    await page.waitForFunction(()=>document.querySelectorAll('#live-results .result').length===3);
+    const shared=page.locator('#live-results h3 a').first(),metadata=page.locator('#live-results small');
+    assert.deepEqual(await page.locator('#live-results h3 a').allTextContents(),['First preview ↗','OpenAlex only ↗','First preview ↗'],'existing duplicate matching/order remains, different DOI with same title remains distinct');
+    assert.equal(await shared.getAttribute('href'),'https://doi.org/10.fixture/shared');assert.equal(await page.locator('#live-results .result p').first().textContent(),'First author');
+    const firstMetadata='OpenAlex · 2026-01-02 · Link destination: doi.org'+(oldProvenance?'':' · Also returned by: Crossref');
+    assert.equal(await metadata.first().textContent(),firstMetadata,'same-index repeats never repeat attribution; later title/date/author/URL do not overwrite the first preview');
+    assert.ok((await metadata.allTextContents()).slice(1).every(x=>!x.includes('Also returned by:')),'unique records have no added attribution');
+    assert.match(await page.locator('#live-status').textContent(),/^3 records returned from 2 scholarly indexes/);
+    const cdp=await context.newCDPSession(page),{nodes}=await cdp.send('Accessibility.getFullAXTree');
+    assert.equal(nodes.find(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value==='First preview ↗').description?.value,'Scholarly source and external discovery links open in a new tab. '+firstMetadata);
+    if(!oldProvenance) {
+      const input=page.locator('#q');await input.fill('solo');await input.press('Enter');
+      await page.waitForFunction(()=>document.querySelector('#live-status').textContent.includes('Partial coverage: OpenAlex unavailable'));
+      assert.equal(await metadata.count(),1);assert.equal(await metadata.textContent(),'Crossref · 2025-2-3 · Link destination: publisher.example','a new partial search has no stale attribution');
+      await page.getByRole('button',{name:'Clear search',exact:true}).click();assert.equal(await metadata.count(),0);
+      await input.fill('fixture');await input.press('Enter');await page.waitForFunction(()=>document.querySelectorAll('#live-results .result').length===3);
+      assert.equal(await metadata.first().textContent(),firstMetadata);assert.equal(providers,6);assert.equal(await shared.getAttribute('aria-describedby'),'external-tab-note '+await metadata.first().getAttribute('id'));
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+      await input.focus();for(let tab=0;tab<6;tab++){await page.keyboard.press('Tab');if(await shared.evaluate(el=>el===document.activeElement))break;}
+      assert.equal(await shared.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+      const popupPromise=context.waitForEvent('page');await page.keyboard.press('Enter');const popup=await popupPromise;await popup.waitForLoadState();
+      assert.equal(popup.url(),'https://doi.org/10.fixture/shared');assert.equal(await popup.evaluate(()=>window.opener),null);assert.equal(await popup.getByRole('heading',{name:'Isolated scholarly source'}).isVisible(),true);
+      assert.equal(new URL(page.url()).searchParams.get('q'),'fixture');
+    }
+    assert.equal(archives,1);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: six old/new scholarly index-attribution scenarios at 320/768/1280px preserve Crossref attribution in visible/native link descriptions for a shared DOI, even when Crossref responds first. Same-index repeats add no attribution; first title/date/author/URL, deduplicated count/order and distinct DOI same-title records remain. New partial search/Clear/retry removes stale attribution; native Tab/Enter opens the exact isolated source with null opener, no overflow/storage/errors/unexpected requests.');
   for(const oldJump of [true,false])for(const method of ['Enter','pointer'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],requests=[];let documents=0;
     const jumpMarkup='<a class="archive-jump" href="#external-discovery">Jump to external discovery</a>';
