@@ -104,6 +104,7 @@ try {
     assert.equal(await page.locator('#results h3 a').textContent(),initial);
     assert.equal(new URL(await page.locator('#sources a').first().getAttribute('href')).searchParams.get('q'),initial);
     assert.equal(await input.getAttribute('maxlength'),'300');
+    assert.equal(await page.locator('#search-context').textContent(),'Submitted search: '+initial);const labelBox=await page.locator('#search-context').boundingBox();assert.ok(labelBox.x>=0&&labelBox.x+labelBox.width<=width);assert.equal(await page.locator('#search-context').evaluate(el=>el.scrollWidth<=el.clientWidth),true,'unbroken 300-unit context wraps within viewport');
     await input.click();await page.keyboard.press('ControlOrMeta+A');await page.keyboard.insertText(typed+'TAIL');
     assert.equal(await input.inputValue(),typed,'native insertion stops at the visible 300-character limit');assert.equal(sent.length,2,'editing alone does not query providers');
     await input.press('Enter');await page.waitForFunction(()=>document.getElementById('archive-status').textContent.startsWith('0 matching cases'));
@@ -603,6 +604,17 @@ try {
     const expected=changed&&!oldQuery?'Beta':initial;
     assert.deepEqual(await page.locator('#results h3 a').allTextContents(),expected?[expected]:[],'archive arrival uses last submitted term, not later typing');
     const submitted=changed?'Beta':initial;
+    if(!oldQuery) {
+      const label=submitted?'Submitted search: '+submitted:'No search submitted.';
+      assert.equal(await page.locator('#search-context').textContent(),label,'context follows submitted term while field contains unsubmitted Gamma');
+      const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+      for(const name of ['Published case matches','Research results from the open web']) {
+        const region=nodes.find(n=>!n.ignored&&n.role?.value==='region'&&n.name?.value===name);
+        assert.equal(region?.description?.value,label,'native result region describes submitted query');
+      }
+      assert.equal(await page.locator('#search-context').getAttribute('aria-live'),null,'context does not add another live region');
+    }
+
     assert.equal(new URL(page.url()).searchParams.get('q')||'',submitted);
     assert.equal(await input.inputValue(),'Gamma','archive completion preserves unfinished input');
     assert.equal(await input.evaluate(el=>el===document.activeElement),true,'archive completion does not steal focus');
@@ -612,8 +624,9 @@ try {
     await input.press('Enter');
     assert.deepEqual(await page.locator('#results h3 a').allTextContents(),['Gamma'],'search after load remains functional');
     assert.equal(new URL(page.url()).searchParams.get('q'),'Gamma');
+    if(!oldQuery){assert.equal(await page.locator('#search-context').textContent(),'Submitted search: Gamma');await page.getByRole('button',{name:'Clear search',exact:true}).press('Space');assert.equal(await page.locator('#search-context').textContent(),'No search submitted.');}
     assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
     assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
   }
-  console.log('PASS: 24 native Chromium scenarios reproduce stale initial-query archive results and verify latest submitted query recovery at 320/768/1280px, with/without initial URL query and intervening submissions. Unsubmitted typing, focus, URL/provider query, single archive request and post-load Enter search remain correct; no errors/storage/unexpected requests.');
+  console.log('PASS: 24 native Chromium scenarios reproduce stale initial-query archive results and verify latest submitted query recovery at 320/768/1280px, with/without initial URL query and intervening submissions. Unsubmitted typing, focus, URL/provider query, single archive request and post-load Enter search remain correct; no errors/storage/unexpected requests. Fixed cases expose submitted query context visibly and in both native result-region descriptions while unsubmitted edits remain distinct; Enter/Clear update context without another live region.');
 } finally {await browser.close()}
