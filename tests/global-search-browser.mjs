@@ -402,6 +402,7 @@ try {
     await context.route('**/*',async route=>{
       const u=new URL(route.request().url());
       if(u.origin==='https://search.example'&&u.pathname==='/global-search.html'){documents++;return route.fulfill({contentType:'text/html',body:html})}
+      if(u.origin==='https://search.example'&&u.pathname==='/paper-trails.html')return route.fulfill({contentType:'text/html',body:'<h1>Isolated Paper Trails</h1>'});
       if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co') {requests++;started();await gate;return route.fulfill({status:outcome==='failure'?500:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(outcome==='success'?records:[])})}
       if(u.hostname==='api.openalex.org'||u.hostname==='api.crossref.org')return route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:u.hostname==='api.openalex.org'?'{"results":[]}':'{"message":{"items":[]}}'});
       if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
@@ -413,12 +414,18 @@ try {
     assert.equal(await status.getAttribute('role'),'status');
     const r=await status.boundingBox();assert.ok(r.height>0&&r.x>=0&&r.x+r.width<=width,'status fits viewport');
     assert.equal(await input.evaluate(el=>el===document.activeElement),true);
-    assert.equal(await page.locator('#results h3 a').count(),0);
+    assert.equal(await page.locator('#results h3 a').count(),0);assert.equal(await page.locator('#results a').count(),0,'no recovery link while archive is pending');
     release();
     await page.waitForFunction(()=>/matching cases|Live case archive could not be loaded/.test(document.getElementById('archive-status').textContent));
     if(outcome==='failure') {
       assert.match(await status.textContent(),/^Live case archive could not be loaded/);
+      assert.equal(await page.locator('#results').getByRole('link',{name:'Open Paper Trails',exact:true}).count(),1,'failure offers a real recovery link');
       await input.press('Enter');assert.equal(await status.textContent(),failed,'subsequent submission preserves true unavailable state');
+      assert.equal(await page.locator('#results a').count(),1,'recovery survives resubmission');
+      await page.getByRole('button',{name:'Clear search',exact:true}).press('Space');
+      assert.equal(await page.locator('#results a').count(),1,'recovery survives clearing');
+      await input.fill('Beta');await input.press('Enter');
+
     } else {
       assert.match(await status.textContent(),outcome==='empty'?/^0 matching cases among 0/:/^1 matching cases among 4/);
       assert.deepEqual(await page.locator('#results h3 a').allTextContents(),outcome==='empty'?[]:['Beta']);
@@ -426,9 +433,23 @@ try {
     assert.equal(await page.locator('#sources a').count(),9,'external discovery remains available');
     assert.equal(await input.inputValue(),'Beta');assert.equal(await input.evaluate(el=>el===document.activeElement),true);
     assert.equal(requests,1);assert.equal(documents,1);assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+    if(outcome==='failure') {
+      const recovery=page.locator('#results').getByRole('link',{name:'Open Paper Trails',exact:true});
+      assert.equal(await recovery.getAttribute('href'),'./paper-trails.html');assert.equal(await recovery.getAttribute('target'),null);
+      const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+      assert.equal(nodes.filter(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value==='Open Paper Trails').length,1,'native named recovery link');
+      const r=await recovery.boundingBox();assert.ok(r.height>=44&&r.x>=0&&r.x+r.width<=width,'recovery target fits at 44px');
+      if(oldPending)await Promise.all([page.waitForURL('https://search.example/paper-trails.html'),recovery.click()]);
+      else {
+        for(let tab=0;tab<25;tab++){await page.keyboard.press('Tab');if(await recovery.evaluate(el=>el===document.activeElement))break;}
+        assert.equal(await recovery.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+        await Promise.all([page.waitForURL('https://search.example/paper-trails.html'),page.keyboard.press('Enter')]);
+      }
+      assert.equal(await page.getByRole('heading',{name:'Isolated Paper Trails'}).count(),1);
+    } else assert.equal(await page.locator('#results').getByRole('link',{name:'Open Paper Trails',exact:true}).count(),0,'successful/empty archives do not show failure recovery');
     assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
   }
-  console.log('PASS: 18 old/new Chromium scenarios distinguish pending archive search from successful, empty and failed responses at 320/768/1280px. Waiting/status fit, latest results, true failure on resubmit, nine external links, focus, one archive/document request and no storage/errors/unexpected requests verified.');
+  console.log('PASS: 18 old/new Chromium scenarios distinguish pending archive search from successful, empty and failed responses at 320/768/1280px. Waiting/status fit, latest results, true failure on resubmit, nine external links, focus, one archive/document request and no storage/errors/unexpected requests verified. Six failure cases retain one named 44px recovery link after resubmit/Clear and reach exact same-tab isolated Paper Trails via pointer or native Tab/Enter; successful, empty and pending states have no recovery link.');
   const disclosure='Search terms are limited to 300 characters. Submitting sends your search terms to OpenAlex and Crossref for scholarly discovery. Opening a URL containing a search query does too. Other external providers receive your terms when you open their links.';
   for(const initial of ['', 'Giza'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage();
