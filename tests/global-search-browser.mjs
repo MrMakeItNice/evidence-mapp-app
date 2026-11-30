@@ -6,6 +6,49 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  const nonblankRule=String.raw` pattern=".*\S.*" title="Enter at least one non-space character."`;
+  for(const oldPattern of [true,false])for(const method of ['Enter','pointer'])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],sent=[];let archives=0;
+    const html=oldPattern?original.replace(nonblankRule,''):original;assert.ok(!oldPattern||html!==original);
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:html});
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'){archives++;return json(records);}
+      if(u.hostname==='api.openalex.org'||u.hostname==='api.crossref.org'){
+        const term=u.searchParams.get(u.hostname==='api.openalex.org'?'search':'query');sent.push({host:u.hostname,term});
+        return json(u.hostname==='api.openalex.org'?{results:[{id:term,display_name:term+' source',doi:'https://doi.org/10.fixture/'+term}]}:{message:{items:[]}});
+      }
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html?keep=fixture&q=Giza#retained');
+    await page.waitForFunction(()=>document.querySelector('#results h3 a')&&document.querySelector('#live-results h3 a'));
+    const input=page.getByRole('searchbox',{name:'What are you investigating?'}),submit=page.getByRole('button',{name:'Search intelligence ↗',exact:true});
+    await input.fill('   ');assert.equal(sent.length,2,'editing does not send a query');
+    if(method==='Enter')await input.press('Enter');else await submit.click();
+    if(oldPattern){
+      assert.equal(await input.inputValue(),'','baseline trims whitespace into a reset');assert.equal(new URL(page.url()).searchParams.has('q'),false);
+      assert.equal(await page.locator('#results h3 a').count(),0);assert.equal(await page.locator('#live-results .result').count(),0);
+    } else {
+      assert.equal(await input.inputValue(),'   ');
+      assert.equal(await input.evaluate(el=>el.validity.patternMismatch&&!el.validity.valid&&el.validationMessage.length>0&&el===document.activeElement),true,'native validation rejects spaces and focuses the input');
+      assert.equal(new URL(page.url()).searchParams.get('q'),'Giza');assert.equal(await page.locator('#search-context').textContent(),'Submitted search: Giza');
+      assert.equal(await page.locator('#results h3 a').textContent(),'Giza');assert.equal(await page.locator('#live-results h3 a').textContent(),'Giza source');
+      const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree'),field=nodes.find(n=>!n.ignored&&n.role?.value==='searchbox');
+      assert.ok(field.properties.some(p=>p.name==='invalid'&&[true,'true'].includes(p.value?.value)),'native AX exposes invalid input');
+      assert.ok(field.description?.value.includes('Enter at least one non-space character.'));
+    }
+    assert.equal(sent.length,2,'blank submission makes no provider request');assert.equal(archives,1);
+    assert.equal(new URL(page.url()).searchParams.get('keep'),'fixture');assert.equal(new URL(page.url()).hash,'#retained');
+    await input.fill(' Alpha ');assert.equal(await input.evaluate(el=>el.validity.valid),true,'surrounding spaces are allowed with a real term');
+    if(method==='Enter')await input.press('Enter');else await submit.click();
+    await page.waitForFunction(()=>document.querySelector('#live-results h3 a')?.textContent==='Alpha source');
+    assert.equal(await input.inputValue(),'Alpha');assert.equal(new URL(page.url()).searchParams.get('q'),'Alpha');assert.equal(await page.locator('#results h3 a').textContent(),'Alpha');
+    assert.deepEqual(sent.slice(2).sort((a,b)=>a.host.localeCompare(b.host)),[{host:'api.crossref.org',term:'Alpha'},{host:'api.openalex.org',term:'Alpha'}]);
+    assert.equal(archives,1);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: 12 old/new nonblank search cases at 320/768/1280px reproduce whitespace submission clearing prior results. Native Enter/pointer validation now retains the submitted query, archive/scholarly results and URL, focuses an invalid searchbox with visible associated instruction, and sends no new requests. Corrected padded terms submit trimmed exact queries to both indexes with one archive request, no overflow/storage/errors/unexpected requests.');
   for(const mode of ['old-off','new-off','new-on'])for(const width of [320,768,1280]) {
     const enabled=mode==='new-on',context=await browser.newContext({javaScriptEnabled:enabled,viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],api=[];let documents=0;
     const html=mode==='old-off'?original.replace(/<noscript>[\s\S]*?<\/noscript>/g,''):original;
@@ -565,7 +608,7 @@ try {
     assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
   }
   console.log('PASS: 18 old/new Chromium scenarios distinguish pending archive search from successful, empty and failed responses at 320/768/1280px. Waiting/status fit, latest results, true failure on resubmit, nine external links, focus, one archive/document request and no storage/errors/unexpected requests verified. Six failure cases retain one named 44px recovery link after resubmit/Clear and reach exact same-tab isolated Paper Trails via pointer or native Tab/Enter; successful, empty and pending states have no recovery link.');
-  const disclosure='Search terms are limited to 300 characters. Submitting sends your search terms to OpenAlex and Crossref for scholarly discovery. Opening a URL containing a search query does too. Other external providers receive your terms when you open their links.';
+  const disclosure='Enter at least one non-space character. Search terms are limited to 300 characters. Submitting sends your search terms to OpenAlex and Crossref for scholarly discovery. Opening a URL containing a search query does too. Other external providers receive your terms when you open their links.';
   for(const initial of ['', 'Giza'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage();
     const sent=[],errors=[],unexpected=[],rootSize=initial?16:32;
