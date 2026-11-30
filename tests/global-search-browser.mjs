@@ -6,6 +6,43 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  const safeLimit=String.raw`term.trim().slice(0,300).replace(/[\uD800-\uDBFF]$/,'')`;
+  for(const oldLimit of [true,false])for(const tail of ['🌍','𐎀'])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],sent=[];let archives=0;
+    const prefix='a'.repeat(299),inside='b'.repeat(298)+tail;
+    const html=oldLimit?original.replace(safeLimit,'term.trim().slice(0,300)'):original;
+    assert.ok(!oldLimit||html!==original,'old fixture restores original UTF-16 slicing');
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:html});
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'){archives++;return json([{id:'prefix',title:prefix},{id:'inside',title:inside}]);}
+      if(u.hostname==='api.openalex.org'||u.hostname==='api.crossref.org'){
+        sent.push(u.searchParams.get(u.hostname==='api.openalex.org'?'search':'query'));
+        return json(u.hostname==='api.openalex.org'?{results:[]}:{message:{items:[]}});
+      }
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    const errorEvent=oldLimit?page.waitForEvent('pageerror'):null;
+    await page.goto('https://search.example/global-search.html?q='+encodeURIComponent(prefix+tail));
+    if(oldLimit){await errorEvent;assert.match(errors.join(' '),/URI malformed|malformed URI/i);assert.equal(archives,0);assert.deepEqual(sent,[]);}
+    else {
+      await page.waitForFunction(()=>document.getElementById('live-status').textContent.startsWith('0 records returned')&&document.querySelector('#results h3 a'));
+      const input=page.getByRole('searchbox',{name:'What are you investigating?'});
+      assert.equal(await input.inputValue(),prefix);assert.equal(new URL(page.url()).searchParams.get('q'),prefix);
+      assert.deepEqual(sent,[prefix,prefix]);assert.equal(await page.locator('#results h3 a').textContent(),prefix);assert.equal(await page.locator('#sources a').count(),9);
+      assert.equal(new URL(await page.locator('#sources a').first().getAttribute('href')).searchParams.get('q'),prefix);
+      await input.click();await page.keyboard.press('ControlOrMeta+A');await page.keyboard.insertText(inside);assert.equal(await input.inputValue(),inside,'complete pair within 300 UTF-16 units is preserved');
+      await input.press('Enter');await page.waitForFunction(()=>document.querySelector('#results h3 a')?.getAttribute('href')==='./paper-trails.html#case-inside');
+      await page.waitForFunction(()=>document.getElementById('live-status').textContent.startsWith('0 records returned'));
+      assert.deepEqual(sent,[prefix,prefix,inside,inside]);assert.equal(new URL(page.url()).searchParams.get('q'),inside);
+      assert.equal(await input.evaluate(el=>el===document.activeElement),true);assert.equal(archives,1);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+      assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);assert.deepEqual(errors,[]);
+    }
+    assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: 12 old/new Unicode boundary scenarios at 320/768/1280px reproduce URIError preventing archive/provider initialization when a limit splits an emoji or Ugaritic character. Fixed URL queries retain a complete 299-unit prefix consistently across input/URL/archive/provider requests/links; native insertion/Enter preserves a complete supplementary character within the 300-unit limit with focus, nine links, one archive request and no overflow/storage/page errors.');
   for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),sent=[],errors=[],unexpected=[];
     const initial='a'.repeat(300),typed='x'.repeat(300);
