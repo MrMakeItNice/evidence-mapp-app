@@ -6,6 +6,44 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  const recordIdSuffix='+(sourceId?" · Record ID: "+sourceId:"")';
+  for(const oldIdPreview of [true,false])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];let archives=0,providers=0;
+    const html=oldIdPreview?original.replace(recordIdSuffix,''):original;assert.ok(!oldIdPreview||html!==original);
+    const doi='https://doi.org/10.1234/Exact.Case',oaId='https://openalex.org/W123456789',longId='10.5678/'+ 'U'.repeat(600)+'é/Part',literalId='<img src=x onerror=alert(1)>';
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:html});
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'){archives++;return json([]);}
+      if(u.hostname==='api.openalex.org'){providers++;return json({results:[{id:oaId,display_name:'Fixture record',doi},{id:oaId,display_name:'OpenAlex record',primary_location:{landing_page_url:'https://publisher.example/record'}}]});}
+      if(u.hostname==='api.crossref.org'){providers++;return json({message:{items:[{DOI:longId,title:['Crossref record'],URL:'https://publisher.example/crossref'},{title:['Missing identifier'],URL:'https://publisher.example/missing'},{DOI:literalId,title:['Literal identifier'],URL:'javascript:alert(1)'}]}});}
+      if(u.href===doi)return route.fulfill({contentType:'text/html',body:'<h1>Isolated source record</h1>'});
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html?q=fixture');await page.waitForFunction(()=>document.querySelectorAll('#live-results .result').length===5);
+    const metadata=page.locator('#live-results small'),rows=page.locator('#live-results .result'),links=page.locator('#live-results h3 a');
+    assert.equal(await links.count(),4);assert.equal(await links.first().getAttribute('href'),doi);assert.equal(await links.first().textContent(),'Fixture record ↗');
+    if(oldIdPreview)assert.ok((await metadata.allTextContents()).every(s=>!s.includes('Record ID:')));
+    else {
+      for(const [index,id] of [[0,doi],[1,oaId],[2,longId],[4,literalId]])assert.ok((await metadata.nth(index).textContent()).endsWith(' · Record ID: '+id),'complete source identifier preserved without normalization/truncation');
+      assert.equal((await metadata.nth(3).textContent()).includes('Record ID:'),false,'missing IDs are not invented');
+      assert.equal(await rows.nth(4).locator('img,script,a').count(),0,'identifier markup stays inert text and unsafe source URL stays unlinked');
+      const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+      for(const [index,name,id] of [[0,'Fixture record ↗',doi],[1,'OpenAlex record ↗',oaId],[2,'Crossref record ↗',longId]])assert.ok(nodes.find(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value===name).description?.value.endsWith('Record ID: '+id));
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+      const input=page.locator('#q');await page.getByRole('button',{name:'Clear search',exact:true}).click();assert.equal(await rows.count(),0);
+      await input.fill('fixture');await input.press('Enter');await page.waitForFunction(()=>document.querySelectorAll('#live-results .result').length===5);
+      assert.ok((await metadata.first().textContent()).endsWith('Record ID: '+doi));assert.equal(providers,4);
+      assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+      await input.focus();for(let tab=0;tab<6;tab++){await page.keyboard.press('Tab');if(await links.first().evaluate(el=>el===document.activeElement))break;}
+      assert.equal(await links.first().evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+      const popupPromise=context.waitForEvent('page');await page.keyboard.press('Enter');const popup=await popupPromise;await popup.waitForLoadState();
+      assert.equal(popup.url(),doi);assert.equal(await popup.evaluate(()=>window.opener),null);assert.equal(await popup.getByRole('heading',{name:'Isolated source record'}).isVisible(),true);
+    }
+    assert.equal(archives,1);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: six old/new source-record-ID preview scenarios at 320/768/1280px expose full DOI URL/OpenAlex/bare long Unicode identifiers in visible metadata and native descriptions, omit missing IDs, keep identifier markup inert and unsafe URLs unlinked. Titles/destinations/tab stops remain; Clear/search restores IDs, native Tab/Enter opens the exact isolated source with null opener, no overflow/storage/errors/unexpected requests.');
   const alsoReturned='+(x.returnedBy.length>1?" · Also returned by: "+x.returnedBy.slice(1).join(", "):"")';
   for(const oldProvenance of [true,false])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];let archives=0,providers=0,releaseOpenAlex;
@@ -33,7 +71,7 @@ try {
     const shared=page.locator('#live-results h3 a').first(),metadata=page.locator('#live-results small');
     assert.deepEqual(await page.locator('#live-results h3 a').allTextContents(),['First preview ↗','OpenAlex only ↗','First preview ↗'],'existing duplicate matching/order remains, different DOI with same title remains distinct');
     assert.equal(await shared.getAttribute('href'),'https://doi.org/10.fixture/shared');assert.equal(await page.locator('#live-results .result p').first().textContent(),'First author');
-    const firstMetadata='OpenAlex · 2026-01-02 · Link destination: doi.org'+(oldProvenance?'':' · Also returned by: Crossref');
+    const firstMetadata='OpenAlex · 2026-01-02 · Link destination: doi.org'+(oldProvenance?'':' · Also returned by: Crossref')+' · Record ID: https://doi.org/10.fixture/shared';
     assert.equal(await metadata.first().textContent(),firstMetadata,'same-index repeats never repeat attribution; later title/date/author/URL do not overwrite the first preview');
     assert.ok((await metadata.allTextContents()).slice(1).every(x=>!x.includes('Also returned by:')),'unique records have no added attribution');
     assert.match(await page.locator('#live-status').textContent(),/^3 records returned from 2 scholarly indexes/);
@@ -42,7 +80,7 @@ try {
     if(!oldProvenance) {
       const input=page.locator('#q');await input.fill('solo');await input.press('Enter');
       await page.waitForFunction(()=>document.querySelector('#live-status').textContent.includes('Partial coverage: OpenAlex unavailable'));
-      assert.equal(await metadata.count(),1);assert.equal(await metadata.textContent(),'Crossref · 2025-2-3 · Link destination: publisher.example','a new partial search has no stale attribution');
+      assert.equal(await metadata.count(),1);assert.equal(await metadata.textContent(),'Crossref · 2025-2-3 · Link destination: publisher.example · Record ID: 10.FIXTURE/SHARED','a new partial search has no stale attribution');
       await page.getByRole('button',{name:'Clear search',exact:true}).click();assert.equal(await metadata.count(),0);
       await input.fill('fixture');await input.press('Enter');await page.waitForFunction(()=>document.querySelectorAll('#live-results .result').length===3);
       assert.equal(await metadata.first().textContent(),firstMetadata);assert.equal(providers,6);assert.equal(await shared.getAttribute('aria-describedby'),'external-tab-note '+await metadata.first().getAttribute('id'));
@@ -552,9 +590,9 @@ try {
     await page.goto('https://search.example/global-search.html?q=fixture');
     await page.waitForFunction(()=>document.querySelectorAll('#live-results .result').length===4);
     const metadata=await page.locator('#live-results .result small').allTextContents();
-    assert.equal(metadata[0],'OpenAlex · 2026-01-01 · Link destination: doi.org');
-    assert.equal(metadata[1],'OpenAlex · Date not supplied');assert.equal(metadata[2],'OpenAlex · Date not supplied');
-    assert.equal(metadata[3],'Crossref · Date not supplied · Link destination: '+publisher);
+    assert.equal(metadata[0],'OpenAlex · 2026-01-01 · Link destination: doi.org · Record ID: https://doi.org/10.fixture/record');
+    assert.equal(metadata[1],'OpenAlex · Date not supplied · Record ID: javascript:alert(1)');assert.equal(metadata[2],'OpenAlex · Date not supplied · Record ID: not a URL');
+    assert.equal(metadata[3],'Crossref · Date not supplied · Link destination: '+publisher+' · Record ID: publisher-fixture');
     assert.equal(await page.locator('#live-results h3 a').count(),2,'unsafe and malformed URLs stay unlinked');
     assert.equal(await page.locator('#live-results').innerText().then(t=>t.includes('private-path')),false,'path/query not added to preview');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false,'long hostname wraps');
@@ -726,7 +764,7 @@ try {
     const r=await hint.boundingBox();assert.ok(r.height>0&&r.x>=0&&r.x+r.width<=width,'new-tab notice fits viewport');
     const cdp=await context.newCDPSession(page),{nodes}=await cdp.send('Accessibility.getFullAXTree');
     assert.equal(nodes.filter(n=>!n.ignored&&n.role?.value==='link'&&n.description?.value===tabNotice).length,9,'nine provider links retain standalone new-tab description');
-    assert.equal(nodes.find(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value==='fixture source ↗').description?.value,tabNotice+' OpenAlex · Date not supplied · Link destination: doi.org','scholarly source also describes its own metadata');
+    assert.equal(nodes.find(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value==='fixture source ↗').description?.value,tabNotice+' OpenAlex · Date not supplied · Link destination: doi.org · Record ID: https://doi.org/10.fixture/record','scholarly source also describes its own metadata');
     assert.equal(await page.locator('#results small').textContent(),'Case · #fixture · Case ID: fixture');assert.equal(nodes.find(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value==='fixture case').description?.value,'Case · #fixture · Case ID: fixture','internal link describes its case metadata without a new-tab notice');
     assert.equal(await page.locator('#results h3 a').getAttribute('target'),null);
     const before=await page.locator('#results,#live-results').allTextContents(),status=await page.locator('#archive-status').textContent();
