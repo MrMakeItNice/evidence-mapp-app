@@ -6,6 +6,46 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  const caseDescription="small.id='archive-case-meta-'+index;a.setAttribute('aria-describedby',small.id);";
+  for(const oldContext of [true,false])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];let archives=0,providers=0;
+    const html=oldContext?original.replace("+' · Case ID: '+c.id",'').replace(caseDescription,''):original;assert.ok(!oldContext||html!==original);
+    const longId='i'.repeat(180),fixtures=[{id:3,title:'Shared record',category:'Category',case_number:7},{id:32,title:'Shared record',category:'Category',case_number:7},{id:longId,title:'Long record',category:'c'.repeat(180),case_number:'n'.repeat(180)}];
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:html});
+      if(u.origin==='https://search.example'&&u.pathname==='/paper-trails.html')return route.fulfill({contentType:'text/html',body:'<h1>Isolated case destination</h1>'});
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'){archives++;return json(fixtures);}
+      if(['api.openalex.org','api.crossref.org'].includes(u.hostname)){providers++;return json(u.hostname==='api.openalex.org'?{results:[]}:{message:{items:[]}});}
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html?q=record');await page.waitForFunction(()=>document.querySelectorAll('#results h3 a').length===3);
+    const cdp=await context.newCDPSession(page),{nodes}=await cdp.send('Accessibility.getFullAXTree');
+    const links=nodes.filter(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value==='Shared record');assert.equal(links.length,2,'original title names remain');
+    assert.deepEqual(await page.locator('#results h3 a').allTextContents(),['Shared record','Shared record','Long record']);
+    if(oldContext)assert.ok(links.every(n=>!n.description?.value),'baseline has no per-case accessible description');
+    else {
+      assert.deepEqual(links.map(n=>n.description?.value),['Category · #7 · Case ID: 3','Category · #7 · Case ID: 32']);
+      const validate=()=>page.locator('#results').evaluate(el=>{const ids=[...el.querySelectorAll('small')].map(s=>s.id);return new Set(ids).size===ids.length&&[...el.querySelectorAll('h3 a')].every(a=>{const id=a.getAttribute('aria-describedby');return document.querySelectorAll('[id="'+id+'"]').length===1&&a.closest('.result').querySelector('small').id===id})});
+      assert.equal(await validate(),true,'each description references its own visible row');
+      assert.equal(await page.locator('#results small').last().textContent(),'c'.repeat(180)+' · #'+ 'n'.repeat(180)+' · Case ID: '+longId);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+      const input=page.getByRole('searchbox',{name:'What are you investigating?'});await input.fill('#32');await input.press('Enter');
+      assert.equal(await page.locator('#results small').textContent(),'Category · #7 · Case ID: 32');assert.equal(await validate(),true);
+      const current=await cdp.send('Accessibility.getFullAXTree');assert.equal(current.nodes.find(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value==='Shared record').description?.value,'Category · #7 · Case ID: 32');
+      await input.fill('record');await input.press('Enter');assert.equal(await validate(),true,'rerendered IDs remain unique and current');
+      await page.waitForFunction(()=>document.getElementById('live-status').textContent.startsWith('0 records returned'));
+      assert.equal(providers,6);assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+      await page.getByRole('link',{name:'Jump to published case matches',exact:true}).press('Enter');await page.keyboard.press('Tab');
+      assert.equal(await page.locator('#results h3 a').nth(0).evaluate(el=>el===document.activeElement),true);await page.keyboard.press('Tab');
+      assert.equal(await page.locator('#results h3 a').nth(1).evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+      assert.equal(await page.locator('#results h3 a').nth(1).getAttribute('href'),'./paper-trails.html#case-32');
+      await page.keyboard.press('Enter');await page.waitForURL('https://search.example/paper-trails.html#case-32');
+    }
+    assert.equal(archives,1);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: six old/new case-context scenarios at 320/768/1280px reproduce identical un-described titles and verify distinct native AX descriptions using visible category/number/Case ID. Original title names/destinations remain; complete long metadata wraps, unique description IDs stay attached to the correct row after filtering/rerender, and native Tab/Enter opens the intended second same-title case with one archive request and no storage/errors/unexpected requests.');
   const idDeclaration=",caseId=term.trim().startsWith('#')?term.trim().slice(1):null",idFilter='caseId!==null?String(c.id)===caseId:';
   for(const oldId of [true,false])for(const method of ['Enter','pointer'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],sent=[];let archives=0;
@@ -503,7 +543,7 @@ try {
     const cdp=await context.newCDPSession(page),{nodes}=await cdp.send('Accessibility.getFullAXTree');
     assert.equal(nodes.filter(n=>!n.ignored&&n.role?.value==='link'&&n.description?.value===tabNotice).length,9,'nine provider links retain standalone new-tab description');
     assert.equal(nodes.find(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value==='fixture source ↗').description?.value,tabNotice+' OpenAlex · Date not supplied · Link destination: doi.org','scholarly source also describes its own metadata');
-    assert.equal(await page.locator('#results h3 a').getAttribute('aria-describedby'),null,'internal case link has no new-tab description');
+    assert.equal(await page.locator('#results small').textContent(),'Case · #fixture · Case ID: fixture');assert.equal(nodes.find(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value==='fixture case').description?.value,'Case · #fixture · Case ID: fixture','internal link describes its case metadata without a new-tab notice');
     assert.equal(await page.locator('#results h3 a').getAttribute('target'),null);
     const before=await page.locator('#results,#live-results').allTextContents(),status=await page.locator('#archive-status').textContent();
     for(const href of destinations) {
@@ -519,7 +559,7 @@ try {
     assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
     assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
   }
-  console.log('PASS: three new-tab scenarios at 320/768/1280px verify fitting visible notice and native descriptions for nine provider links plus one scholarly source; native Tab/Enter opens exact isolated DOI/provider destinations with null opener and preserved parent query/results/status. Internal case remains same-tab/undescribed; no storage/errors/unexpected requests.');
+  console.log('PASS: three new-tab scenarios at 320/768/1280px verify fitting visible notice and native descriptions for nine provider links plus one scholarly source; native Tab/Enter opens exact isolated DOI/provider destinations with null opener and preserved parent query/results/status. Internal case remains same-tab with case metadata instead of a new-tab description; no storage/errors/unexpected requests.');
   const longTitle='fixture'+'W'.repeat(800),longAuthor='A'.repeat(600),longCategory='C'.repeat(500),longSummary='S'.repeat(500);
   for(const oldWrap of [true,false])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage();
