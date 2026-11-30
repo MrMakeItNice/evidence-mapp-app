@@ -30,7 +30,9 @@ try {
     assert.equal(new URL(page.url()).hash,'#archive-results');assert.equal(new URL(page.url()).searchParams.get('q'),'fixture');
     const panel=page.getByRole('region',{name:'Published case matches',exact:true});assert.equal(await panel.evaluate(el=>el===document.activeElement),true);
     if(method==='Enter')assert.equal(await panel.evaluate(el=>el.matches(':focus-visible')),true);
-    assert.equal(await panel.getAttribute('tabindex'),'-1');const r=await panel.boundingBox();assert.ok(r.y>=0&&r.y<900,'target scrolled into view');
+    assert.equal(await panel.getAttribute('tabindex'),'-1');const r=await panel.boundingBox(),heading=await page.locator('#archive-heading').boundingBox();
+    console.log('ARCHIVE-JUMP alignment',width,method,JSON.stringify({panelY:r.y,headingY:heading.y}));
+    assert.ok(r.y>=-1&&r.y<900&&heading.y>=0&&heading.y+heading.height<=900,'target heading fully visible; panel alignment allows one CSS pixel of native scroll rounding: '+JSON.stringify(r));
     const j=await jump.boundingBox();assert.ok(j.height>=44&&j.x>=0&&j.x+j.width<=width,'visible jump target fits');
     assert.equal(await page.locator('#q').inputValue(),'fixture');assert.equal(await page.locator('#archive-status').textContent(),archive);assert.equal(await page.locator('#live-results h3 a').count(),16);assert.equal(requests.length,before);assert.equal(documents,1);
     await page.keyboard.press('Tab');assert.equal(await page.locator('#results h3 a').evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'next Tab enters archive result rather than scholarly links');
