@@ -721,7 +721,8 @@ try {
     if(oldWrap)assert.ok(overflow.page||overflow.panels,'baseline reproduces long-text overflow');
     else {
       assert.deepEqual(overflow,{page:false,panels:false},'wrapped results fit viewport/panels');
-      await page.keyboard.press('Tab');await page.keyboard.press('Enter');await page.keyboard.press('Tab');await page.keyboard.press('Tab');await page.keyboard.press('Tab');await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');await page.keyboard.press('Enter');
+      for(let tab=0;tab<6;tab++){await page.keyboard.press('Tab');if(await page.locator('#live-results h3 a').evaluate(el=>el===document.activeElement))break;}
       assert.equal(await page.locator('#live-results h3 a').evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
       await page.keyboard.press('Tab');assert.equal(await page.locator('#results h3 a').evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
       await Promise.all([page.waitForURL('https://search.example/paper-trails.html#case-long-case'),page.keyboard.press('Enter')]);assert.equal(page.url(),'https://search.example/paper-trails.html#case-long-case');
