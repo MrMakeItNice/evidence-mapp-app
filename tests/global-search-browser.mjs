@@ -6,6 +6,45 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  const idDeclaration=",caseId=term.trim().startsWith('#')?term.trim().slice(1):null",idFilter='caseId!==null?String(c.id)===caseId:';
+  for(const oldId of [true,false])for(const method of ['Enter','pointer'])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],sent=[];let archives=0;
+    const html=oldId?original.replace(idDeclaration,'').replace(idFilter,''):original;assert.ok(!oldId||html!==original);
+    const fixtures=[{id:32,title:'Same title'},{id:'032',title:'Same title'},{id:'AbC',title:'Upper case'},{id:'abc',title:'Lower case'},{id:99,title:'32 documentary',summary:'Mentions #32 without being that case'}];
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:html});
+      if(u.origin==='https://search.example'&&u.pathname==='/paper-trails.html')return route.fulfill({contentType:'text/html',body:'<h1>Isolated case destination</h1>'});
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'){archives++;return json(fixtures);}
+      if(['api.openalex.org','api.crossref.org'].includes(u.hostname)){sent.push(u.searchParams.get(u.hostname==='api.openalex.org'?'search':'query'));return json(u.hostname==='api.openalex.org'?{results:[]}:{message:{items:[]}});}
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html?keep=fixture');
+    await page.waitForFunction(()=>document.getElementById('archive-status').textContent.includes('published cases loaded'));
+    const input=page.getByRole('searchbox',{name:'What are you investigating?'});
+    const submit=async term=>{await input.fill(term);if(method==='Enter')await input.press('Enter');else await page.getByRole('button',{name:'Search intelligence ↗',exact:true}).click();await page.waitForFunction(()=>document.getElementById('live-status').textContent.startsWith('0 records returned'));};
+    await submit('  #32  ');
+    assert.equal(await page.locator('#results h3 a').getAttribute('href'),oldId?'./paper-trails.html#case-99':'./paper-trails.html#case-32','baseline matches a text mention instead of the exact record');
+    if(!oldId) {
+      for(const [term,id] of [['#032','032'],['#AbC','AbC'],['#abc','abc'],['#ABC',null],['#3',null],['#',null],['#00032',null],['32','99']]) {
+        await submit(term);assert.equal(await page.locator('#results h3 a').count(),id===null?0:1);
+        if(id!==null)assert.equal(await page.locator('#results h3 a').getAttribute('href'),'./paper-trails.html#case-'+id);
+        assert.equal(new URL(page.url()).searchParams.get('q'),term);assert.equal(new URL(page.url()).searchParams.get('keep'),'fixture');
+      }
+      const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree'),field=nodes.find(n=>!n.ignored&&n.role?.value==='searchbox');
+      assert.ok(field.description?.value.includes('For archive matches, enter # followed by an exact Case ID.'));
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+      await page.getByRole('button',{name:'Clear search',exact:true}).click();assert.equal(await input.inputValue(),'');assert.equal(await page.locator('#results h3 a').count(),0);
+      await submit('#32');assert.deepEqual(sent.slice(-2),['#32','#32'],'scholarly query behavior unchanged');
+      await page.getByRole('link',{name:'Jump to published case matches',exact:true}).press('Enter');await page.keyboard.press('Tab');
+      assert.equal(await page.locator('#results h3 a').evaluate(el=>el===document.activeElement),true);
+      await page.keyboard.press('Enter');await page.waitForURL('https://search.example/paper-trails.html#case-32');
+      assert.equal(await page.getByRole('heading',{name:'Isolated case destination'}).isVisible(),true);
+    }
+    assert.equal(archives,1,'all searches use the loaded published index');assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: 12 old/new Case ID scenarios at 320/768/1280px reproduce text-mention false matches, then verify exact numeric/string/case-sensitive IDs, leading-zero distinction, duplicate titles, partial/unknown/empty IDs, numeric text search, visible native AX instructions, Clear recovery and native Tab/Enter exact case routing. Enter/pointer submission preserves query/provider behavior and one archive request, without overflow/page errors/unexpected requests.');
   const nonblankRule=String.raw` pattern=".*\S.*" title="Enter at least one non-space character."`;
   for(const oldPattern of [true,false])for(const method of ['Enter','pointer'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],sent=[];let archives=0;
@@ -608,7 +647,7 @@ try {
     assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
   }
   console.log('PASS: 18 old/new Chromium scenarios distinguish pending archive search from successful, empty and failed responses at 320/768/1280px. Waiting/status fit, latest results, true failure on resubmit, nine external links, focus, one archive/document request and no storage/errors/unexpected requests verified. Six failure cases retain one named 44px recovery link after resubmit/Clear and reach exact same-tab isolated Paper Trails via pointer or native Tab/Enter; successful, empty and pending states have no recovery link.');
-  const disclosure='Enter at least one non-space character. Search terms are limited to 300 characters. Submitting sends your search terms to OpenAlex and Crossref for scholarly discovery. Opening a URL containing a search query does too. Other external providers receive your terms when you open their links.';
+  const disclosure='Enter at least one non-space character. For archive matches, enter # followed by an exact Case ID. Search terms are limited to 300 characters. Submitting sends your search terms to OpenAlex and Crossref for scholarly discovery. Opening a URL containing a search query does too. Other external providers receive your terms when you open their links.';
   for(const initial of ['', 'Giza'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage();
     const sent=[],errors=[],unexpected=[],rootSize=initial?16:32;
