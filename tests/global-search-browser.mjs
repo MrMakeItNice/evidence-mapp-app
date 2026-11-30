@@ -20,6 +20,18 @@ try {
     });
     await page.goto('https://search.example/global-search.html?q=fixture');
     await page.waitForFunction(()=>document.querySelector('#results h3 a')&&document.querySelectorAll('#live-results h3 a').length===16);
+    assert.equal(await page.locator('#results').getAttribute('aria-live'),null);
+    assert.equal(await page.locator('#live-results').getAttribute('aria-live'),null);
+    const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+    const polite=nodes.filter(n=>!n.ignored&&n.properties?.some(p=>p.name==='live'&&p.value?.value==='polite'));
+    assert.equal(polite.length,2,'only the two concise status summaries are polite live regions');
+    assert.ok(polite.every(n=>n.role?.value==='status'),'full result lists are not announcement regions');
+    for(const id of ['live-status','archive-status']) {
+      const expected=await page.locator('#'+id).textContent();
+      assert.ok(polite.some(n=>(n.childIds||[]).some(child=>nodes.find(c=>c.nodeId===child)?.name?.value===expected)),'native polite status retains current '+id+' summary');
+    }
+    for(let i=0;i<16;i++)assert.ok(nodes.some(n=>!n.ignored&&n.role?.value==='heading'&&n.name?.value==='fixture scholarly '+i+' ↗'),'scholarly heading remains accessible outside live regions');
+    assert.ok(nodes.some(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value==='fixture case'),'archive case remains accessible outside live regions');
     const before=requests.length,archive=await page.locator('#archive-status').textContent();
     const jump=page.getByRole('link',{name:'Jump to published case matches',exact:true});
     if(method==='Enter') {
@@ -39,7 +51,7 @@ try {
     await Promise.all([page.waitForURL('https://search.example/paper-trails.html#case-fixture'),page.keyboard.press('Enter')]);assert.equal(await page.getByRole('heading',{name:'Isolated published case'}).count(),1);
     assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
   }
-  console.log('PASS: six archive-jump scenarios at 320/768/1280px use native Enter or pointer to bypass 16 scholarly links, focus/scroll named case region, and Tab/Enter into the exact isolated case. Jump target fits at 44px, query/results/status retained, no request/reload/page error/unexpected requests.');
+  console.log('PASS: six archive-jump scenarios at 320/768/1280px use native Enter or pointer to bypass 16 scholarly links, focus/scroll named case region, and Tab/Enter into the exact isolated case. Jump target fits at 44px, query/results/status retained. Native AX exposes exactly two polite status summaries while all 16 scholarly headings and the case link remain accessible; no request/reload/page error/unexpected requests.');
   for(const failed of ['OpenAlex','Crossref'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],requests=[];
     let recover=false;
