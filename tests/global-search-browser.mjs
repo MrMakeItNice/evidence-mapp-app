@@ -6,6 +6,45 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  const emptyInputReset="q.addEventListener('input',e=>{if(!e.isComposing&&q.value==='')search('')});";
+  for(const oldClear of [true,false])for(const pending of [true,false])for(const method of ['Escape','Backspace'])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],requests=[];let release,started;
+    const gate=new Promise(resolve=>release=resolve),allStarted=new Promise(resolve=>started=resolve);
+    const html=oldClear?original.replace(emptyInputReset,''):original;assert.ok(!oldClear||html!==original);
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',async route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:html});
+      if(['nxlffnplqdobfqxogmxo.supabase.co','api.openalex.org','api.crossref.org'].includes(u.hostname)) {
+        requests.push(u.href);if(requests.length===3)started();if(pending)await gate;
+        if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co')return json([{id:'giza',title:'Giza'}]);
+        return json(u.hostname==='api.openalex.org'?{results:[{id:'giza-source',display_name:'Giza source',doi:'https://doi.org/10.fixture/giza'}]}:{message:{items:[]}});
+      }
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    const responses=['nxlffnplqdobfqxogmxo.supabase.co','api.openalex.org','api.crossref.org'].map(host=>page.waitForResponse(r=>new URL(r.url()).hostname===host));
+    await page.goto('https://search.example/global-search.html?keep=fixture&q=Giza#retained');await allStarted;
+    if(!pending)await page.waitForFunction(()=>document.querySelector('#results h3 a')&&document.querySelector('#live-results h3 a'));
+    const input=page.getByRole('searchbox',{name:'What are you investigating?'});await input.click();
+    if(method==='Backspace')await page.keyboard.press('ControlOrMeta+A');await page.keyboard.press(method);
+    assert.equal(await input.inputValue(),'');assert.equal(await input.evaluate(el=>el===document.activeElement),true);
+    if(pending)release();await Promise.all(responses);
+    if(oldClear){
+      await page.waitForFunction(()=>document.querySelector('#results h3 a')&&document.querySelector('#live-results h3 a'));
+      assert.equal(new URL(page.url()).searchParams.get('q'),'Giza');assert.equal(await page.locator('#results h3 a').textContent(),'Giza','baseline keeps stale matches despite empty field');
+    } else {
+      await page.waitForFunction(()=>document.getElementById('archive-status').textContent.includes('published cases loaded'));
+      assert.equal(await page.locator('#results h3 a').count(),0);assert.equal(await page.locator('#live-results .result').count(),0);
+      assert.equal(await page.locator('#live-status').textContent(),'Enter a search to retrieve live scholarly results.');
+      assert.equal(new URL(page.url()).searchParams.has('q'),false);
+      assert.equal(new URL(await page.locator('#sources a').first().getAttribute('href')).searchParams.get('q'),'public records');
+      assert.equal(new URL(page.url()).searchParams.get('keep'),'fixture');assert.equal(new URL(page.url()).hash,'#retained');
+      await page.keyboard.insertText('Alpha');assert.equal(requests.length,3,'new typing remains submission-only');assert.equal(new URL(page.url()).searchParams.has('q'),false);
+      assert.equal(await input.evaluate(el=>el===document.activeElement),true);assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+    }
+    assert.equal(requests.length,3,'native clearing does not fetch');assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: 24 old/new native-empty cases at 320/768/1280px reproduce stale results/query after Escape or select-all Backspace, with ready/pending data. Fixed empty input resets archive/scholarly results/status/provider links and URL query, ignores late replies, retains focus/other URL state, and sends no requests while clearing or typing a new unsubmitted term.');
   const safeLimit=String.raw`term.trim().slice(0,300).replace(/[\uD800-\uDBFF]$/,'')`;
   for(const oldLimit of [true,false])for(const tail of ['🌍','𐎀'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],sent=[];let archives=0;
