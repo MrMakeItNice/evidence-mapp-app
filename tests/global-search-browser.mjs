@@ -6,6 +6,38 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  for(const method of ['Enter','pointer'])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],requests=[];let documents=0;
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html'){documents++;return route.fulfill({contentType:'text/html',body:original});}
+      if(u.origin==='https://search.example'&&u.pathname==='/paper-trails.html')return route.fulfill({contentType:'text/html',body:'<h1>Isolated published case</h1>'});
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'){requests.push(u.href);return json([{id:'fixture',title:'fixture case'}]);}
+      if(u.hostname==='api.openalex.org'){requests.push(u.href);return json({results:Array.from({length:16},(_,i)=>({id:'source-'+i,display_name:'fixture scholarly '+i,doi:'https://doi.org/10.fixture/'+i}))});}
+      if(u.hostname==='api.crossref.org'){requests.push(u.href);return json({message:{items:[]}});}
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html?q=fixture');
+    await page.waitForFunction(()=>document.querySelector('#results h3 a')&&document.querySelectorAll('#live-results h3 a').length===16);
+    const before=requests.length,archive=await page.locator('#archive-status').textContent();
+    const jump=page.getByRole('link',{name:'Jump to published case matches',exact:true});
+    if(method==='Enter') {
+      await page.keyboard.press('Tab');await page.keyboard.press('Enter');
+      for(let tab=0;tab<4;tab++){await page.keyboard.press('Tab');if(await jump.evaluate(el=>el===document.activeElement))break;}
+      assert.equal(await jump.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);await page.keyboard.press('Enter');
+    } else await jump.click();
+    assert.equal(new URL(page.url()).hash,'#archive-results');assert.equal(new URL(page.url()).searchParams.get('q'),'fixture');
+    const panel=page.getByRole('region',{name:'Published case matches',exact:true});assert.equal(await panel.evaluate(el=>el===document.activeElement),true);
+    if(method==='Enter')assert.equal(await panel.evaluate(el=>el.matches(':focus-visible')),true);
+    assert.equal(await panel.getAttribute('tabindex'),'-1');const r=await panel.boundingBox();assert.ok(r.y>=0&&r.y<900,'target scrolled into view');
+    const j=await jump.boundingBox();assert.ok(j.height>=44&&j.x>=0&&j.x+j.width<=width,'visible jump target fits');
+    assert.equal(await page.locator('#q').inputValue(),'fixture');assert.equal(await page.locator('#archive-status').textContent(),archive);assert.equal(await page.locator('#live-results h3 a').count(),16);assert.equal(requests.length,before);assert.equal(documents,1);
+    await page.keyboard.press('Tab');assert.equal(await page.locator('#results h3 a').evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'next Tab enters archive result rather than scholarly links');
+    await Promise.all([page.waitForURL('https://search.example/paper-trails.html#case-fixture'),page.keyboard.press('Enter')]);assert.equal(await page.getByRole('heading',{name:'Isolated published case'}).count(),1);
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: six archive-jump scenarios at 320/768/1280px use native Enter or pointer to bypass 16 scholarly links, focus/scroll named case region, and Tab/Enter into the exact isolated case. Jump target fits at 44px, query/results/status retained, no request/reload/page error/unexpected requests.');
   for(const failed of ['OpenAlex','Crossref'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],requests=[];
     let recover=false;
@@ -272,7 +304,7 @@ try {
     if(oldWrap)assert.ok(overflow.page||overflow.panels,'baseline reproduces long-text overflow');
     else {
       assert.deepEqual(overflow,{page:false,panels:false},'wrapped results fit viewport/panels');
-      await page.keyboard.press('Tab');await page.keyboard.press('Enter');await page.keyboard.press('Tab');await page.keyboard.press('Tab');await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');await page.keyboard.press('Enter');await page.keyboard.press('Tab');await page.keyboard.press('Tab');await page.keyboard.press('Tab');await page.keyboard.press('Tab');
       assert.equal(await page.locator('#live-results h3 a').evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
       await page.keyboard.press('Tab');assert.equal(await page.locator('#results h3 a').evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
       await Promise.all([page.waitForURL('https://search.example/paper-trails.html#case-long-case'),page.keyboard.press('Enter')]);assert.equal(page.url(),'https://search.example/paper-trails.html#case-long-case');
