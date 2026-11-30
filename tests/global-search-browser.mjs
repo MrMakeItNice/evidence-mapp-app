@@ -6,6 +6,51 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  const duplicateSuffix="+(titleCounts.get(String(c.title).trim().toLocaleLowerCase())>1?' · Case ID: '+String(c.id):'')";
+  for(const oldNames of [true,false])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];let archives=0,providers=0;
+    const html=oldNames?original.replace(duplicateSuffix,''):original;assert.ok(!oldNames||html!==original);
+    const fixtures=Array.from({length:85},(_,i)=>({id:i+1,title:i===0?'Shared title':i===84?' SHARED TITLE ':'Record '+(i+1),summary:'Published fixture record',category:'Category'}));
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:html});
+      if(u.origin==='https://search.example'&&u.pathname==='/paper-trails.html')return route.fulfill({contentType:'text/html',body:'<h1>Isolated case destination</h1>'});
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'){archives++;return json(fixtures);}
+      if(['api.openalex.org','api.crossref.org'].includes(u.hostname)){providers++;return json(u.hostname==='api.openalex.org'?{results:[]}:{message:{items:[]}});}
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html?q=fixture');await page.waitForFunction(()=>document.querySelectorAll('#results h3 a').length===40);
+    const rows=page.locator('#results h3 a'),input=page.getByRole('searchbox',{name:'What are you investigating?'}),cdp=await context.newCDPSession(page);
+    assert.equal(await rows.first().textContent(),oldNames?'Shared title':'Shared title · Case ID: 1','a duplicate beyond the first batch still distinguishes the first link');
+    assert.equal(await rows.nth(1).textContent(),'Record 2','unique titles remain unchanged');
+    assert.equal(await rows.first().getAttribute('aria-label'),null,'visible text supplies the native name');
+    const names=async()=>{const {nodes}=await cdp.send('Accessibility.getFullAXTree');return nodes.filter(n=>!n.ignored&&n.role?.value==='link').map(n=>n.name?.value)};
+    assert.ok((await names()).includes(oldNames?'Shared title':'Shared title · Case ID: 1'));
+    await page.locator('.archive-more').click();assert.equal(await rows.count(),80);
+    await page.locator('.archive-more').press('Enter');assert.equal(await rows.count(),85);
+    assert.deepEqual(await rows.allTextContents(),fixtures.map(c=>c.title+(!oldNames&&[1,85].includes(c.id)?' · Case ID: '+c.id:'')),'order and original title text remain');
+    assert.deepEqual(await rows.evaluateAll(els=>els.map(el=>el.getAttribute('href'))),fixtures.map(c=>'./paper-trails.html#case-'+c.id));
+    assert.ok((await names()).includes(oldNames?'SHARED TITLE':'SHARED TITLE · Case ID: 85'));
+    assert.equal(providers,2,'expansion does not query providers');
+    if(!oldNames) {
+      for(const [term,id,label] of [['#1',1,'Shared title · Case ID: 1'],['#85',85,' SHARED TITLE  · Case ID: 85']]) {
+        await input.fill(term);await input.press('Enter');assert.equal(await rows.count(),1);assert.equal(await rows.textContent(),label,'suffix stays stable when filtered to one record');
+        assert.equal(await rows.getAttribute('href'),'./paper-trails.html#case-'+id);
+      }
+      await page.getByRole('button',{name:'Clear search',exact:true}).click();assert.equal(await rows.count(),0);
+      await input.fill('fixture');await input.press('Enter');assert.equal(await rows.count(),40);assert.equal(await rows.first().textContent(),'Shared title · Case ID: 1');
+      await input.fill('#85');await input.press('Enter');
+      await page.waitForFunction(()=>document.getElementById('live-status').textContent.startsWith('0 records returned'));
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+      assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+      await page.getByRole('link',{name:'Jump to published case matches',exact:true}).press('Enter');await page.keyboard.press('Tab');
+      assert.equal(await rows.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+      await page.keyboard.press('Enter');await page.waitForURL('https://search.example/paper-trails.html#case-85');
+    }
+    assert.equal(archives,1);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: six old/new duplicate-name scenarios at 320/768/1280px verify native AX names from visible Case ID suffixes, case/whitespace-normalized duplicate detection across all loaded records including beyond 40, stable names after filtering and Clear, unchanged unique titles/order/destinations and native Tab/Enter routing to case85 without overflow/storage/errors/unexpected requests.');
   const moreTail="if(found.length>40)status.textContent+=' · Showing '+Math.min(visibleCount,found.length)+' of '+found.length;if(found.length>visibleCount){const more=elem('button','Show '+Math.min(40,found.length-visibleCount)+' more cases','archive-more');more.type='button';more.onclick=()=>render(term,visibleCount+40,visibleCount);results.append(more)}if(focusIndex!==null)results.querySelectorAll('h3 a')[focusIndex]?.focus()";
   for(const oldLimit of [true,false])for(const method of ['Enter','Space','pointer'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];let archives=0,providers=0;
@@ -49,7 +94,7 @@ try {
   const caseDescription="small.id='archive-case-meta-'+index;a.setAttribute('aria-describedby',small.id);";
   for(const oldContext of [true,false])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];let archives=0,providers=0;
-    const html=oldContext?original.replace("+' · Case ID: '+c.id",'').replace(caseDescription,''):original;assert.ok(!oldContext||html!==original);
+    const html=oldContext?original.replace("+' · Case ID: '+c.id",'').replace(caseDescription,'').replace(duplicateSuffix,''):original;assert.ok(!oldContext||html!==original);
     const longId='i'.repeat(180),fixtures=[{id:3,title:'Shared record',category:'Category',case_number:7},{id:32,title:'Shared record',category:'Category',case_number:7},{id:longId,title:'Long record',category:'c'.repeat(180),case_number:'n'.repeat(180)}];
     page.on('pageerror',e=>errors.push(e.message));
     await context.route('**/*',route=>{
@@ -62,8 +107,8 @@ try {
     });
     await page.goto('https://search.example/global-search.html?q=record');await page.waitForFunction(()=>document.querySelectorAll('#results h3 a').length===3);
     const cdp=await context.newCDPSession(page),{nodes}=await cdp.send('Accessibility.getFullAXTree');
-    const links=nodes.filter(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value==='Shared record');assert.equal(links.length,2,'original title names remain');
-    assert.deepEqual(await page.locator('#results h3 a').allTextContents(),['Shared record','Shared record','Long record']);
+    const links=nodes.filter(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value.startsWith('Shared record'));assert.equal(links.length,2,'original title text leads each link name');
+    assert.deepEqual(await page.locator('#results h3 a').allTextContents(),oldContext?['Shared record','Shared record','Long record']:['Shared record · Case ID: 3','Shared record · Case ID: 32','Long record']);
     if(oldContext)assert.ok(links.every(n=>!n.description?.value),'baseline has no per-case accessible description');
     else {
       assert.deepEqual(links.map(n=>n.description?.value),['Category · #7 · Case ID: 3','Category · #7 · Case ID: 32']);
@@ -73,7 +118,7 @@ try {
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
       const input=page.getByRole('searchbox',{name:'What are you investigating?'});await input.fill('#32');await input.press('Enter');
       assert.equal(await page.locator('#results small').textContent(),'Category · #7 · Case ID: 32');assert.equal(await validate(),true);
-      const current=await cdp.send('Accessibility.getFullAXTree');assert.equal(current.nodes.find(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value==='Shared record').description?.value,'Category · #7 · Case ID: 32');
+      const current=await cdp.send('Accessibility.getFullAXTree');assert.equal(current.nodes.find(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value==='Shared record · Case ID: 32').description?.value,'Category · #7 · Case ID: 32');
       await input.fill('record');await input.press('Enter');assert.equal(await validate(),true,'rerendered IDs remain unique and current');
       await page.waitForFunction(()=>document.getElementById('live-status').textContent.startsWith('0 records returned'));
       assert.equal(providers,6);assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
@@ -85,7 +130,7 @@ try {
     }
     assert.equal(archives,1);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
   }
-  console.log('PASS: six old/new case-context scenarios at 320/768/1280px reproduce identical un-described titles and verify distinct native AX descriptions using visible category/number/Case ID. Original title names/destinations remain; complete long metadata wraps, unique description IDs stay attached to the correct row after filtering/rerender, and native Tab/Enter opens the intended second same-title case with one archive request and no storage/errors/unexpected requests.');
+  console.log('PASS: six old/new case-context scenarios at 320/768/1280px reproduce identical un-described titles and verify distinct native AX descriptions using visible category/number/Case ID. Original title text leads distinct duplicate names and destinations remain; complete long metadata wraps, unique description IDs stay attached to the correct row after filtering/rerender, and native Tab/Enter opens the intended second same-title case with one archive request and no storage/errors/unexpected requests.');
   const idDeclaration=",caseId=term.trim().startsWith('#')?term.trim().slice(1):null",idFilter='caseId!==null?String(c.id)===caseId:';
   for(const oldId of [true,false])for(const method of ['Enter','pointer'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],sent=[];let archives=0;
