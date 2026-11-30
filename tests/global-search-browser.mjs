@@ -581,7 +581,7 @@ try {
     assert.equal(await page.locator('#live-results h3 a').textContent(),longTitle+' ↗');
     assert.equal(await page.locator('#live-results .result p').textContent(),longAuthor);
     assert.equal(await page.locator('#results .result p').textContent(),longSummary.slice(0,320),'existing summary preview length preserved');
-    assert.equal(await page.locator('#results .result small').textContent(),longCategory+' · #long-case');
+    assert.equal(await page.locator('#results .result small').textContent(),longCategory+' · #long-case · Case ID: long-case');
     assert.equal(await page.locator('#live-results h3 a').getAttribute('href'),'https://doi.org/10.fixture/record');
     const overflow=await page.evaluate(()=>({page:document.documentElement.scrollWidth>document.documentElement.clientWidth,panels:[...document.querySelectorAll('.panel')].some(el=>el.scrollWidth>el.clientWidth+1)}));
     if(oldWrap)assert.ok(overflow.page||overflow.panels,'baseline reproduces long-text overflow');
