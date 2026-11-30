@@ -8,6 +8,45 @@ const labels=['Globe','Global Search','Case Files','Paper Trails','Connections',
 const baselineBounds=new Map();
 const browser=await chromium.launch();
 try {
+  for(const mode of ['old-off','new-off','new-on'])for(const width of [320,768,1280]) {
+    const enabled=mode==='new-on',context=await browser.newContext({javaScriptEnabled:enabled,viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];
+    const html=mode==='old-off'?original.replace(/<noscript>[\s\S]*?<\/noscript>/g,''):original;assert.ok(mode!=='old-off'||html!==original);
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url());
+      if(u.origin==='https://magazine.example'&&u.pathname==='/investigation-reader.html')return route.fulfill({contentType:'text/html',body:html});
+      if(u.origin==='https://magazine.example'&&u.pathname==='/paper-trails.html')return route.fulfill({contentType:'text/html',body:'<h1>Isolated Paper Trails</h1>'});
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://magazine.example/investigation-reader.html?story=money');
+    if(mode==='old-off') {
+      assert.equal(await page.locator('#article').textContent(),'');assert.equal(await page.locator('#issue-links a').count(),0);
+      assert.equal(await page.getByRole('link',{name:'Inside this issue ↓',exact:true}).isVisible(),true,'baseline offers an empty menu');
+    } else if(!enabled) {
+      assert.equal(await page.getByRole('heading',{name:'The magazine needs JavaScript',exact:true}).isVisible(),true);
+      for(const selector of ['.skip-article','#article','#inside-this-issue','main>.paper>.issue-jump'])assert.equal(await page.locator(selector).isVisible(),false,'hide empty target '+selector);
+      assert.equal(await page.locator('header nav a').count(),6);assert.equal(await page.locator('.sidebar .tools a').count(),5);
+      const action=page.locator('#reader-script-help').getByRole('link',{name:'Open Paper Trails',exact:true}),r=await action.boundingBox();
+      assert.ok(r.height>=44&&r.x>=0&&r.x+r.width<=width,'fallback action fits at 44px');
+      for(let tab=0;tab<10;tab++){await page.keyboard.press('Tab');if(await action.evaluate(el=>el===document.activeElement))break;}
+      assert.equal(await action.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+      const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+      assert.ok(nodes.some(n=>!n.ignored&&n.role?.value==='heading'&&n.name?.value==='The magazine needs JavaScript'));
+      assert.equal(nodes.filter(n=>!n.ignored&&n.role?.value==='article').length,0);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+      assert.equal(new URL(page.url()).searchParams.get('story'),'money');
+      await page.keyboard.press('Enter');await page.waitForURL('https://magazine.example/paper-trails.html');
+      assert.equal(await page.getByRole('heading',{name:'Isolated Paper Trails'}).isVisible(),true);
+    } else {
+      assert.equal(await page.locator('#reader-script-help').count(),0);assert.equal(await page.locator('#issue-links a').count(),3);
+      assert.equal(await page.locator('#story-title').textContent(),'Who funds what—and who benefits?');
+      await page.locator('#issue-links a[href="?story=mind#article"]').press('Enter');await page.waitForURL('**/investigation-reader.html?story=mind#article');
+      assert.equal(await page.locator('#story-title').textContent(),'Mind, matter & meaning.');
+      assert.equal(await page.locator('#article').evaluate(el=>el===document.activeElement),true);
+    }
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: nine script-availability cases at 320/768/1280px reproduce empty article/issue menu, verify disabled-script explanation/native heading and hidden empty targets, retain header/research navigation, fitting 44px Tab/focus-visible/Enter same-tab Paper Trails recovery without scripts, and preserve enabled money/mind rendering with no fallback, overflow/errors/unexpected requests.');
   const currentBaseline=new Map();
   for(const oldCue of [true,false])for(const forcedColors of ['none','active']) {
     const page=await browser.newPage({forcedColors});const errors=[],unexpected=[];
