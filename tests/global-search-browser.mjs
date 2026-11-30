@@ -386,11 +386,12 @@ try {
   const disclosure='Submitting sends your search terms to OpenAlex and Crossref for scholarly discovery. Opening a URL containing a search query does too. Other external providers receive your terms when you open their links.';
   for(const initial of ['', 'Giza'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage();
-    const sent=[],errors=[],unexpected=[];
+    const sent=[],errors=[],unexpected=[],rootSize=initial?16:32;
+    const html=original.replace('<html lang="en">','<html lang="en" style="font-size:'+rootSize+'px">');
     page.on('pageerror',e=>errors.push(e.message));
     await context.route('**/*',route=>{
       const u=new URL(route.request().url());
-      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:original});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:html});
       if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co')return route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'[]'});
       if(u.hostname==='api.openalex.org'||u.hostname==='api.crossref.org') {
         sent.push({host:u.hostname,term:u.searchParams.get(u.hostname==='api.openalex.org'?'search':'query')});
@@ -411,6 +412,9 @@ try {
     const field=nodes.find(n=>!n.ignored&&n.role?.value==='searchbox');
     assert.equal(field.description?.value,disclosure,'native field description explains query destinations');
     const input=page.getByRole('searchbox',{name:'What are you investigating?'}),before=sent.length;
+    const inputBox=await input.boundingBox();assert.ok(inputBox.x>=0&&inputBox.x+inputBox.width<=width,'search input fits with default or enlarged root text');
+    assert.equal(await input.evaluate(el=>getComputedStyle(el).fontSize),rootSize+'px','input respects enlarged root text');
+    assert.equal(await page.locator('meta[name=viewport]').getAttribute('content'),'width=device-width,initial-scale=1','viewport zoom policy unchanged');
     await input.fill('Beta');await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     assert.equal(sent.length,before,'typing alone does not send a scholarly query');
     const responses=['api.openalex.org','api.crossref.org'].map(host=>page.waitForResponse(r=>new URL(r.url()).hostname===host));
@@ -420,7 +424,7 @@ try {
     assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
     assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
   }
-  console.log('PASS: query disclosure fits 320/768/1280px and is the native searchbox description. Six isolated scenarios verify initial URL query and Enter send exact terms to OpenAlex/Crossref, empty URL and typing alone do not; focus retained, no storage/errors/unexpected requests.');
+  console.log('PASS: query disclosure fits 320/768/1280px and is the native searchbox description. Six isolated scenarios verify initial URL query and Enter send exact terms to OpenAlex/Crossref, empty URL and typing alone do not; default16px/enlarged32px root-text cases retain input fit, Enter behavior, focus and zoom policy, with no storage/errors/unexpected requests.');
   for(const oldQuery of [true,false])for(const initial of ['', 'Giza'])for(const changed of [false,true])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage();
     const errors=[],unexpected=[];let archiveRequests=0,release,started;
