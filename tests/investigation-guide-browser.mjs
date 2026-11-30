@@ -5,6 +5,47 @@ const {chromium}=await import(process.env.GUIDE_PLAYWRIGHT_MODULE?pathToFileURL(
 const original=await readFile(new URL('../first-investigation-guide.html',import.meta.url),'utf8');
 const baseline=new Map(),browser=await chromium.launch();
 try {
+  for(const mode of ['old-off','new-off','new-on'])for(const width of [320,768,1280]) {
+    const enabled=mode==='new-on',context=await browser.newContext({javaScriptEnabled:enabled,viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];let documents=0;
+    const html=mode==='old-off'?original.replace(/<noscript>[\s\S]*?<\/noscript>/g,''):original;
+    assert.ok(mode!=='old-off'||html!==original);page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url());
+      if(u.origin==='https://guide.example'&&u.pathname==='/first-investigation-guide.html'){documents++;return route.fulfill({contentType:'text/html',body:html});}
+      if(u.origin==='https://guide.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:'<h1>Isolated Giza search</h1>'});
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://guide.example/first-investigation-guide.html?step=3&keep=fixture');
+    if(mode==='old-off') {
+      assert.equal(await page.locator('#story').textContent(),'');assert.equal(await page.locator('#next').isVisible(),true,'baseline exposes inactive next button');
+      await page.locator('#next').press('Enter');assert.equal(await page.locator('#story').textContent(),'','inactive control cannot render instructions');
+    } else if(!enabled) {
+      assert.equal(await page.getByRole('heading',{name:'The walkthrough needs JavaScript',exact:true}).isVisible(),true);
+      for(const selector of ['.skip-guide','#guideStatus','#progress','#story','#back','#next'])assert.equal(await page.locator(selector).isVisible(),false,'hide inactive '+selector);
+      const jump=page.getByRole('link',{name:'Browse research links',exact:true});
+      const r=await jump.boundingBox();assert.ok(r.height>=44&&r.x>=0&&r.x+r.width<=width,'fallback action fits at 44px');
+      for(let tab=0;tab<8;tab++){await page.keyboard.press('Tab');if(await jump.evaluate(el=>el===document.activeElement))break;}
+      assert.equal(await jump.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+      await page.keyboard.press('Enter');assert.equal(new URL(page.url()).hash,'#guide-resources');
+      assert.equal(await page.locator('#guide-resources').evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+      const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+      assert.equal(nodes.filter(n=>!n.ignored&&n.role?.value==='region'&&n.name?.value==='Research destinations').length,1);
+      assert.equal(nodes.filter(n=>!n.ignored&&n.role?.value==='button').length,0);
+      assert.equal(await page.locator('#guide-resources a').count(),6);assert.equal(documents,1,'jump does not reload');
+      assert.equal(new URL(page.url()).searchParams.get('step'),'3');assert.equal(new URL(page.url()).searchParams.get('keep'),'fixture');
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+      await page.keyboard.press('Tab');assert.equal(await page.locator('#guide-resources a').first().evaluate(el=>el===document.activeElement),true);
+      await page.keyboard.press('Enter');await page.waitForURL('https://guide.example/global-search.html?q=Giza');
+      assert.equal(await page.getByRole('heading',{name:'Isolated Giza search'}).isVisible(),true,'native links work without guide scripts');
+    } else {
+      assert.equal(await page.locator('#guide-script-help').count(),0);assert.match(await page.locator('#guideStatus').textContent(),/^Step 3 of 5:/);
+      await page.locator('#next').press('Enter');assert.match(await page.locator('#guideStatus').textContent(),/^Step 4 of 5:/);
+      assert.equal(await page.locator('#step-heading').evaluate(el=>el===document.activeElement),true);
+      assert.equal(await page.getByRole('link',{name:'Browse research links'}).count(),0);
+    }
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: nine old-disabled/new-disabled/new-enabled guide cases at 320/768/1280px reproduce empty paper/inactive Next, verify honest fallback and hidden inactive controls, native 44px Tab/Enter jump to a named source region, exact same-tab Giza navigation without scripts, retained URL/no jump reload/no overflow/errors/unexpected requests, and normal scripted step restoration/Next/heading focus without fallback content.');
   const restore='const initialStep=new URL(location.href).searchParams.get("step");let n=/^[1-5]$/.test(initialStep||"")?Number(initialStep)-1:0;';
   const remember='const url=new URL(location.href);url.searchParams.set("step",String(n+1));history.replaceState(history.state,"",url);';
   for(const oldProgress of [true,false])for(const method of ['Enter','pointer'])for(const width of [320,768,1280]) {
