@@ -425,6 +425,16 @@ try {
     const cdp=await context.newCDPSession(page),{nodes}=await cdp.send('Accessibility.getFullAXTree');
     const field=nodes.find(n=>!n.ignored&&n.role?.value==='searchbox');
     assert.equal(field.description?.value,disclosure,'native field description explains query destinations');
+    const landmarks=nodes.filter(n=>!n.ignored&&n.role?.value==='search');
+    assert.equal(landmarks.length,1,'exactly one search landmark');
+    assert.equal(landmarks[0].name?.value,'Evidence Atlas','search landmark has a concise product name');
+    const byId=new Map(nodes.map(n=>[n.nodeId,n])),descendants=[];
+    const collect=n=>{for(const id of n.childIds||[]){const child=byId.get(id);if(child){descendants.push(child);collect(child);}}};collect(landmarks[0]);
+    assert.ok(descendants.some(n=>n.nodeId===field.nodeId),'labelled searchbox belongs to search landmark');
+    for(const name of ['Search intelligence ↗','Clear search'])assert.ok(descendants.some(n=>!n.ignored&&n.role?.value==='button'&&n.name?.value===name),'search action is inside landmark: '+name);
+    assert.ok(descendants.some(n=>!n.ignored&&n.name?.value===disclosure),'query-sharing disclosure is inside search landmark');
+    assert.equal(await page.getByRole('search',{name:'Evidence Atlas',exact:true}).getByRole('searchbox',{name:'What are you investigating?'}).count(),1);
+
     const input=page.getByRole('searchbox',{name:'What are you investigating?'}),before=sent.length;
     const inputBox=await input.boundingBox();assert.ok(inputBox.x>=0&&inputBox.x+inputBox.width<=width,'search input fits with default or enlarged root text');
     assert.equal(await input.evaluate(el=>getComputedStyle(el).fontSize),rootSize+'px','input respects enlarged root text');
@@ -438,7 +448,7 @@ try {
     assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
     assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
   }
-  console.log('PASS: query disclosure fits 320/768/1280px and is the native searchbox description. Six isolated scenarios verify initial URL query and Enter send exact terms to OpenAlex/Crossref, empty URL and typing alone do not; default16px/enlarged32px root-text cases retain input fit, Enter behavior, focus and zoom policy, with no storage/errors/unexpected requests.');
+  console.log('PASS: query disclosure fits 320/768/1280px and is the native searchbox description. Six isolated scenarios verify one named native search landmark containing the labelled searchbox, both actions and disclosure; initial URL query and Enter send exact terms to OpenAlex/Crossref, empty URL and typing alone do not; default16px/enlarged32px root-text cases retain input fit, Enter behavior, focus and zoom policy, with no storage/errors/unexpected requests.');
   for(const oldQuery of [true,false])for(const initial of ['', 'Giza'])for(const changed of [false,true])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage();
     const errors=[],unexpected=[];let archiveRequests=0,release,started;
