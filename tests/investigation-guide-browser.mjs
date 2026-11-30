@@ -5,6 +5,55 @@ const {chromium}=await import(process.env.GUIDE_PLAYWRIGHT_MODULE?pathToFileURL(
 const original=await readFile(new URL('../first-investigation-guide.html',import.meta.url),'utf8');
 const baseline=new Map(),browser=await chromium.launch();
 try {
+  const restore='const initialStep=new URL(location.href).searchParams.get("step");let n=/^[1-5]$/.test(initialStep||"")?Number(initialStep)-1:0;';
+  const remember='const url=new URL(location.href);url.searchParams.set("step",String(n+1));history.replaceState(history.state,"",url);';
+  for(const oldProgress of [true,false])for(const method of ['Enter','pointer'])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];let documents=0;
+    const html=oldProgress?original.replace(restore,'let n=0;').replace(remember,''):original;assert.ok(!oldProgress||html!==original);
+    context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url());
+      if(u.origin==='https://guide.example'&&u.pathname==='/first-investigation-guide.html'){documents++;return route.fulfill({contentType:'text/html',body:html});}
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://guide.example/first-investigation-guide.html?keep=fixture#retained');
+    const length=await page.evaluate(()=>history.length);
+    const activate=async id=>{if(method==='Enter')await page.locator('#'+id).press('Enter');else await page.locator('#'+id).click();};
+    await activate('next');await activate('next');
+    assert.match(await page.locator('#guideStatus').textContent(),/^Step 3 of 5:/);
+    assert.equal(await page.locator('#step-heading').evaluate(el=>el===document.activeElement),true);
+    assert.equal(documents,1,'changing steps does not fetch');assert.equal(await page.evaluate(()=>history.length),length,'steps do not add Back entries');
+    const shared=page.url();await page.reload();
+    assert.match(await page.locator('#guideStatus').textContent(),oldProgress?/^Step 1 of 5:/:/^Step 3 of 5:/,'reload reproduces baseline reset or restores progress');
+    if(!oldProgress) {
+      assert.equal(new URL(shared).searchParams.get('step'),'3');assert.equal(new URL(shared).searchParams.get('keep'),'fixture');assert.equal(new URL(shared).hash,'#retained');
+      const child=await context.newPage();await child.goto(shared);
+      assert.match(await child.locator('#guideStatus').textContent(),/^Step 3 of 5:/,'shared URL restores in a new page');
+      assert.equal(await child.locator('#step-heading').evaluate(el=>el===document.activeElement),false,'opening a step link does not steal focus');await child.close();
+      const skip=page.getByRole('link',{name:'Skip to current step',exact:true});await skip.press('Enter');
+      assert.equal(new URL(page.url()).hash,'#story');assert.equal(new URL(page.url()).searchParams.get('step'),'3');
+      await activate('next');assert.equal(new URL(page.url()).searchParams.get('step'),'4');assert.equal(new URL(page.url()).hash,'#story');
+      await page.reload();assert.match(await page.locator('#guideStatus').textContent(),/^Step 4 of 5:/);
+      await activate('back');assert.equal(new URL(page.url()).searchParams.get('step'),'3');
+      await activate('next');await activate('next');await activate('next');
+      assert.equal(new URL(page.url()).searchParams.get('step'),'1');assert.equal(await page.locator('#back').isDisabled(),true);
+      const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+      const title=await page.locator('#step-heading').textContent();assert.equal(nodes.filter(n=>!n.ignored&&n.role?.value==='region'&&n.name?.value===title).length,1);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+    }
+    assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: 12 old/new guide-progress scenarios at 320/768/1280px use native Enter/pointer to reproduce reload reset, restore/share step 3 in a new page without focus theft, retain step through skip/reload, and update Previous/restart URLs. Existing params/hash, native named region, heading focus, history length and viewport fit preserved; no storage writes/API requests/page errors/unexpected requests.');
+  for(const step of ['5','6'])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.route('**/*',route=>route.fulfill({contentType:'text/html',body:original}));
+    await page.goto('https://guide.example/first-investigation-guide.html?step='+step);
+    assert.match(await page.locator('#guideStatus').textContent(),step==='5'?/^Step 5 of 5:/:/^Step 1 of 5:/);
+    assert.equal(await page.locator('#back').isDisabled(),step!=='5');assert.equal(await page.locator('#next').textContent(),step==='5'?'Start again ↺':'Next step →');
+    assert.equal(await page.locator('#step-heading').evaluate(el=>el===document.activeElement),false);
+    assert.deepEqual(errors,[]);await context.close();
+  }
+  console.log('PASS: six direct-link cases at 320/768/1280px render valid final-step/restart and invalid out-of-range/default-step controls without focus theft or errors.');
   const navGeometry=new Map(),navRule='header nav{display:flex;gap:25px;flex-wrap:wrap;flex:1}';
   for(const oldNav of [true,false]) {
     const page=await browser.newPage();
@@ -84,7 +133,7 @@ try {
       await child.waitForLoadState();assert.equal(child.url(),href);
       assert.equal(await child.getByRole('heading',{name:'Isolated heritage source'}).count(),1);
       assert.equal(await child.evaluate(()=>window.opener),null,'existing noopener protection remains');await child.close();
-      assert.equal(sourcePage.url(),'https://guide.example/first-investigation-guide.html');
+      assert.equal(sourcePage.url(),'https://guide.example/first-investigation-guide.html?step=2');
       assert.equal(await sourcePage.locator('#guideStatus').textContent(),status);assert.equal(await sourcePage.locator('#story').innerHTML(),story,'source opens preserve current step');
     }
     assert.equal(await sourcePage.locator('.links a:not([target="_blank"])').evaluateAll(links=>links.every(el=>!el.hasAttribute('aria-describedby')&&!el.hasAttribute('target'))),true,'internal links receive no new-tab description or target');
