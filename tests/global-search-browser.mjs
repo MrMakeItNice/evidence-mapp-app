@@ -6,6 +6,36 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  for(const failed of ['OpenAlex','Crossref'])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],requests=[];
+    let recover=false;
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=(body,status=200)=>route.fulfill({status,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:original});
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co')return json([]);
+      const provider=u.hostname==='api.openalex.org'?'OpenAlex':u.hostname==='api.crossref.org'?'Crossref':null;
+      if(provider){requests.push(u.href);if(!recover&&provider===failed)return json({},500);return json(provider==='OpenAlex'?{results:[{id:'openalex-fixture',display_name:'OpenAlex fixture',doi:'https://doi.org/10.fixture/openalex'}]}:{message:{items:[{DOI:'crossref-fixture',title:['Crossref fixture'],URL:'https://doi.org/10.fixture/crossref'}]}});}
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html');await page.locator('#q').fill('fixture');await page.locator('#q').press('Enter');
+    await page.waitForFunction(()=>document.getElementById('live-status').textContent.startsWith('1 records returned'));
+    const expected='1 records returned from 1 scholarly indexes · metadata not independently verified · Partial coverage: '+failed+' unavailable for this search.';
+    assert.equal(await page.locator('#live-status').textContent(),expected);
+    assert.equal(await page.locator('#live-results h3 a').textContent(),(failed==='OpenAlex'?'Crossref':'OpenAlex')+' fixture ↗');
+    assert.equal(await page.locator('#live-results .empty').count(),0);assert.equal(await page.locator('#sources a').count(),9);
+    assert.equal(await page.locator('#q').evaluate(el=>el===document.activeElement),true);assert.equal(new URL(page.url()).searchParams.get('q'),'fixture');
+    const box=await page.locator('#live-status').boundingBox();assert.ok(box.height>0&&box.x>=0&&box.x+box.width<=width);
+    const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+    const status=nodes.find(n=>!n.ignored&&n.role?.value==='status'&&(n.childIds||[]).some(id=>nodes.find(c=>c.nodeId===id)?.name?.value===expected));
+    assert.ok(status,'native status contains explicit partial-coverage text');assert.equal(requests.length,2);
+    recover=true;await page.locator('#q').press('Enter');
+    await page.waitForFunction(()=>document.getElementById('live-status').textContent.startsWith('2 records returned'));
+    assert.equal(await page.locator('#live-status').textContent(),'2 records returned from 2 scholarly indexes · metadata not independently verified','recovered search clears partial warning');
+    assert.equal(await page.locator('#live-results h3 a').count(),2);assert.equal(requests.length,4);
+    assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: six partial-coverage scenarios at 320/768/1280px identify either failing index in visible/native status while retaining successful records, discovery links, query/focus and viewport fit. Native Enter retry restores both indexes and removes warning, with exactly two requests per search and no storage/page errors/unexpected requests.');
   for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];
     const publisher='a'.repeat(60)+'.'+'b'.repeat(60)+'.'+'c'.repeat(60)+'.example.org';
@@ -165,6 +195,7 @@ try {
     const status=await page.locator('#live-status').textContent();
     if(outcome==='both-failed')assert.equal(status,'Live scholarly APIs unavailable right now. Try external discovery links below.');
     else assert.ok(status.startsWith('0 records returned from '+(outcome==='one-empty'?1:2)+' scholarly indexes'));
+    assert.equal(status.includes('Partial coverage: Crossref unavailable for this search.'),outcome==='one-empty','partial warning also covers responding-but-empty index');
     assert.equal(await page.locator('#live-status').getAttribute('role'),'status');
     assert.equal(await page.locator('#live-results h3 a').count(),0);
     assert.equal(await page.locator('#sources a').count(),9);
