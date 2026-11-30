@@ -6,6 +6,38 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),sent=[],errors=[],unexpected=[];
+    const initial='a'.repeat(300),typed='x'.repeat(300);
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:original});
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co')return json([{id:'long',title:initial}]);
+      if(u.hostname==='api.openalex.org'||u.hostname==='api.crossref.org') {
+        sent.push(u.searchParams.get(u.hostname==='api.openalex.org'?'search':'query'));
+        return json(u.hostname==='api.openalex.org'?{results:[]}:{message:{items:[]}});
+      }
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html?campaign=fixture&q='+encodeURIComponent('  '+initial+'TAIL  '));
+    await page.waitForFunction(()=>document.getElementById('live-status').textContent.startsWith('0 records returned')&&document.querySelector('#results h3 a'));
+    const input=page.getByRole('searchbox',{name:'What are you investigating?'});
+    assert.equal(await input.inputValue(),initial);assert.deepEqual(sent,[initial,initial]);
+    assert.equal(new URL(page.url()).searchParams.get('q'),initial);assert.equal(new URL(page.url()).searchParams.get('campaign'),'fixture');
+    assert.equal(await page.locator('#results h3 a').textContent(),initial);
+    assert.equal(new URL(await page.locator('#sources a').first().getAttribute('href')).searchParams.get('q'),initial);
+    assert.equal(await input.getAttribute('maxlength'),'300');
+    await input.click();await page.keyboard.press('ControlOrMeta+A');await page.keyboard.insertText(typed+'TAIL');
+    assert.equal(await input.inputValue(),typed,'native insertion stops at the visible 300-character limit');assert.equal(sent.length,2,'editing alone does not query providers');
+    await input.press('Enter');await page.waitForFunction(()=>document.getElementById('archive-status').textContent.startsWith('0 matching cases'));
+    await page.waitForFunction(()=>document.getElementById('live-status').textContent.startsWith('0 records returned'));
+    assert.deepEqual(sent,[initial,initial,typed,typed]);assert.equal(new URL(page.url()).searchParams.get('q'),typed);
+    assert.equal(await input.evaluate(el=>el===document.activeElement),true);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+    assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: three 300-character query scenarios at 320/768/1280px normalize padded overlong URL terms consistently across input, URL, archive and provider queries/links; retain unrelated URL state; native insertion respects maxlength and Enter submits exact retained terms without requests during editing, overflow, storage or page errors.');
   for(const method of ['Enter','pointer'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],requests=[];let documents=0;
     page.on('pageerror',e=>errors.push(e.message));
@@ -397,7 +429,7 @@ try {
     assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
   }
   console.log('PASS: 18 old/new Chromium scenarios distinguish pending archive search from successful, empty and failed responses at 320/768/1280px. Waiting/status fit, latest results, true failure on resubmit, nine external links, focus, one archive/document request and no storage/errors/unexpected requests verified.');
-  const disclosure='Submitting sends your search terms to OpenAlex and Crossref for scholarly discovery. Opening a URL containing a search query does too. Other external providers receive your terms when you open their links.';
+  const disclosure='Search terms are limited to 300 characters. Submitting sends your search terms to OpenAlex and Crossref for scholarly discovery. Opening a URL containing a search query does too. Other external providers receive your terms when you open their links.';
   for(const initial of ['', 'Giza'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage();
     const sent=[],errors=[],unexpected=[],rootSize=initial?16:32;
