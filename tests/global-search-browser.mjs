@@ -6,6 +6,46 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  const moreTail="if(found.length>40)status.textContent+=' · Showing '+Math.min(visibleCount,found.length)+' of '+found.length;if(found.length>visibleCount){const more=elem('button','Show '+Math.min(40,found.length-visibleCount)+' more cases','archive-more');more.type='button';more.onclick=()=>render(term,visibleCount+40,visibleCount);results.append(more)}if(focusIndex!==null)results.querySelectorAll('h3 a')[focusIndex]?.focus()";
+  for(const oldLimit of [true,false])for(const method of ['Enter','Space','pointer'])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];let archives=0,providers=0;
+    const html=oldLimit?original.replace('found.slice(0,visibleCount)','found.slice(0,40)').replace(moreTail,"if(found.length>40)results.append(elem('p','Showing the first 40 matches. Refine your search to narrow the results.','hint'))"):original;assert.ok(!oldLimit||html!==original);
+    const fixtures=Array.from({length:85},(_,i)=>({id:i+1,title:'Fixture '+(i+1),summary:'Published fixture record',category:'Category'}));
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:html});
+      if(u.origin==='https://search.example'&&u.pathname==='/paper-trails.html')return route.fulfill({contentType:'text/html',body:'<h1>Isolated case destination</h1>'});
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'){archives++;return json(fixtures);}
+      if(['api.openalex.org','api.crossref.org'].includes(u.hostname)){providers++;return json(u.hostname==='api.openalex.org'?{results:[]}:{message:{items:[]}});}
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html?q=Fixture&keep=fixture');await page.waitForFunction(()=>document.querySelectorAll('#results h3 a').length===40);
+    const rows=page.locator('#results h3 a'),more=page.locator('.archive-more'),input=page.getByRole('searchbox',{name:'What are you investigating?'});
+    if(oldLimit){assert.equal(await more.count(),0);assert.match(await page.locator('#results').textContent(),/Showing the first 40 matches/);}
+    else {
+      const activate=async()=>{const r=await more.boundingBox();assert.ok(r.height>=44&&r.x>=0&&r.x+r.width<=width);if(method==='pointer')await more.click();else {await rows.last().focus();await page.keyboard.press('Tab');assert.equal(await more.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);await page.keyboard.press(method);}};
+      assert.match(await page.locator('#archive-status').textContent(),/Showing 40 of 85/);
+      const first=await rows.allTextContents();await input.fill('Gamma');
+      await activate();assert.equal(await rows.count(),80);assert.deepEqual((await rows.allTextContents()).slice(0,40),first);
+      assert.equal(await rows.nth(40).evaluate(el=>el===document.activeElement),true);assert.equal(await more.textContent(),'Show 5 more cases');assert.match(await page.locator('#archive-status').textContent(),/Showing 80 of 85/);
+      assert.equal(await input.inputValue(),'Gamma');assert.equal(new URL(page.url()).searchParams.get('q'),'Fixture','expansion uses submitted query, not unsubmitted editing');
+      await activate();assert.equal(await rows.count(),85);assert.equal(await more.count(),0);assert.equal(await rows.nth(80).evaluate(el=>el===document.activeElement),true);
+      assert.match(await page.locator('#archive-status').textContent(),/Showing 85 of 85/);assert.equal(providers,2,'expansion never re-queries providers');
+      const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');assert.ok(nodes.some(n=>!n.ignored&&n.role?.value==='status'&&n.childIds?.length));
+      assert.equal(await page.locator('#results small').evaluateAll(els=>new Set(els.map(el=>el.id)).size===85),true);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+      await input.fill('#1');await input.press('Enter');assert.equal(await rows.count(),1);assert.equal(await more.count(),0);
+      await input.fill('Fixture');await input.press('Enter');assert.equal(await rows.count(),40);assert.equal(await more.textContent(),'Show 40 more cases');
+      await page.getByRole('button',{name:'Clear search',exact:true}).click();assert.equal(await rows.count(),0);assert.equal(await more.count(),0);
+      await input.fill('Fixture');await input.press('Enter');await activate();await activate();
+      assert.equal(await rows.nth(80).evaluate(el=>el===document.activeElement),true);assert.equal(new URL(page.url()).searchParams.get('keep'),'fixture');
+      assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+      await page.keyboard.press('Enter');await page.waitForURL('https://search.example/paper-trails.html#case-81');
+    }
+    assert.equal(archives,1);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: 18 old/new archive-batch scenarios at 320/768/1280px reproduce unreachable matches after 40 and verify native Enter/Space/pointer expansion 40→80→85, 44px fit, first-new-case focus, complete ordered results/unique descriptions and final-button removal. Expansion retains submitted query despite edits and makes no provider/archive requests; new search/Clear reset the batch, and Enter opens exact case81 without overflow/storage/errors/unexpected requests.');
   const caseDescription="small.id='archive-case-meta-'+index;a.setAttribute('aria-describedby',small.id);";
   for(const oldContext of [true,false])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];let archives=0,providers=0;
