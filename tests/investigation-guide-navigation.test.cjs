@@ -35,7 +35,8 @@ function startGuide(href = 'https://guide.example/first-investigation-guide.html
   };
   const location = {href}, writes = [], state = {retained:'fixture'};
   const history = {state, replaceState(nextState, unused, url) {writes.push({state:nextState,url:String(url)});location.href=String(url);}};
-  new vm.Script(match[1], {filename:'first-investigation-guide.html'}).runInNewContext({document, location, history, URL});
+  const listeners = {}, window = {addEventListener(type,callback) {listeners[type]=callback;}};
+  new vm.Script(match[1], {filename:'first-investigation-guide.html'}).runInNewContext({document, location, history, URL, window});
   return {elements, focusHistory, location, writes, state};
 }
 

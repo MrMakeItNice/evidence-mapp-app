@@ -37,13 +37,16 @@ try {
       await activate('back');assert.equal(new URL(page.url()).searchParams.get('step'),'3');
       await activate('next');await activate('next');await activate('next');
       assert.equal(new URL(page.url()).searchParams.get('step'),'1');assert.equal(await page.locator('#back').isDisabled(),true);
+      await page.goBack();assert.match(await page.locator('#guideStatus').textContent(),/^Step 3 of 5:/,'Back restores the step before the skip fragment');
+      assert.equal(await page.locator('#step-heading').evaluate(el=>el===document.activeElement),true);
+      await page.goForward();assert.match(await page.locator('#guideStatus').textContent(),/^Step 1 of 5:/,'Forward restores the restarted step');
       const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
       const title=await page.locator('#step-heading').textContent();assert.equal(nodes.filter(n=>!n.ignored&&n.role?.value==='region'&&n.name?.value===title).length,1);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
     }
     assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
   }
-  console.log('PASS: 12 old/new guide-progress scenarios at 320/768/1280px use native Enter/pointer to reproduce reload reset, restore/share step 3 in a new page without focus theft, retain step through skip/reload, and update Previous/restart URLs. Existing params/hash, native named region, heading focus, history length and viewport fit preserved; no storage writes/API requests/page errors/unexpected requests.');
+  console.log('PASS: 12 old/new guide-progress scenarios at 320/768/1280px use native Enter/pointer to reproduce reload reset, restore/share step 3 in a new page without focus theft, retain step through skip/reload, and update Previous/restart URLs. Native Back/Forward across the skip fragment restores the URL step. Existing params/hash, native named region, heading focus, history length and viewport fit preserved; no storage writes/API requests/page errors/unexpected requests.');
   for(const step of ['5','6'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.route('**/*',route=>route.fulfill({contentType:'text/html',body:original}));
