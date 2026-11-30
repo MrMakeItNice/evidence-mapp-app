@@ -6,6 +6,44 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  for(const mode of ['old-off','new-off','new-on'])for(const width of [320,768,1280]) {
+    const enabled=mode==='new-on',context=await browser.newContext({javaScriptEnabled:enabled,viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],api=[];let documents=0;
+    const html=mode==='old-off'?original.replace(/<noscript>[\s\S]*?<\/noscript>/g,''):original;
+    assert.ok(mode!=='old-off'||html!==original);
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html'){documents++;return route.fulfill({contentType:'text/html',body:html});}
+      if(['nxlffnplqdobfqxogmxo.supabase.co','api.openalex.org','api.crossref.org'].includes(u.hostname)){
+        api.push(u.href);return json(u.hostname==='api.openalex.org'?{results:[]}:u.hostname==='api.crossref.org'?{message:{items:[]}}:[]);
+      }
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html?keep=fixture&q=Giza');
+    if(mode==='old-off'){
+      assert.equal(await page.getByRole('searchbox').isVisible(),true,'baseline leaves inactive search visible');
+      assert.equal(await page.locator('#archive-status').isVisible(),true);assert.match(await page.locator('#archive-status').textContent(),/Loading/);assert.equal(await page.getByRole('heading',{name:'Search needs JavaScript'}).count(),0);
+    } else if(!enabled) {
+      assert.equal(await page.getByRole('heading',{name:'Search needs JavaScript',exact:true}).isVisible(),true);
+      assert.equal(await page.locator('#script-help p').textContent(),'JavaScript is disabled in this browser. Enable it, then reload this page to search published cases and scholarly indexes.');
+      for(const selector of ['.skip-search','#search','#archive-status','#live-research','#search-context'])assert.equal(await page.locator(selector).isVisible(),false,'hide inactive element '+selector);
+      assert.equal(await page.locator('header nav a').count(),6);
+      const reload=page.getByRole('link',{name:'Reload this page',exact:true}),r=await reload.boundingBox();assert.ok(r.height>=44&&r.x>=0&&r.x+r.width<=width);
+      const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+      assert.ok(nodes.some(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value==='Reload this page'));assert.equal(nodes.filter(n=>!n.ignored&&n.role?.value==='searchbox').length,0);
+      for(let tab=0;tab<12;tab++){await page.keyboard.press('Tab');if(await reload.evaluate(el=>el===document.activeElement))break;}
+      assert.equal(await reload.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+      const response=page.waitForResponse(r=>new URL(r.url()).origin==='https://search.example');await page.keyboard.press('Enter');await response;await page.waitForLoadState();
+      assert.equal(documents,2,'reload works without page scripts');assert.equal(new URL(page.url()).searchParams.get('q'),'Giza');assert.equal(new URL(page.url()).searchParams.get('keep'),'fixture');assert.equal(await page.getByRole('heading',{name:'Search needs JavaScript'}).isVisible(),true,'reload does not imply scripting has been enabled');
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+    } else {
+      await page.waitForFunction(()=>document.getElementById('live-status').textContent.startsWith('0 records returned'));
+      assert.equal(await page.getByRole('heading',{name:'Search needs JavaScript'}).count(),0);assert.equal(await page.getByRole('link',{name:'Reload this page'}).count(),0);
+      assert.equal(await page.getByRole('searchbox').isVisible(),true);assert.equal(await page.locator('#archive-status').isVisible(),true);assert.equal(api.length,3);
+    }
+    if(!enabled)assert.deepEqual(api,[],'disabled scripts send no case/provider requests');assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: nine script-availability cases at 320/768/1280px reproduce inactive controls/permanent Loading without scripts, verify new native fallback heading/instructions/44px Tab-Enter reload with query preservation and no API requests, hide inactive search/loading/skip target, and keep enabled search/provider initialization free of fallback content.');
   const emptyInputReset="q.addEventListener('input',e=>{if(!e.isComposing&&q.value==='')search('')});";
   for(const oldClear of [true,false])for(const pending of [true,false])for(const method of ['Escape','Backspace'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],requests=[];let release,started;
