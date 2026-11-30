@@ -6,6 +6,55 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  for(const oldJump of [true,false])for(const method of ['Enter','pointer'])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],requests=[];let documents=0;
+    const jumpMarkup='<a class="archive-jump" href="#external-discovery">Jump to external discovery</a>';
+    const html=oldJump?original.replace(jumpMarkup,''):original;assert.ok(!oldJump||html!==original);
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html'){documents++;return route.fulfill({contentType:'text/html',body:html});}
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'){requests.push(u.href);return json(Array.from({length:85},(_,i)=>({id:i+1,title:'fixture case '+i})));}
+      if(u.hostname==='api.openalex.org'){requests.push(u.href);return json({results:Array.from({length:16},(_,i)=>({id:'source-'+i,display_name:'fixture scholarly '+i,doi:'https://doi.org/10.fixture/'+i}))});}
+      if(u.hostname==='api.crossref.org'){requests.push(u.href);return json({message:{items:[]}});}
+      if(u.hostname==='scholar.google.com')return route.fulfill({contentType:'text/html',body:'<h1>Isolated external destination</h1>'});
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html?q=fixture&keep=test');
+    await page.waitForFunction(()=>document.querySelectorAll('#results h3 a').length===40&&document.querySelectorAll('#live-results h3 a').length===16);
+    const jump=page.getByRole('link',{name:'Jump to external discovery',exact:true}),first=page.locator('#sources a').first(),before=requests.length;
+    const archive=await page.locator('#archive-status').textContent(),scholarly=await page.locator('#live-status').textContent();
+    if(oldJump) {
+      assert.equal(await jump.count(),0);await page.locator('#q').focus();let tabs=0;
+      while(tabs<80&&!await first.evaluate(el=>el===document.activeElement)){await page.keyboard.press('Tab');tabs++;}
+      assert.ok(tabs>=58&&tabs<80,'baseline requires passing 16 scholarly links and 40 archive links: '+tabs);
+    } else {
+      const r=await jump.boundingBox();assert.ok(r.height>=44&&r.x>=0&&r.x+r.width<=width);
+      if(method==='Enter') {
+        await page.locator('#q').focus();for(let i=0;i<5;i++){await page.keyboard.press('Tab');if(await jump.evaluate(el=>el===document.activeElement))break;}
+        assert.equal(await jump.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);await page.keyboard.press('Enter');
+      } else await jump.click();
+      const panel=page.getByRole('region',{name:'Search beyond the Atlas',exact:true});
+      assert.equal(await panel.evaluate(el=>el===document.activeElement),true);assert.equal(await panel.getAttribute('tabindex'),'-1');
+      if(method==='Enter')assert.equal(await panel.evaluate(el=>el.matches(':focus-visible')),true);
+      const heading=await page.locator('#discovery-heading').boundingBox();assert.ok(heading.y>=0&&heading.y+heading.height<=900);
+      assert.equal(new URL(page.url()).hash,'#external-discovery');assert.equal(new URL(page.url()).searchParams.get('q'),'fixture');assert.equal(new URL(page.url()).searchParams.get('keep'),'test');
+      const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+      const region=nodes.find(n=>!n.ignored&&n.role?.value==='region'&&n.name?.value==='Search beyond the Atlas');
+      assert.match(region.description?.value,/Submitted search: fixture/);assert.match(region.description?.value,/open in a new tab/);
+      await page.keyboard.press('Tab');assert.equal(await first.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'next Tab enters external discovery, bypassing results');
+      assert.equal(requests.length,before);assert.equal(documents,1);assert.equal(await page.locator('#archive-status').textContent(),archive);assert.equal(await page.locator('#live-status').textContent(),scholarly);
+      assert.equal(await page.locator('#results h3 a').count(),40);assert.equal(await page.locator('#live-results h3 a').count(),16);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+      assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+      const popupPromise=context.waitForEvent('page');await page.keyboard.press('Enter');const popup=await popupPromise;await popup.waitForLoadState();
+      assert.equal(popup.url(),'https://scholar.google.com/scholar?q=fixture');assert.equal(await popup.evaluate(()=>window.opener),null);
+      assert.equal(await popup.getByRole('heading',{name:'Isolated external destination'}).isVisible(),true);
+      assert.equal(new URL(page.url()).hash,'#external-discovery');
+    }
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: 12 old/new external-discovery jump scenarios at 320/768/1280px reproduce 58+ Tab navigation through scholarly/archive results. Native Enter/pointer jump focuses and scrolls the named external region, next Tab reaches Google Scholar, and Enter opens its exact isolated query URL with null opener. Visible 44px link/heading fit, query/unrelated URL state/results/status retained, no new jump requests/reload/storage/overflow/errors/unexpected requests.');
   const duplicateSuffix="+(titleCounts.get(String(c.title).trim().toLocaleLowerCase())>1?' · Case ID: '+String(c.id):'')";
   for(const oldNames of [true,false])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];let archives=0,providers=0;
