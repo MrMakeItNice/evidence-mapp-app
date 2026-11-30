@@ -33,7 +33,7 @@ try {
       assert.ok(nodes.some(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value==='Reload this page'));assert.equal(nodes.filter(n=>!n.ignored&&n.role?.value==='searchbox').length,0);
       for(let tab=0;tab<12;tab++){await page.keyboard.press('Tab');if(await reload.evaluate(el=>el===document.activeElement))break;}
       assert.equal(await reload.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
-      const response=page.waitForResponse(r=>new URL(r.url()).origin==='https://search.example');await page.keyboard.press('Enter');await response;await page.waitForLoadState();
+      await Promise.all([page.waitForNavigation({waitUntil:'load'}),page.keyboard.press('Enter')]);
       assert.equal(documents,2,'reload works without page scripts');assert.equal(new URL(page.url()).searchParams.get('q'),'Giza');assert.equal(new URL(page.url()).searchParams.get('keep'),'fixture');assert.equal(await page.getByRole('heading',{name:'Search needs JavaScript'}).isVisible(),true,'reload does not imply scripting has been enabled');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
     } else {
