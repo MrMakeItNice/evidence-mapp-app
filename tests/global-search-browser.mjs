@@ -6,6 +6,40 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];
+    const publisher='a'.repeat(60)+'.'+'b'.repeat(60)+'.'+'c'.repeat(60)+'.example.org';
+    const destinations=['https://doi.org/10.fixture/record','http://'+publisher+'/paper?fixture=private-path'];
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:original});
+      if(destinations.includes(u.href))return route.fulfill({contentType:'text/html',body:'<h1>Isolated source</h1>'});
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co')return json([]);
+      if(u.hostname==='api.openalex.org')return json({results:[{id:'doi-fixture',display_name:'DOI fixture',doi:destinations[0],publication_date:'2026-01-01'},{id:'unsafe-fixture',display_name:'Unsafe fixture',doi:'javascript:alert(1)'},{id:'malformed-fixture',display_name:'Malformed fixture',doi:'not a URL'}]});
+      if(u.hostname==='api.crossref.org')return json({message:{items:[{DOI:'publisher-fixture',title:['Publisher fixture'],URL:destinations[1]}]}});
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html?q=fixture');
+    await page.waitForFunction(()=>document.querySelectorAll('#live-results .result').length===4);
+    const metadata=await page.locator('#live-results .result small').allTextContents();
+    assert.equal(metadata[0],'OpenAlex · 2026-01-01 · Link destination: doi.org');
+    assert.equal(metadata[1],'OpenAlex · Date not supplied');assert.equal(metadata[2],'OpenAlex · Date not supplied');
+    assert.equal(metadata[3],'Crossref · Date not supplied · Link destination: '+publisher);
+    assert.equal(await page.locator('#live-results h3 a').count(),2,'unsafe and malformed URLs stay unlinked');
+    assert.equal(await page.locator('#live-results').innerText().then(t=>t.includes('private-path')),false,'path/query not added to preview');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false,'long hostname wraps');
+    for(const href of destinations) {
+      const link=page.locator('#live-results a[href="'+href+'"]');assert.equal(await link.getAttribute('aria-describedby'),'external-tab-note');
+      for(let tab=0;tab<20;tab++){await page.keyboard.press('Tab');if(await link.evaluate(el=>el===document.activeElement))break;}
+      assert.equal(await link.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+      const opened=context.waitForEvent('page');await page.keyboard.press('Enter');const child=await opened;await child.waitForLoadState();
+      assert.equal(child.url(),href);assert.equal(await child.getByRole('heading',{name:'Isolated source'}).count(),1);assert.equal(await child.evaluate(()=>window.opener),null);await child.close();
+      assert.equal(new URL(page.url()).searchParams.get('q'),'fixture');
+    }
+    assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: three source-host preview cases at 320/768/1280px verify DOI/publisher hostnames with preserved provider/date metadata, long-host wrapping and no path/query display. Unsafe/malformed sources stay unlinked without destination labels; native Tab/Enter opens exact isolated HTTP/HTTPS URLs with null opener and unchanged parent query/new-tab descriptions; no storage/page errors/unexpected requests.');
   const navRule='header nav a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 8px}';
   const navDestinations=[['Globe','/homepage-v2-preview.html'],['Magazine','/investigation-reader.html'],['Start Here','/first-investigation-guide.html'],['Paper Trails','/paper-trails.html'],['Connections','/connection-explorer.html'],['Workspace','/index.html?workspace=1']];
   for(const oldTargets of [true,false])for(const width of [320,768,1280]) {
