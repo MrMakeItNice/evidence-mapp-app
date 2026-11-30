@@ -33,7 +33,7 @@ try {
       assert.equal(await input.inputValue(),'   ');
       assert.equal(await input.evaluate(el=>el.validity.patternMismatch&&!el.validity.valid&&el.validationMessage.length>0&&el===document.activeElement),true,'native validation rejects spaces and focuses the input');
       assert.equal(new URL(page.url()).searchParams.get('q'),'Giza');assert.equal(await page.locator('#search-context').textContent(),'Submitted search: Giza');
-      assert.equal(await page.locator('#results h3 a').textContent(),'Giza');assert.equal(await page.locator('#live-results h3 a').textContent(),'Giza source');
+      assert.equal(await page.locator('#results h3 a').textContent(),'Giza');assert.equal(await page.locator('#live-results h3 a').textContent(),'Giza source ↗');
       const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree'),field=nodes.find(n=>!n.ignored&&n.role?.value==='searchbox');
       assert.ok(field.properties.some(p=>p.name==='invalid'&&[true,'true'].includes(p.value?.value)),'native AX exposes invalid input');
       assert.ok(field.description?.value.includes('Enter at least one non-space character.'));
@@ -42,7 +42,7 @@ try {
     assert.equal(new URL(page.url()).searchParams.get('keep'),'fixture');assert.equal(new URL(page.url()).hash,'#retained');
     await input.fill(' Alpha ');assert.equal(await input.evaluate(el=>el.validity.valid),true,'surrounding spaces are allowed with a real term');
     if(method==='Enter')await input.press('Enter');else await submit.click();
-    await page.waitForFunction(()=>document.querySelector('#live-results h3 a')?.textContent==='Alpha source');
+    await page.waitForFunction(()=>document.querySelector('#live-results h3 a')?.textContent==='Alpha source ↗');
     assert.equal(await input.inputValue(),'Alpha');assert.equal(new URL(page.url()).searchParams.get('q'),'Alpha');assert.equal(await page.locator('#results h3 a').textContent(),'Alpha');
     assert.deepEqual(sent.slice(2).sort((a,b)=>a.host.localeCompare(b.host)),[{host:'api.crossref.org',term:'Alpha'},{host:'api.openalex.org',term:'Alpha'}]);
     assert.equal(archives,1);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
