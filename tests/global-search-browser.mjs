@@ -30,16 +30,29 @@ try {
     assert.equal(await page.locator('#live-results').innerText().then(t=>t.includes('private-path')),false,'path/query not added to preview');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false,'long hostname wraps');
     for(const href of destinations) {
-      const link=page.locator('#live-results a[href="'+href+'"]');assert.equal(await link.getAttribute('aria-describedby'),'external-tab-note');
+      const link=page.locator('#live-results a[href="'+href+'"]');
+      const ids=(await link.getAttribute('aria-describedby')).split(' ');assert.equal(ids[0],'external-tab-note');assert.equal(ids.length,2);
+      const visible=await page.locator('#'+ids[1]).textContent();
+      const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+      const native=nodes.find(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value===(href===destinations[0]?'DOI fixture ↗':'Publisher fixture ↗'));
+      assert.equal(native.description?.value,'Scholarly source and external discovery links open in a new tab. '+visible);
+      assert.ok(visible.includes(new URL(href).hostname),'focused link context identifies its own destination');
       for(let tab=0;tab<20;tab++){await page.keyboard.press('Tab');if(await link.evaluate(el=>el===document.activeElement))break;}
       assert.equal(await link.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
       const opened=context.waitForEvent('page');await page.keyboard.press('Enter');const child=await opened;await child.waitForLoadState();
       assert.equal(child.url(),href);assert.equal(await child.getByRole('heading',{name:'Isolated source'}).count(),1);assert.equal(await child.evaluate(()=>window.opener),null);await child.close();
       assert.equal(new URL(page.url()).searchParams.get('q'),'fixture');
     }
+    const beforeIds=await page.locator('#live-results small').evaluateAll(nodes=>nodes.map(n=>n.id));
+    await page.locator('#q').fill('next fixture');await page.locator('#q').press('Enter');
+    await page.waitForFunction(old=>{const nodes=[...document.querySelectorAll('#live-results small')];return nodes.length===4&&nodes.every(n=>!old.includes(n.id));},beforeIds);
+    assert.equal(await page.locator('#live-results').evaluate(el=>{
+      const ids=[...el.querySelectorAll('small')].map(n=>n.id);
+      return new Set(ids).size===ids.length&&[...el.querySelectorAll('a')].every(a=>a.getAttribute('aria-describedby').split(' ').every(id=>document.querySelectorAll('[id="'+id+'"]').length===1));
+    }),true,'new query has unique, resolved descriptions without stale IDs');
     assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
   }
-  console.log('PASS: three source-host preview cases at 320/768/1280px verify DOI/publisher hostnames with preserved provider/date metadata, long-host wrapping and no path/query display. Unsafe/malformed sources stay unlinked without destination labels; native Tab/Enter opens exact isolated HTTP/HTTPS URLs with null opener and unchanged parent query/new-tab descriptions; no storage/page errors/unexpected requests.');
+  console.log('PASS: three source-host preview cases at 320/768/1280px verify DOI/publisher hostnames with preserved provider/date metadata, long-host wrapping and no path/query display. Unsafe/malformed sources stay unlinked without destination labels; native link descriptions include matching visible provider/date/hostname plus new-tab notice, retain titles as names, and resolve uniquely after a new query; Tab/Enter opens exact isolated HTTP/HTTPS URLs with null opener and preserved parent query; no storage/page errors/unexpected requests.');
   const navRule='header nav a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 8px}';
   const navDestinations=[['Globe','/homepage-v2-preview.html'],['Magazine','/investigation-reader.html'],['Start Here','/first-investigation-guide.html'],['Paper Trails','/paper-trails.html'],['Connections','/connection-explorer.html'],['Workspace','/index.html?workspace=1']];
   for(const oldTargets of [true,false])for(const width of [320,768,1280]) {
@@ -182,7 +195,8 @@ try {
     const hint=page.locator('#external-tab-note');assert.equal(await hint.textContent(),tabNotice);
     const r=await hint.boundingBox();assert.ok(r.height>0&&r.x>=0&&r.x+r.width<=width,'new-tab notice fits viewport');
     const cdp=await context.newCDPSession(page),{nodes}=await cdp.send('Accessibility.getFullAXTree');
-    assert.equal(nodes.filter(n=>!n.ignored&&n.role?.value==='link'&&n.description?.value===tabNotice).length,10,'all nine providers and scholarly source expose native description');
+    assert.equal(nodes.filter(n=>!n.ignored&&n.role?.value==='link'&&n.description?.value===tabNotice).length,9,'nine provider links retain standalone new-tab description');
+    assert.equal(nodes.find(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value==='fixture source ↗').description?.value,tabNotice+' OpenAlex · Date not supplied · Link destination: doi.org','scholarly source also describes its own metadata');
     assert.equal(await page.locator('#results h3 a').getAttribute('aria-describedby'),null,'internal case link has no new-tab description');
     assert.equal(await page.locator('#results h3 a').getAttribute('target'),null);
     const before=await page.locator('#results,#live-results').allTextContents(),status=await page.locator('#archive-status').textContent();
