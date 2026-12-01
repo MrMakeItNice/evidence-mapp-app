@@ -81,11 +81,29 @@ try{
   assert.equal(await page.locator('#media-detail a').filter({hasText:'Inspect publication date/time source'}).getAttribute('href'),fixtureURL+'/rss?edition=local#entry');
   assert.match(await page.locator('#media-detail').textContent(),/Separate publication date\/time citation not supplied/);
   await page.locator('#media-detail button').click();
+  await page.locator('#media-results-panel summary').click();
+  const storyActions=page.locator('#media-results article button');
+  assert.deepEqual(await storyActions.allTextContents(),Array(3).fill('Read story details'));
+  const names=await storyActions.evaluateAll(els=>els.map(el=>el.getAttribute('aria-label')));
+  assert.deepEqual(names,['a','b','c'].map(id=>{const r=feed.reports.find(r=>r.id===id);return 'Read story details: '+r.headline_original+' — '+r.outlet;}));
+  const actionsAX=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+  for(const name of names)assert.ok(actionsAX.nodes.some(n=>!n.ignored&&n.role?.value==='button'&&n.name?.value===name),'native button exposes headline and outlet');
+  for(const index of [0,2]){
+    const action=page.getByRole('button',{name:names[index],exact:true});
+    if(mobile)await action.tap();else{await action.focus();await page.keyboard.press('Enter');}
+    assert.equal(await page.locator('#media-detail').evaluate(el=>el===document.activeElement),true);
+    assert.equal(await page.locator('#media-detail h4').textContent(),feed.reports[index].headline_original);
+    assert.equal(await page.locator('#media-detail article').count(),1);
+    assert.equal(await page.locator('#media-detail a').filter({hasText:'Original article'}).getAttribute('href'),fixtureURL+'/'+feed.reports[index].id);
+    if(index===2)assert.match(await page.locator('#media-detail').textContent(),/No sourced location in this map mode; no pin/);
+    await page.getByRole('button',{name:'Close story details',exact:true}).click();
+  }
   await page.locator('#media-query').fill('Agua');await page.locator('#media-query').press('Enter');
   await page.locator('#media-status').filter({hasText:'1 indexed reports'}).waitFor();
   await checkCoverage();
   await page.locator('#media-headline-mode').selectOption('translated');
   assert.match(await page.locator('#media-results').textContent(),/Synthetic translation/);
+  assert.equal(await page.locator('#media-results button').getAttribute('aria-label'),'Read story details: Water — Fixture outlet B');
   await page.locator('#media-map-mode').selectOption('event');
   assert.equal(await page.locator('#media-clusters button').count(),0);
   await page.locator('#media-clear').click();
@@ -123,5 +141,5 @@ try{
   assert.equal(await page.locator('#media-coverage').textContent(),'');
   await context.close();
  }
- console.log('Desktop keyboard and mobile touch browser fixture checks passed, including native collapsed About-feed disclosure with Tab/Enter/Space or mobile tap, preserved expanded choice across search/refresh, concise atomic status and complete native non-live coverage, inert markup/wrapping and cleared stale notes on invalid/unavailable feeds.');
+ console.log('Desktop keyboard and mobile touch browser fixture checks passed, including story-button visible labels/native headline-and-outlet names, exact mapped/unmapped previews and sources via Enter/tap, translated names, native About-feed disclosure, preserved expanded choice, concise status/non-live coverage and failure cleanup.');
 }finally{await browser.close();}
