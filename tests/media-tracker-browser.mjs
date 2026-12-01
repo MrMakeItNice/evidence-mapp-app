@@ -167,6 +167,24 @@ try{
   assert.equal(await moreNav.evaluate(el=>el.open),false);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
   console.log((mobile?'Mobile touch':'Desktop keyboard')+' Ready/More Explore heading focus and next-Tab pathway continuation passed.');
+  const magazineNav=page.getByRole('navigation',{name:'Magazine sections',exact:true});
+  for(const [label,id,nextLink] of [
+    ['Cover story','magazine-cover','.edition-cover a'],
+    ['Top stories','magazine-news','section[aria-labelledby="magazine-news"] a'],
+    ['Investigations','magazine-investigations','section[aria-labelledby="magazine-investigations"] a'],
+    ['Corrections','magazine-corrections','.magazine-foot a']
+  ]){
+    const entry=magazineNav.getByRole('link',{name:label,exact:true}),heading=page.locator('h3#'+id);
+    if(mobile)await entry.tap();else{await entry.focus();await page.keyboard.press('Enter');}
+    assert.equal(new URL(page.url()).hash,'#'+id);
+    assert.equal(await heading.evaluate(el=>el===document.activeElement),true,'magazine section navigation focuses its heading');
+    assert.equal(await heading.getAttribute('tabindex'),'-1','headings do not add regular Tab stops');
+    if(!mobile)assert.equal(await heading.evaluate(el=>{const s=getComputedStyle(el);return el.matches(':focus-visible')&&s.outlineStyle==='solid'&&s.outlineColor===s.color;}),true,'focus outline follows the magazine ink color');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator(nextLink).first().evaluate(el=>el===document.activeElement),true,'Tab continues at the next source or section link');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+  }
+  console.log((mobile?'Mobile touch':'Desktop keyboard')+' all four magazine section heading destinations, focus visibility and next-link Tab continuation passed.');
   assert.deepEqual(await page.locator('#media-language option').allTextContents(),['All languages','English (en)','Spanish (es)']);
   await page.getByRole('combobox',{name:'Language',exact:true}).selectOption({label:'Spanish (es)'});
   assert.equal(await page.locator('#media-language').inputValue(),'es');
