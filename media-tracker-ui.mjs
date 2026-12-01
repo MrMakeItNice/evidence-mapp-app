@@ -91,15 +91,18 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
   async function refresh(){
     lastRefresh=Date.now();lastRefreshKey=refreshKey();
     const request=++generation;feed=null;render();status.textContent='Loading public reporting feed; counts unavailable.';
+    // Bound both the response headers and JSON body, so a stalled connection can be retried.
+    const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),12000);
     try{
-      const response=await fetcher('./public-media-reports.json',{cache:'no-store',credentials:'omit',redirect:'error'});
+      const response=await fetcher('./public-media-reports.json',{cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});
       if(!response.ok)throw Error('Public media export unavailable');
       // Refuse malformed or uncleared raw exports rather than showing a partial, misleading sample.
       // Producer-side clearance is still required; browser checks cannot undo an exposure.
       const next=validatePublicMediaExport(await response.json());
       if(request!==generation)return;
       feed=next;populate(country,feed.reports.map(r=>r.publisher_country),'All countries');populate(language,feed.reports.map(r=>r.language),'All languages');populate(outlet,feed.reports.map(r=>r.outlet),'All outlets');render();
-    }catch(error){if(request!==generation)return;feed=null;render();status.textContent='Public reporting feed unavailable. No global or outlet counts can be calculated. Private/pending review queues are not a fallback.';}
+    }catch(error){if(request!==generation)return;feed=null;render();status.textContent=controller.signal.aborted?'Public reporting feed timed out. Use Refresh feed to try again; counts unavailable.':'Public reporting feed unavailable. No global or outlet counts can be calculated. Private/pending review queues are not a fallback.';}
+    finally{clearTimeout(deadline);}
   }
   form.addEventListener('submit',e=>{e.preventDefault();browseAll=false;submitted=query.value;render();$('media-results-panel').open=true;});
   for(const control of [country,language,outlet,mapMode,headlines])control.addEventListener('change',render);
