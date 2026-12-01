@@ -58,8 +58,26 @@ try{
     return route.abort();
   });
   await page.goto(base+'/index.html');
-  if(await page.locator('#ea-opening-skip').isVisible())await page.locator('#ea-opening-skip').click();
+  await page.locator('#ea-opening-skip').waitFor({state:'visible'});
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(()=>document.activeElement.closest('dialog')?.id),'ea-opening','intro keeps keyboard focus inside its modal');
+  await page.locator('#ea-opening-skip').click();
+  await page.reload(); // The dismissed intro stays dismissed for this session.
+  assert.equal(await page.locator('#ea-opening').isVisible(),false);
   await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
+  const skip=page.getByRole('link',{name:'Skip to main content',exact:true});
+  const restingSkip=await skip.boundingBox();assert.ok(restingSkip.y+restingSkip.height<0,'skip link does not cover the resting homepage');
+  await page.keyboard.press('Tab');
+  assert.equal(await skip.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'first Tab reaches the visible skip link');
+  const focusedSkip=await skip.boundingBox(),viewport=page.viewportSize();
+  assert.ok(focusedSkip.y>=0&&focusedSkip.x>=0&&focusedSkip.x+focusedSkip.width<=viewport.width&&focusedSkip.y+focusedSkip.height<=viewport.height&&focusedSkip.height>=44,'focused skip link fits within the viewport');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'top','skip activation moves focus to main');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(()=>document.activeElement.closest('main')?.id),'top','next Tab continues inside main and bypasses header navigation');
+  const usedSkip=await skip.boundingBox();assert.ok(usedSkip.y+usedSkip.height<0,'skip link retreats after use');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+  console.log((mobile?'Mobile viewport':'Desktop')+' homepage native Tab/Enter skip navigation, focus visibility and intro modal containment passed.');
   assert.deepEqual(await page.locator('#media-language option').allTextContents(),['All languages','English (en)','Spanish (es)']);
   await page.getByRole('combobox',{name:'Language',exact:true}).selectOption({label:'Spanish (es)'});
   assert.equal(await page.locator('#media-language').inputValue(),'es');
