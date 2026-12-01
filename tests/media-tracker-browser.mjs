@@ -17,10 +17,14 @@ const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use
 try{
  for(const mobile of [false,true]){
   const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1}:{viewport:{width:1360,height:900}});
-  const page=await context.newPage();let unavailable=false,invalid=false,stale=false;
+  const page=await context.newPage();let unavailable=false,invalid=false,stale=false,older=false,empty=false,feedRequests=0;
   await page.route('**/*',async route=>{
     const url=route.request().url();
-    if(url===base+'/public-media-reports.json')return route.fulfill({status:unavailable?503:200,contentType:'application/json',body:JSON.stringify(invalid?{...feed,reports:[...feed.reports,story('d',{editorial_status:'pending',headline_original:'Private fixture never visible'})]}:stale?{...feed,checked_at:'2000-01-01T00:00:00Z'}:feed)});
+    if(url===base+'/public-media-reports.json'){
+      feedRequests++;
+      const exported=empty?{...feed,reports:[]}:older?{...feed,reports:feed.reports.map(r=>({...r,published_at:r.published_at?'2000-01-01T12:00:00Z':null}))}:invalid?{...feed,reports:[...feed.reports,story('d',{editorial_status:'pending',headline_original:'Private fixture never visible'})]}:stale?{...feed,checked_at:'2000-01-01T00:00:00Z'}:feed;
+      return route.fulfill({status:unavailable?503:200,contentType:'application/json',body:JSON.stringify(exported)});
+    }
     if(url.includes('cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js'))return route.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:readFileSync('node_modules/three/build/three.module.js','utf8')});
     if(url.startsWith(base+'/'))return route.continue();
     return route.abort();
@@ -146,7 +150,25 @@ try{
   assert.equal(await page.locator('#media-clusters button').count(),0);
   assert.equal(await page.locator('#media-coverage').isVisible(),false);
   assert.equal(await page.locator('#media-coverage').textContent(),'');
+  unavailable=false;older=true;await page.locator('#media-refresh').click();
+  await page.locator('#media-status').filter({hasText:'0 indexed reports'}).waitFor();
+  const recover=page.getByRole('button',{name:'Browse all indexed stories',exact:true});
+  assert.equal(await recover.isVisible(),true);const requestsBefore=feedRequests;
+  if(mobile)await recover.tap();else{await recover.focus();await page.keyboard.press('Enter');}
+  await page.locator('#media-status').filter({hasText:'All indexed dates · 4 indexed reports'}).waitFor();
+  assert.equal(await recover.count(),0);assert.equal(await page.locator('#media-results article').count(),4);
+  assert.equal(await page.locator('#media-results-panel summary').evaluate(el=>el===document.activeElement),true,'recovery focuses stable result summary');
+  assert.equal(feedRequests,requestsBefore,'browse recovery uses the already cleared export, no request');
+  await page.locator('#media-query').fill('absent');await page.locator('#media-query').press('Enter');
+  await page.locator('#media-status').filter({hasText:'0 indexed reports'}).waitFor();
+  await recover.click();assert.equal(await page.locator('#media-query').inputValue(),'');
+  await page.locator('#media-status').filter({hasText:'All indexed dates · 4 indexed reports'}).waitFor();
+  await page.locator('#media-refresh').click();await page.locator('#media-status').filter({hasText:'All indexed dates · 4 indexed reports'}).waitFor();
+  await page.locator('#media-clear').click();await page.locator('#media-status').filter({hasText:'Today:'}).waitFor();
+  assert.match(await page.locator('#media-status').textContent(),/0 indexed reports/);assert.equal(await recover.isVisible(),true);
+  empty=true;await page.locator('#media-refresh').click();await page.locator('#media-status').filter({hasText:'0 indexed reports'}).waitFor();
+  assert.equal(await recover.count(),0,'no recovery promise for a genuinely empty index');
   await context.close();
  }
- console.log('Desktop keyboard and mobile touch browser fixture checks passed, including exact story/cluster trigger focus restoration on close, keyboard focus visibility and next-story Tab continuation; mapped/unmapped previews, contextual/translated names, About-feed disclosure, concise status and failure cleanup retained.');
+ console.log('Desktop keyboard and mobile touch browser fixture checks passed, including empty-day/no-match Browse-all recovery via Enter/tap, local dated/date-only results and daily reset, exact preview focus restoration, keyboard focus visibility and next-story Tab continuation; mapped/unmapped previews, contextual/translated names, About-feed disclosure, concise status and failure cleanup retained.');
 }finally{await browser.close();}

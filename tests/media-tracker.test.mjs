@@ -6,6 +6,16 @@ const loc=(kind='publisher')=>({kind,lat:12,lon:34,label:'Fixture City',basis:'S
 const row=(id,extra={})=>({id,original_url:'https://example.invalid/'+id,outlet:'Fixture A',headline_original:'Water project',language:'en',attribution_url:'https://example.invalid/terms',publication_status:'published',editorial_status:'cleared_for_public_index',published_at:'2026-11-25T09:00:00Z',tone:'positive',tone_rationale:'Fixture only',publisher_location:loc(),coverage_group:'water',...extra});
 const feed=(reports)=>readMediaFeed({schema_version:1,kind:'public_media_reports',checked_at:'2026-11-25T10:00:00Z',coverage_note:'Synthetic limited coverage',reports});
 const view=(reports,opts={})=>selectMedia(feed(reports),{now:new Date('2026-11-25T10:00:00Z'),...opts});
+test('explicit all-date browsing recovers older and date-only indexed stories without changing daily scope',()=>{
+  const rows=[row('old',{published_at:'2026-11-24T09:00:00Z'}),row('date-only',{published_at:null,published_date_reported:'2026-11-24',outlet:'Fixture B'})];
+  assert.equal(view(rows).reports.length,0);
+  const all=view(rows,{allDates:true});assert.equal(all.allDates,true);assert.equal(all.searching,true);
+  assert.deepEqual(all.reports.map(r=>r.id),['old','date-only']);assert.equal(all.dateOnly.length,1);
+  assert.equal(view(rows,{allDates:true,outlet:'Fixture B'}).reports[0].id,'date-only');
+  assert.equal(view(rows,{allDates:true,query:'absent'}).reports.length,0);
+  assert.equal(view(rows,{allDates:false}).reports.length,0);
+  assert.equal(view([],{allDates:true}).reports.length,0);
+});
 test('Pacific date, all tone categories, overlapping pins and distinct outlets',()=>{
   assert.equal(pacificDay('2026-11-25T07:59:59Z'),'2026-11-24');
   const v=view([row('a'),row('b',{tone:'negative',outlet:'Fixture B'}),row('c',{tone:'neutral'}),row('d',{tone:'mixed'}),row('e',{tone:'uncertain'}),row('old',{published_at:'2026-11-25T07:59:59Z'})]);
