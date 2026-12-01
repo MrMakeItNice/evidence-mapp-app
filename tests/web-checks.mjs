@@ -44,3 +44,37 @@ handler=edge('evidence-public-news',{fetch:async u=>{if(String(u).includes('reas
 data=await(await handler(new Request(base+'evidence-public-news?topic=positive'))).json();assert.equal(data.mode,'constructive_reporting_discovery');assert.equal(data.articles.length,1);assert.equal(data.articles[0].author,'A Reporter');assert.equal(data.sources[1].status,'unavailable');assert.equal(data.provider,'Positive News RSS');
 handler=edge('evidence-public-news',{fetch:async()=>new Response('',{status:503})});r=await handler(new Request(base+'evidence-public-news?topic=positive'));assert.equal(r.status,503);data=await r.json();assert.equal(data.sources.length,2);assert.equal(data.articles.length,0);
 console.log('PASS: positive-progress bylines, safe URLs, partial feed failure, and explicit total unavailability without unrelated fallback.');
+
+
+// Rabbit Hole: preserve existing collections and provide safe research navigation.
+{
+  const rabbit = fs.readFileSync('rabbit-hole.html','utf8');
+  const home = fs.readFileSync('index.html','utf8');
+  const origins = fs.readFileSync('origins-and-reptilians.html','utf8');
+  const archive = fs.readFileSync('paper-trails.html','utf8');
+  const refs = JSON.parse(fs.readFileSync('paper-trails-data.json','utf8')).references;
+  assert.ok(home.includes('id="rabbit-hole"') && home.includes('href="./rabbit-hole.html"'));
+  assert.ok(rabbit.includes('href="./index.html#rabbit-hole"'));
+  assert.ok(rabbit.includes('href="./discover.html"'));
+  for(const anchor of ['reports','anunnaki','religions','earth']){
+    assert.ok(rabbit.includes('href="./origins-and-reptilians.html#'+anchor+'"'));
+    assert.ok(origins.includes('id="'+anchor+'"'));
+  }
+  assert.ok(archive.includes('id="explore"'));
+  for(const path of ['paper-trails.html#explore','global-search.html','research-quality.html']){
+    assert.ok(rabbit.includes('href="./'+path+'"'));
+    assert.ok(fs.existsSync(path.split('#')[0]));
+  }
+  for(const label of ['Documented relationship','Thematic similarity','Investigator hypothesis','Contradicted link']) assert.ok(rabbit.includes(label));
+  const senate = 'https://www.intelligence.senate.gov/wp-content/uploads/2024/08/sites-default-files-hearings-95mkultra.pdf';
+  for(const id of [3,4]){
+    assert.ok(rabbit.includes('href="./paper-trails.html#case-'+id+'"'));
+    assert.ok(refs.some(r=>Number(r.case_id)===id&&Number(r.source_id)===258&&r.url===senate));
+  }
+  assert.ok(rabbit.includes(senate+'#page=70'));
+  assert.ok(!/href="\.\/paper-trails\.html#case-(32|33)"/.test(rabbit));
+  assert.ok(rabbit.includes('Blue Beam — unverified hypothesis'));
+  assert.ok(rabbit.includes('No authenticated link'));
+  assert.ok(rabbit.includes('not a new set of verified graph edges'));
+}
+console.log('PASS: Rabbit Hole research navigation, existing collections, canonical case citations and evidence boundaries.');
