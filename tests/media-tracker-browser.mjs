@@ -35,13 +35,31 @@ try{
     assert.equal(await page.locator('#media-status').getAttribute('role'),'status');
     assert.equal(await page.locator('#media-status').getAttribute('aria-atomic'),'true');
     assert.equal((await page.locator('#media-status').textContent()).includes(feed.coverage_note),false);
-    assert.equal(await page.locator('#media-coverage').evaluate(el=>el.previousElementSibling.id==='media-status'&&!el.closest('[role=status],[aria-live]')),true);
+    assert.equal(await page.locator('#media-coverage').evaluate(el=>el.parentElement.previousElementSibling.id==='media-status'&&!el.closest('[role=status],[aria-live]')),true);
     assert.equal(await page.locator('#media-coverage img').count(),0);
     const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
     const note=nodes.find(n=>!n.ignored&&n.role?.value==='StaticText'&&n.name?.value===feed.coverage_note);assert.ok(note,'coverage retained in native reading order');
     const byId=new Map(nodes.map(n=>[n.nodeId,n]));for(let n=note;n;n=byId.get(n.parentId))assert.equal(n.properties?.some(p=>p.name==='live'&&p.value?.value==='polite')||false,false,'coverage is outside polite live ancestors');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
   };
+  const disclosure=page.locator('#media-coverage-details'),summary=disclosure.locator('summary');
+  assert.equal(await summary.textContent(),'About this news feed');
+  assert.equal(await disclosure.evaluate(el=>el.open),false,'methodology starts collapsed');
+  assert.equal(await page.locator('#media-coverage').isVisible(),false);
+  const collapsedHeight=(await disclosure.boundingBox()).height;
+  if(mobile)await summary.tap();else{
+    await page.locator('#media-refresh').focus();await page.keyboard.press('Tab');
+    assert.equal(await summary.evaluate(el=>el===document.activeElement),true,'native Tab reaches disclosure');
+    await page.keyboard.press('Enter');
+  }
+  assert.equal(await disclosure.evaluate(el=>el.open),true);
+  await checkCoverage();
+  assert.ok((await disclosure.boundingBox()).height>collapsedHeight,'opening reveals the complete explanation');
+  const expandedAX=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+  assert.ok(expandedAX.nodes.some(n=>!n.ignored&&n.name?.value==='About this news feed'&&n.properties?.some(p=>p.name==='expanded'&&p.value?.value===true)),'native expanded state exposed');
+  if(mobile)await summary.tap();else await page.keyboard.press('Space');
+  assert.equal(await disclosure.evaluate(el=>el.open),false);assert.equal(await page.locator('#media-coverage').isVisible(),false);
+  if(mobile)await summary.tap();else await page.keyboard.press('Enter');
   await checkCoverage();
   assert.equal(await page.locator('[data-tone="positive"] strong').textContent(),'1');
   assert.equal(await page.locator('[data-tone="negative"] strong').textContent(),'1');
@@ -105,5 +123,5 @@ try{
   assert.equal(await page.locator('#media-coverage').textContent(),'');
   await context.close();
  }
- console.log('Desktop keyboard and mobile touch browser fixture checks passed, including concise atomic status, visible/native non-live coverage after search and refresh, inert markup/wrapping and cleared stale notes on invalid/unavailable feeds.');
+ console.log('Desktop keyboard and mobile touch browser fixture checks passed, including native collapsed About-feed disclosure with Tab/Enter/Space or mobile tap, preserved expanded choice across search/refresh, concise atomic status and complete native non-live coverage, inert markup/wrapping and cleared stale notes on invalid/unavailable feeds.');
 }finally{await browser.close();}
