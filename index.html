@@ -431,6 +431,9 @@
     document.getElementById('media-status').textContent='Search cleared; loading search tools.';
   });
   const more=document.querySelector('.nav-more');
+  more.addEventListener('focusout',event=>{
+    if(!more.contains(event.relatedTarget))more.open=false;
+  });
   more.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||!more.open)return;
     event.preventDefault();event.stopPropagation();

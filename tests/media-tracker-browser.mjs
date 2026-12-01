@@ -144,12 +144,29 @@ try{
   if(mobile)await moreSummary.tap();else await page.keyboard.press('Space');
   assert.equal(await moreNav.evaluate(el=>el.open),true,'native Space/tap can reopen navigation');
   await page.locator('#media-query').focus();await page.keyboard.press('Escape');
-  assert.equal(await moreNav.evaluate(el=>el.open),true,'Escape outside More leaves it open');
+  assert.equal(await moreNav.evaluate(el=>el.open),false,'moving focus outside More closes it; outside Escape leaves it closed');
   assert.equal(await page.locator('#media-query').evaluate(el=>el===document.activeElement),true,'outside focus is preserved');
-  await moreSummary.focus();await page.keyboard.press('Space');
-  assert.equal(await moreNav.evaluate(el=>el.open),false,'native summary toggling remains available');
+  for(const backwards of [false,true]){
+    await moreSummary.focus();await page.keyboard.press('Space');
+    assert.equal(await moreNav.evaluate(el=>el.open),true,'native summary toggling remains available');
+    if(backwards){
+      await page.keyboard.press('Shift+Tab');
+      assert.equal(await page.locator('.nav>a').last().evaluate(el=>el===document.activeElement),true,'backward exit reaches Soul Forge');
+    }else{
+      await moreNav.locator('a').last().focus();await page.keyboard.press('Tab');
+      assert.equal(await page.locator('#earth').evaluate(el=>el===document.activeElement),true,'forward exit reaches the globe without focus interception');
+    }
+    assert.equal(await moreNav.evaluate(el=>el.open),false,'either Tab direction collapses More after leaving');
+    assert.equal(await moreNav.locator('a').first().isVisible(),false);
+  }
+  await moreSummary.focus();await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');await page.keyboard.press('Tab');
+  assert.equal(await moreNav.evaluate(el=>el.open),true,'moving between disclosure links keeps them available');
+  if(mobile)await page.locator('#media-query').tap();else await page.locator('#media-query').click();
+  assert.equal(await moreNav.evaluate(el=>el.open),false,'outside pointer focus also closes More');
+  assert.equal(await page.locator('#media-query').evaluate(el=>el===document.activeElement),true,'outside pointer focus remains at its destination');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
-  console.log((mobile?'Mobile viewport':'Desktop')+' More navigation native toggle, scoped Escape dismissal and summary focus recovery passed.');
+  console.log((mobile?'Mobile viewport':'Desktop')+' More navigation native toggle, scoped Escape, forward/backward Tab exit, internal traversal and outside-pointer focus passed.');
   const exploreHeading=page.locator('h2#explore'),firstPath=page.locator('.pathways a').first();
   for(const [index,entry] of [page.locator('.globe-cta'),moreNav.locator('a[href="#explore"]')].entries()){
     if(index===1){await moreSummary.focus();await page.keyboard.press('Enter');}
@@ -163,8 +180,7 @@ try{
     await page.keyboard.press('Tab');
     assert.equal(await page.locator('.pathways a').nth(1).evaluate(el=>el===document.activeElement),true,'Tab continues through pathways');
   }
-  await moreSummary.focus();await page.keyboard.press('Space');
-  assert.equal(await moreNav.evaluate(el=>el.open),false);
+  assert.equal(await moreNav.evaluate(el=>el.open),false,'Explore destination focus also collapses More');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
   console.log((mobile?'Mobile touch':'Desktop keyboard')+' Ready/More Explore heading focus and next-Tab pathway continuation passed.');
   const magazineNav=page.getByRole('navigation',{name:'Magazine sections',exact:true});
