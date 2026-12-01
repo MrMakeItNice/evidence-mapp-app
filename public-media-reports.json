@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "public_media_reports",
-  "checked_at": "2026-12-01T05:13:00Z",
-  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates.",
+  "checked_at": "2026-12-01T14:04:45.302Z",
+  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window.",
   "reports": [
     {
       "id": "malabon-mangroves-20261130",
@@ -281,6 +281,178 @@
         "water treatment",
         "research"
       ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "naqara-water-20261201",
+      "original_url": "https://fijisun.com.fj/news/community/when-the-rain-stops-naqara-has-a-backup-plan",
+      "outlet": "Fiji Sun",
+      "headline_original": "When the rain stops, Naqara has a backup plan",
+      "language": "en",
+      "attribution_url": "https://fijisun.com.fj/news/community/when-the-rain-stops-naqara-has-a-backup-plan",
+      "author": "Peace Corps Fiji",
+      "publisher_country": "Fiji",
+      "published_at": "2026-12-01T17:30:00+12:00",
+      "published_date_reported": "2026-12-01",
+      "publication_time_source_url": "https://fijisun.com.fj/news/community/when-the-rain-stops-naqara-has-a-backup-plan",
+      "tone": "positive",
+      "tone_rationale": "Peace Corps Fiji, a project participant, reports that rainwater tanks were installed for 52 households and two churches; water quality and drought performance are not independently established.",
+      "topics": [
+        "Naqara",
+        "water storage",
+        "community partnership"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "long-apu-water-20261201",
+      "original_url": "https://www.theborneopost.com/2026/12/01/ulu-baram-kampung-long-apu-gets-clean-water-through-community-gotong-royong-project/",
+      "outlet": "The Borneo Post",
+      "headline_original": "Ulu Baram’s Kampung Long Apu gets clean water through community gotong-royong project",
+      "language": "en",
+      "attribution_url": "https://www.theborneopost.com/2026/12/01/ulu-baram-kampung-long-apu-gets-clean-water-through-community-gotong-royong-project/",
+      "author": "Jenifer Laeng",
+      "publisher_country": "Malaysia",
+      "published_at": "2026-12-01T10:04:00+08:00",
+      "published_date_reported": "2026-12-01",
+      "publication_time_source_url": "https://www.theborneopost.com/2026/12/01/ulu-baram-kampung-long-apu-gets-clean-water-through-community-gotong-royong-project/",
+      "tone": "positive",
+      "tone_rationale": "Local reporting attributes completion of a village water system to the Malaysian Humanitarian Movement and the village committee; independent water-quality testing was not reviewed.",
+      "topics": [
+        "Sarawak",
+        "clean water",
+        "community volunteers"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "madhesh-solar-water-20261201",
+      "original_url": "https://www.undp.org/nepal/press-releases/china-aid-aepc-and-undp-join-hands-promote-solar-powered-drinking-water-and-resilient-livelihoods-madhesh-province",
+      "outlet": "UNDP Nepal",
+      "headline_original": "CHINA AID, AEPC, and UNDP Join Hands to Promote Solar-Powered Drinking Water and Resilient Livelihoods in Madhesh Province",
+      "language": "en",
+      "attribution_url": "https://www.undp.org/nepal/press-releases/china-aid-aepc-and-undp-join-hands-promote-solar-powered-drinking-water-and-resilient-livelihoods-madhesh-province",
+      "publisher_country": "Nepal",
+      "published_date_reported": "2026-12-01",
+      "publication_time_source_url": "https://www.undp.org/nepal/press-releases/china-aid-aepc-and-undp-join-hands-promote-solar-powered-drinking-water-and-resilient-livelihoods-madhesh-province",
+      "tone": "positive",
+      "tone_rationale": "UNDP Nepal announces a partnership to build solar water systems and improve service resilience; projected beneficiaries and planned installations are not completed outcomes.",
+      "topics": [
+        "Nepal",
+        "solar energy",
+        "water access"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "mbenhane-mangroves-20261201",
+      "original_url": "https://iucn.org/story/202612/hydrological-restoration-activities-begin-support-natural-mangrove-regeneration",
+      "outlet": "IUCN",
+      "headline_original": "Hydrological restoration activities begin to support natural mangrove regeneration in Mbenhane community",
+      "language": "en",
+      "attribution_url": "https://iucn.org/story/202612/hydrological-restoration-activities-begin-support-natural-mangrove-regeneration",
+      "published_date_reported": "2026-12-01",
+      "publication_time_source_url": "https://iucn.org/story/202612/hydrological-restoration-activities-begin-support-natural-mangrove-regeneration",
+      "tone": "positive",
+      "tone_rationale": "The project implementer reports channel restoration underway with around 95 participating community members; ecological recovery has not yet been demonstrated.",
+      "topics": [
+        "Mbenhane",
+        "mangroves",
+        "hydrological restoration"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "southern-africa-conservation-grant-20261201",
+      "original_url": "https://news.mongabay.com/short-article/2026/12/new-grant-backs-local-management-of-six-key-southern-african-conservation-areas/",
+      "outlet": "Mongabay",
+      "headline_original": "New grant backs local management of six key Southern African conservation areas",
+      "language": "en",
+      "attribution_url": "https://news.mongabay.com/short-article/2026/12/new-grant-backs-local-management-of-six-key-southern-african-conservation-areas/",
+      "author": "Charles Mpaka",
+      "published_date_reported": "2026-12-01",
+      "publication_time_source_url": "https://news.mongabay.com/short-article/2026/12/new-grant-backs-local-management-of-six-key-southern-african-conservation-areas/",
+      "tone": "positive",
+      "tone_rationale": "Mongabay reports a grant for local management of six protected areas based on interviews with the recipient and an outside researcher; long-term conservation outcomes remain to be assessed.",
+      "topics": [
+        "Southern Africa",
+        "conservation",
+        "local management"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "pasorapa-water-aid-20261201",
+      "original_url": "https://www.lostiempos.com/actualidad/cochabamba/20261201/pasorapa-recibe-ayuda-solidaria-gestiona-2-represas-contra-sequia",
+      "outlet": "Los Tiempos",
+      "headline_original": "Pasorapa recibe ayuda solidaria y gestiona 2 represas contra sequía",
+      "language": "es",
+      "attribution_url": "https://www.lostiempos.com/actualidad/cochabamba/20261201/pasorapa-recibe-ayuda-solidaria-gestiona-2-represas-contra-sequia",
+      "author": "Evelyn Rojas",
+      "publisher_country": "Bolivia",
+      "published_date_reported": "2026-12-01",
+      "publication_time_source_url": "https://www.lostiempos.com/actualidad/cochabamba/20261201/pasorapa-recibe-ayuda-solidaria-gestiona-2-represas-contra-sequia",
+      "tone": "mixed",
+      "tone_rationale": "Local officials report delivery of containers to help remote communities transport drinking water; drought persists and larger storage projects are still being pursued.",
+      "topics": [
+        "Pasorapa",
+        "drought",
+        "community assistance"
+      ],
+      "headline_translated": "Pasorapa receives solidarity aid and pursues two reservoirs to address drought",
+      "translation_attribution": "English translation by Evidence Atlas (AI-assisted)",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "barra-mansa-flooding-20261201",
+      "original_url": "https://g1.globo.com/rj/sul-do-rio-costa-verde/noticia/2026/12/01/nivel-do-rio-paraiba-do-sul-sobe-e-alaga-bairros-de-barra-mansa.ghtml",
+      "outlet": "g1 Sul do Rio e Costa Verde",
+      "headline_original": "Nível do Rio Paraíba do Sul sobe e alaga bairros de Barra Mansa",
+      "language": "pt",
+      "attribution_url": "https://g1.globo.com/rj/sul-do-rio-costa-verde/noticia/2026/12/01/nivel-do-rio-paraiba-do-sul-sobe-e-alaga-bairros-de-barra-mansa.ghtml",
+      "author": "g1 Sul do Rio e Costa Verde",
+      "publisher_country": "Brazil",
+      "published_date_reported": "2026-12-01",
+      "publication_time_source_url": "https://g1.globo.com/rj/sul-do-rio-costa-verde/noticia/2026/12/01/nivel-do-rio-paraiba-do-sul-sobe-e-alaga-bairros-de-barra-mansa.ghtml",
+      "tone": "negative",
+      "tone_rationale": "The local outlet cites municipal civil defense reporting flooded neighborhoods and continuing river alerts; the full extent of damage remains unconfirmed.",
+      "topics": [
+        "Barra Mansa",
+        "flooding",
+        "civil defense"
+      ],
+      "headline_translated": "Paraíba do Sul River rises and floods neighborhoods of Barra Mansa",
+      "translation_attribution": "English translation by Evidence Atlas (AI-assisted)",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "haiti-eu-aid-20261201",
+      "original_url": "https://efe.com/euro-efe/2026-12-01/ue-haiti-solidaridad/",
+      "outlet": "EuroEFE",
+      "headline_original": "La UE refuerza con 4,5 millones de euros su ayuda humanitaria a Haití",
+      "language": "es",
+      "attribution_url": "https://efe.com/euro-efe/2026-12-01/ue-haiti-solidaridad/",
+      "author": "Almudena Domenech",
+      "publisher_country": "Spain",
+      "published_date_reported": "2026-12-01",
+      "publication_time_source_url": "https://efe.com/euro-efe/2026-12-01/ue-haiti-solidaridad/",
+      "tone": "positive",
+      "tone_rationale": "EuroEFE attributes approval of additional humanitarian funding to the European Commission; delivery and impact for affected Haitian communities remain to be measured.",
+      "topics": [
+        "Haiti",
+        "humanitarian aid",
+        "water access"
+      ],
+      "headline_translated": "EU increases humanitarian aid to Haiti by 4.5 million euros",
+      "translation_attribution": "English translation by Evidence Atlas (AI-assisted)",
       "publication_status": "published",
       "editorial_status": "cleared_for_public_index"
     }
