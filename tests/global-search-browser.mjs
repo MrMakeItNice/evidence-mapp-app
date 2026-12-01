@@ -6,6 +6,33 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  const queryTitleCode="document.title=clean?clean+' · Search · Evidence Atlas':'Global Intelligence Search · Evidence Atlas';";
+  for(const oldTitle of [true,false])for(const method of ['Enter','pointer'])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],sent=[],held=[];let documents=0,archives=0;
+    const initial='Alpha <img src=x> & "Ω🙂"',baseTitle='Global Intelligence Search · Evidence Atlas',expected=term=>!oldTitle&&term?term+' · Search · Evidence Atlas':baseTitle;
+    const html=oldTitle?original.replace(queryTitleCode,''):original;assert.ok(!oldTitle||html!==original);page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html'){documents++;return route.fulfill({contentType:'text/html',body:html});}
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'){archives++;return json([{id:1,title:'Beta fixture'}]);}
+      const provider=u.hostname==='api.openalex.org'?'OpenAlex':u.hostname==='api.crossref.org'?'Crossref':null;
+      if(provider){const term=u.searchParams.get(provider==='OpenAlex'?'search':'query');sent.push(term);const reply=()=>json(provider==='OpenAlex'?{results:[]}:{message:{items:[]}});if(term===initial)return new Promise(resolve=>held.push(()=>resolve(reply())));return reply();}
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html?q='+encodeURIComponent(initial)+'&keep=test');await page.waitForFunction(()=>document.querySelector('#q').value.includes('Alpha'));
+    const input=page.locator('#q');assert.equal(await page.title(),expected(initial));assert.equal(await input.inputValue(),initial);assert.equal(await page.locator('title img').count(),0,'query markup stays text');
+    await input.fill('unsubmitted edit');assert.equal(await page.title(),expected(initial),'editing does not relabel submitted results');
+    await input.fill('  Beta  ');if(method==='Enter')await input.press('Enter');else await page.getByRole('button',{name:'Search intelligence ↗',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('#live-status').textContent.startsWith('0 records returned'));
+    assert.equal(await page.title(),expected('Beta'));assert.equal(new URL(page.url()).searchParams.get('q'),'Beta');assert.equal(new URL(page.url()).searchParams.get('keep'),'test');assert.equal(await input.inputValue(),'Beta');assert.equal(await page.locator('#results h3 a').textContent(),'Beta fixture');
+    for(const release of held)release();await page.waitForLoadState('networkidle');assert.equal(await page.title(),expected('Beta'),'late previous query cannot overwrite current title');
+    const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');assert.equal(nodes.find(n=>!n.ignored&&n.role?.value==='RootWebArea').name?.value,expected('Beta'),'native document name reflects submitted query');
+    await input.fill('   ');if(method==='Enter')await input.press('Enter');else await page.getByRole('button',{name:'Search intelligence ↗',exact:true}).click();assert.equal(await page.title(),expected('Beta'));assert.equal(sent.length,4,'invalid whitespace sends no new request');
+    const clear=page.getByRole('button',{name:'Clear search',exact:true});if(method==='Enter')await clear.press('Enter');else await clear.click();assert.equal(await page.title(),baseTitle);assert.equal(await input.evaluate(el=>el===document.activeElement),true);assert.equal(new URL(page.url()).searchParams.has('q'),false);
+    const supplementary='🙂'.repeat(150);await input.fill(supplementary);await input.press('Enter');assert.equal(await page.title(),expected(supplementary));await input.press('Escape');assert.equal(await page.title(),baseTitle,'native empty-input clear resets title');
+    assert.equal(sent.length,6);assert.equal(documents,1);assert.equal(archives,1);assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: 12 old/new query-title scenarios at 320/768/1280px reproduce generic titles, then verify initial URL and native Enter/pointer submission expose the submitted query in document title/native AX name. Edits, invalid whitespace and late responses retain current title; explicit Clear/native Escape restore default. Markup stays inert, complete 300-unit supplementary text survives, and query/results/focus/request counts remain without overflow/storage/errors/unexpected requests.');
   const titleTargetCSS='.result h3 a{display:inline-block;min-width:44px;min-height:44px;max-width:100%;padding:10px 0;text-decoration:none}';
   for(const oldTargets of [true,false])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];let archives=0,providers=0,documents=0;
