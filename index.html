@@ -391,7 +391,7 @@
   }
   next.addEventListener('click',()=>{if(step===0){step=1;render()}else{closeIntro()}});
   skip.addEventListener('click',closeIntro);
-  intro.addEventListener('cancel',markSeen);
+  intro.addEventListener('cancel',event=>{event.preventDefault();closeIntro()});
   let alreadySeen=false;
   try{alreadySeen=sessionStorage.getItem(seenKey)==='1'}catch(_){}
   const force=new URLSearchParams(location.search).get('intro')==='1';

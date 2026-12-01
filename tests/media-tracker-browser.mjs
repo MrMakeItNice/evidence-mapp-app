@@ -80,6 +80,21 @@ try{
   const usedSkip=await skip.boundingBox();assert.ok(usedSkip.y+usedSkip.height<0,'skip link retreats after use');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
   console.log((mobile?'Mobile viewport':'Desktop')+' homepage native Tab/Enter skip navigation, focus visibility and intro modal containment passed.');
+  for(const scene of [0,1]){
+    await page.goto(base+'/index.html?intro=1');
+    await page.locator('#ea-opening-skip').waitFor({state:'visible'});
+    if(scene===1){await page.keyboard.press('Enter');assert.match(await page.locator('#ea-opening-instructions').textContent(),/02 \/ 02/);}
+    await page.keyboard.press('Escape');
+    await page.locator('#ea-opening').waitFor({state:'hidden'});
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'top','Escape continues at main from either intro scene');
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem('evidence-atlas-intro-seen-2026-v1')),'1','Escape remembers dismissal');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(()=>document.activeElement.closest('main')?.id),'top','Tab after Escape continues inside main');
+  }
+  await page.goto(base+'/index.html');
+  assert.equal(await page.locator('#ea-opening').isVisible(),false,'Escape dismissal survives returning without the forced-intro URL');
+  await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
+  console.log((mobile?'Mobile viewport':'Desktop')+' intro Escape focus recovery from both scenes and returning-session dismissal passed.');
   assert.deepEqual(await page.locator('#media-language option').allTextContents(),['All languages','English (en)','Spanish (es)']);
   await page.getByRole('combobox',{name:'Language',exact:true}).selectOption({label:'Spanish (es)'});
   assert.equal(await page.locator('#media-language').inputValue(),'es');
