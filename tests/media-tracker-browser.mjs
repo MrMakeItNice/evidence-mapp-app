@@ -207,7 +207,7 @@ try{
   assert.match(await page.locator('#media-detail').textContent(),/Separate publication date\/time citation not supplied/);
   const articleName='Original article — Fixture outlet A · example.invalid (new tab)';
   assert.equal(await page.locator('#media-detail').getByRole('link',{name:articleName,exact:true}).count(),1,'preview retains purpose/outlet and exposes the destination host');
-  assert.equal(await page.locator('#media-results a').filter({hasText:articleName}).count(),1,'collapsed results retain the same complete source label');
+  assert.deepEqual(await page.locator('#media-results a').filter({hasText:articleName}).evaluateAll(els=>els.map(el=>el.getAttribute('href'))),['a','c'].map(id=>fixtureURL+'/'+id),'same-outlet results retain their labels and distinct destinations');
   const rightsName='Attribution / content-use source · rights.documentation.public-source.example.invalid (new tab)';
   assert.equal(await page.locator('#media-detail').getByRole('link',{name:rightsName,exact:true}).count(),2,'attribution host comes from its own URL, not article host or outlet');
   assert.equal(await page.locator('#media-detail').getByRole('link',{name:'Inspect publication date/time source · example.invalid (new tab)',exact:true}).getAttribute('href'),fixtureURL+'/rss?edition=local#entry','full query/fragment retained in destination');
