@@ -4,7 +4,7 @@ import {validatePublicMediaExport} from '../media-tracker.mjs';
 import {readFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {once} from 'node:events';
-const base='http://127.0.0.1:8123';
+import {resolve,extname} from 'node:path';
 const fixtureURL='https://example.invalid';
 const date=new Date().toISOString();
 const location={kind:'publisher',lat:0,lon:-90,label:'Synthetic fixture point',basis:'Browser test only; not evidence',source_url:fixtureURL+'/place',review_status:'verified'};
@@ -16,21 +16,30 @@ assert.equal(validatePublicMediaExport(feed).reports[1].publication_time_source_
 for(const invalid of ['http://example.invalid/feed','https://user:pass@example.invalid/feed','javascript:alert(1)',42])
  assert.throws(()=>validatePublicMediaExport({...feed,reports:[story('bad',{publication_time_source_url:invalid})]}));
 // Native HTTP stalls cover fetch headers AND body consumption; no mocked fetch promises.
-const stalls=new Map();let stallNumber=0;
+let stallMode='';
 const stallServer=createServer((req,res)=>{
- const state={response:res};stalls.set(req.url,state);
- if(req.url.startsWith('/body/')){
-  res.writeHead(200,{'content-type':'application/json','access-control-allow-origin':'*'});
-  res.write('{"schema_version":'); // Deliberately unfinished JSON stream.
+ if(req.url==='/public-media-reports.json'&&stallMode){
+  const state={response:res};
+  if(stallMode==='body'){
+   res.writeHead(200,{'content-type':'application/json'});
+   res.write('{"schema_version":'); // Deliberately unfinished JSON stream.
+  }
+  stallServer.emit('stall',state);return;
  }
+ try{
+  const file=resolve('.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
+  if(!file.startsWith(process.cwd()+'/'))throw Error('Outside fixture root');
+  const types={'.html':'text/html','.mjs':'application/javascript','.js':'application/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
+  const body=readFileSync(file);res.writeHead(200,{'content-type':types[extname(file)]||'application/octet-stream'});res.end(body);
+ }catch{res.writeHead(404);res.end();}
 });
 await new Promise(resolve=>stallServer.listen(0,'127.0.0.1',resolve));
-const stallOrigin='http://127.0.0.1:'+stallServer.address().port;
+const base='http://127.0.0.1:'+stallServer.address().port;
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try{
  for(const mobile of [false,true]){
   const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1}:{viewport:{width:1360,height:900}});
-  const page=await context.newPage();let unavailable=false,invalid=false,stale=false,older=false,empty=false,stallMode='',feedRequests=0;
+  const page=await context.newPage();let unavailable=false,invalid=false,stale=false,older=false,empty=false,feedRequests=0;
   // Observe the real request signals to check deadline cleanup after a successful retry.
   await page.addInitScript(()=>{
    const nativeFetch=window.fetch;window.mediaRequestSignals=[];
@@ -40,7 +49,7 @@ try{
     const url=route.request().url();
     if(url===base+'/public-media-reports.json'){
       feedRequests++;
-      if(stallMode)return route.continue({url:stallOrigin+'/'+stallMode+'/'+(++stallNumber)});
+      if(stallMode)return route.continue();
       const exported=empty?{...feed,reports:[]}:older?{...feed,reports:feed.reports.map(r=>({...r,published_at:r.published_at?'2000-01-01T12:00:00Z':null}))}:invalid?{...feed,reports:[...feed.reports,story('d',{editorial_status:'pending',headline_original:'Private fixture never visible'})]}:stale?{...feed,checked_at:'2000-01-01T00:00:00Z'}:feed;
       return route.fulfill({status:unavailable?503:200,contentType:'application/json',body:JSON.stringify(exported)});
     }
@@ -193,8 +202,8 @@ try{
   await page.locator('#media-language').selectOption('es');
   const refresh=async()=>{const control=page.getByRole('button',{name:'Refresh feed',exact:true});if(mobile)await control.tap();else{await control.focus();await page.keyboard.press('Enter');}};
   const startStall=async(kind)=>{
-   stallMode=kind;const arrived=once(stallServer,'request',{signal:AbortSignal.timeout(5000)});
-   await refresh();const [request]=await arrived;const stalled=stalls.get(request.url);
+   stallMode=kind;const arrived=once(stallServer,'stall',{signal:AbortSignal.timeout(10000)});
+   const [,[stalled]]=await Promise.all([refresh(),arrived]);
    assert.equal(stalled.response.headersSent,kind==='body','native server reached the intended response phase');
    await page.locator('#media-status').filter({hasText:'Loading public reporting feed'}).waitFor();
    assert.equal(await page.locator('[data-tone="positive"] strong').textContent(),'—');
@@ -214,6 +223,7 @@ try{
    stallMode='';await refresh();await page.locator('#media-status').filter({hasText:'1 indexed reports'}).waitFor();
    assert.equal(await page.locator('#media-results article').count(),1,'native Refresh recovers the same search and filter');
    assert.equal(await page.locator('#media-results button').getAttribute('aria-label'),'Read story details: Water — Fixture outlet B');
+   console.log((mobile?'Mobile':'Desktop')+' native '+kind+' timeout and Refresh recovery passed.');
   }
   const superseded=await startStall('headers');stallMode='';await refresh();
   await page.locator('#media-status').filter({hasText:'1 indexed reports'}).waitFor();
