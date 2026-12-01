@@ -151,7 +151,7 @@ try{
     assert.equal(await moreNav.evaluate(el=>el.open),true,'native summary toggling remains available');
     if(backwards){
       await page.keyboard.press('Shift+Tab');
-      assert.equal(await page.locator('.nav>a').last().evaluate(el=>el===document.activeElement),true,'backward exit reaches Soul Forge');
+      assert.equal(await page.locator('.nav-pair a').last().evaluate(el=>el===document.activeElement),true,'backward exit reaches Soul Forge');
     }else{
       await moreNav.locator('a').last().focus();await page.keyboard.press('Tab');
       assert.equal(await page.locator('#earth').evaluate(el=>el===document.activeElement),true,'forward exit reaches the globe without focus interception');
