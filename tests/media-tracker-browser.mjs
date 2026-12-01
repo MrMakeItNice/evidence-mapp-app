@@ -59,9 +59,11 @@ try{
   });
   await page.goto(base+'/index.html');
   await page.locator('#ea-opening-skip').waitFor({state:'visible'});
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'ea-opening-skip','intro keyboard navigation reaches Skip intro instead of the background skip link');
   await page.keyboard.press('Tab');
-  assert.equal(await page.evaluate(()=>document.activeElement.closest('dialog')?.id),'ea-opening','intro keeps keyboard focus inside its modal');
-  await page.locator('#ea-opening-skip').click();
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'ea-opening-next','Tab continues inside the native intro dialog');
+  await page.keyboard.press('Shift+Tab');await page.keyboard.press('Enter');
   await page.reload(); // The dismissed intro stays dismissed for this session.
   assert.equal(await page.locator('#ea-opening').isVisible(),false);
   await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
