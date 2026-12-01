@@ -58,6 +58,8 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     if([...select.options].some(o=>o.value===previous))select.value=previous;
   }
   function render(){
+    // Keep a stable keyboard position when an update removes the focused news content.
+    if([detail,results,clusters,outlets].some(el=>el.contains(document.activeElement)))query.focus();
     closeDetail();results.replaceChildren();clusters.replaceChildren();outlets.replaceChildren();
     document.querySelector('.globe-area').dataset.mapMode=mode()==='reviewed'?'reviewed':'media';
     const tallies=[...document.querySelectorAll('.media-tallies [data-tone]')];

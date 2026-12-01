@@ -148,6 +148,29 @@ try{
     assert.equal(await trigger.evaluate(el=>el.matches(':focus-visible')),true);
   }
   console.log((mobile?'Mobile viewport keyboard':'Desktop keyboard')+' scoped Escape dismissal and exact preview return focus passed.');
+  let refreshOffset=0;
+  const returnToVisiblePage=async()=>{
+    // Exercise the real visibility-return handler after a simulated 16-minute absence.
+    await page.evaluate(offset=>{const original=Date.now;try{Date.now=()=>original()+offset;document.dispatchEvent(new Event('visibilitychange'));}finally{Date.now=original;}},refreshOffset+=16*60*1000);
+  };
+  const searchHasFocus=()=>page.locator('#media-query').evaluate(el=>el===document.activeElement);
+  for(const target of [storyActions.nth(0),cluster]){
+    await target.focus();const before=feedRequests;await returnToVisiblePage();
+    await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
+    assert.equal(feedRequests,before+1);assert.equal(await searchHasFocus(),true,'refresh recovers focus from replaced news controls');
+  }
+  await storyActions.nth(0).focus();await page.keyboard.press('Enter');
+  await page.locator('#media-detail a').first().focus();await returnToVisiblePage();
+  await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
+  assert.equal(await page.locator('#media-detail').isVisible(),false);assert.equal(await searchHasFocus(),true,'refresh recovers preview-link focus');
+  await page.locator('#media-headline-mode').focus();await returnToVisiblePage();
+  await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
+  assert.equal(await page.locator('#media-headline-mode').evaluate(el=>el===document.activeElement),true,'refresh preserves focus outside replaced content');
+  await storyActions.nth(2).focus();await page.keyboard.press('Enter');unavailable=true;
+  await returnToVisiblePage();await page.locator('#media-status').filter({hasText:'Public reporting feed unavailable'}).waitFor();
+  assert.equal(await searchHasFocus(),true,'failed refresh retains a stable focus position');
+  unavailable=false;await page.locator('#media-refresh').click();await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
+  console.log((mobile?'Mobile viewport':'Desktop')+' visibility-return refresh focus recovery and outside-focus preservation passed.');
   await page.locator('#media-query').fill('Agua');await page.locator('#media-query').press('Enter');
   await page.locator('#media-status').filter({hasText:'1 indexed reports'}).waitFor();
   await checkCoverage();
