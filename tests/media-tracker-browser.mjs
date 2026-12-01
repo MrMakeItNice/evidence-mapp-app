@@ -8,7 +8,7 @@ import {resolve,extname} from 'node:path';
 const fixtureURL='https://example.invalid';
 const date=new Date().toISOString();
 const location={kind:'publisher',lat:0,lon:-90,label:'Synthetic fixture point',basis:'Browser test only; not evidence',source_url:fixtureURL+'/place',review_status:'verified'};
-const story=(id,extra={})=>({id,original_url:fixtureURL+'/'+id,outlet:'Fixture outlet A',headline_original:'Synthetic water story '+id,language:'en',publisher_country:'Fixture country',attribution_url:fixtureURL+'/terms',publication_status:'published',editorial_status:'cleared_for_public_index',published_at:date,tone:'positive',tone_rationale:'Synthetic only',coverage_group:'water',publisher_location:location,...extra});
+const story=(id,extra={})=>({id,original_url:fixtureURL+'/'+id,outlet:'Fixture outlet A',headline_original:'Synthetic water story '+id,language:'en',publisher_country:'Fixture country',attribution_url:'https://rights.documentation.public-source.example.invalid/terms?ref=fixture#rights',publication_status:'published',editorial_status:'cleared_for_public_index',published_at:date,tone:'positive',tone_rationale:'Synthetic only',coverage_group:'water',publisher_location:location,...extra});
 const feed={schema_version:1,kind:'public_media_reports',checked_at:date,coverage_note:'Synthetic browser fixture, not live data. '.repeat(8)+'<img src=x>',reports:[story('a',{author:'Synthetic <author> & credit',publication_time_source_url:fixtureURL+'/rss?edition=local#entry'}),story('b',{tone:'negative',outlet:'Fixture outlet B',language:'es',headline_original:'Agua',headline_translated:'Water',translation_attribution:'Synthetic translation'}),story('c',{tone:'neutral',publisher_location:null}),story('old',{published_at:null,published_date_reported:'2000-01-01',tone:'uncertain',publisher_location:null})]};
 // Structural preflight checks before launching the browser.
 assert.equal(validatePublicMediaExport(feed).reports[0].publication_time_source_url,fixtureURL+'/rss?edition=local#entry');
@@ -205,6 +205,21 @@ try{
   assert.equal(await page.locator('#media-results a').filter({hasText:'Attribution / content-use source'}).count(),3);
   assert.equal(await page.locator('#media-detail a').filter({hasText:'Inspect publication date/time source'}).getAttribute('href'),fixtureURL+'/rss?edition=local#entry');
   assert.match(await page.locator('#media-detail').textContent(),/Separate publication date\/time citation not supplied/);
+  const articleName='Original article — Fixture outlet A · example.invalid (new tab)';
+  assert.equal(await page.locator('#media-detail').getByRole('link',{name:articleName,exact:true}).count(),1,'preview retains purpose/outlet and exposes the destination host');
+  assert.equal(await page.locator('#media-results a').filter({hasText:articleName}).count(),1,'collapsed results retain the same complete source label');
+  const rightsName='Attribution / content-use source · rights.documentation.public-source.example.invalid (new tab)';
+  assert.equal(await page.locator('#media-detail').getByRole('link',{name:rightsName,exact:true}).count(),2,'attribution host comes from its own URL, not article host or outlet');
+  assert.equal(await page.locator('#media-detail').getByRole('link',{name:'Inspect publication date/time source · example.invalid (new tab)',exact:true}).getAttribute('href'),fixtureURL+'/rss?edition=local#entry','full query/fragment retained in destination');
+  for(const anchor of await page.locator('#media-detail a').all()){
+    const label=await anchor.textContent();
+    assert.equal(label.includes('ref=fixture'),false,'label does not echo URL queries');
+    assert.equal(await anchor.getAttribute('target'),'_blank');assert.equal(await anchor.getAttribute('rel'),'noopener noreferrer');
+  }
+  const sourceAX=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+  assert.ok(sourceAX.nodes.some(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value===rightsName),'native accessible name includes purpose and host');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false,'long source hostname fits the viewport');
+  console.log((mobile?'Mobile viewport':'Desktop')+' source purpose/outlet/host labels, accessible names, URL preservation and long-host fit passed.');
   const closePreview=async()=>{const close=page.getByRole('button',{name:'Close story details',exact:true});if(mobile)await close.tap();else{await close.focus();await page.keyboard.press('Enter');}};
   await closePreview();
   assert.equal(await cluster.evaluate(el=>el===document.activeElement),true,'cluster preview returns to its invoking button');

@@ -14,7 +14,8 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
   const coverage=make('p');coverage.id='media-coverage';
   const coverageDetails=make('details');coverageDetails.id='media-coverage-details';coverageDetails.hidden=true;
   coverageDetails.append(make('summary','About this news feed'),coverage);status.after(coverageDetails);
-  const link=(url,label)=>{const el=make('a',label);el.href=url;el.target='_blank';el.rel='noopener noreferrer';return el;};
+  // Keep the purpose/outlet, and expose the parsed host without echoing paths or queries.
+  const link=(url,label)=>{const el=make('a',label.replace(' (new tab)',' · '+new URL(url).hostname+' (new tab)'));el.href=url;el.target='_blank';el.rel='noopener noreferrer';return el;};
   const button=(label,fn)=>{const el=make('button',label);el.type='button';el.addEventListener('click',fn);return el;};
   const locFor=r=>mode()==='event'?r.event_location:r.publisher_location;
   const headline=r=>headlines.value==='translated'&&r.headline_translated?r.headline_translated:r.headline_original;
