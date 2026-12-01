@@ -6,6 +6,47 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  const returnMarkup='<a class="archive-jump return-search" href="#q">Back to search</a>';
+  for(const oldReturn of [true,false])for(const method of ['Enter','pointer'])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],sent=[];let documents=0,archives=0;
+    const html=oldReturn?original.replace(returnMarkup,''):original;assert.ok(!oldReturn||html!==original);
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html'){documents++;return route.fulfill({contentType:'text/html',body:html});}
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'){archives++;return json(Array.from({length:85},(_,i)=>({id:i+1,title:'Fixture '+i})));}
+      if(u.hostname==='api.openalex.org'){sent.push(u.searchParams.get('search'));return json({results:Array.from({length:16},(_,i)=>({id:'source-'+i,display_name:'Fixture scholarly '+i,doi:'https://doi.org/10.fixture/'+i}))});}
+      if(u.hostname==='api.crossref.org'){sent.push(u.searchParams.get('query'));return json({message:{items:[]}});}
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html?q=Fixture&keep=test');await page.waitForFunction(()=>document.querySelectorAll('#results h3 a').length===40&&document.querySelectorAll('#live-results h3 a').length===16);
+    const back=page.getByRole('link',{name:'Back to search',exact:true}),input=page.locator('#q');
+    if(oldReturn)assert.equal(await back.count(),0,'baseline has no return action at the end of results');
+    else {
+      assert.equal(await back.getAttribute('href'),'#q');const b=await back.boundingBox();assert.ok(b.height>=44&&b.x>=0&&b.x+b.width<=width);
+      const before=await page.locator('#results,#live-results,#archive-status,#live-status,#search-context,#sources').allTextContents();
+      await input.fill('unsubmitted edit');
+      if(method==='Enter') {
+        await page.locator('#sources a').last().focus();await page.keyboard.press('Tab');assert.equal(await back.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'last provider is followed by the footer return link');await page.keyboard.press('Enter');
+      } else await back.click();
+      assert.equal(await input.evaluate(el=>el===document.activeElement),true);if(method==='Enter')assert.equal(await input.evaluate(el=>el.matches(':focus-visible')),true);
+      const box=await input.boundingBox();assert.ok(box.y>=0&&box.y+box.height<=900,'search field is scrolled into view');
+      assert.equal(await input.inputValue(),'unsubmitted edit');assert.equal(new URL(page.url()).hash,'#q');assert.equal(new URL(page.url()).searchParams.get('q'),'Fixture');assert.equal(new URL(page.url()).searchParams.get('keep'),'test');
+      assert.deepEqual(await page.locator('#results,#live-results,#archive-status,#live-status,#search-context,#sources').allTextContents(),before,'return preserves submitted results/context/provider terms');assert.deepEqual(sent,['Fixture','Fixture']);
+      const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');assert.ok(nodes.some(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value==='Back to search'));
+      await page.keyboard.press('Tab');assert.equal(await page.getByRole('button',{name:'Search intelligence ↗',exact:true}).evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+      await input.fill('Refined');await input.press('Enter');await page.waitForFunction(()=>document.querySelector('#live-status').textContent.startsWith('16 records returned'));
+      assert.deepEqual(sent.slice(-2),['Refined','Refined']);assert.equal(new URL(page.url()).searchParams.get('q'),'Refined');assert.equal(new URL(page.url()).hash,'#q');
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+    }
+    assert.equal(documents,1);assert.equal(archives,1);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  for(const width of [320,768,1280]) {
+    const context=await browser.newContext({javaScriptEnabled:false,viewport:{width,height:900}}),page=await context.newPage(),unexpected=[];
+    await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:original});if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();});
+    await page.goto('https://search.example/global-search.html?q=Fixture');assert.equal(await page.locator('footer .return-search').isVisible(),false);assert.equal(await page.getByRole('link',{name:'Back to search',exact:true}).count(),0);assert.equal(await page.getByRole('link',{name:'Reload this page',exact:true}).isVisible(),true);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: 15 return-search cases at 320/768/1280px reproduce no footer return action, then verify native last-provider Tab/Enter and pointer return to the visible labelled search field with a 44px link. Query/edit/URL parameters/results/status/provider context retained with no jump requests/reload; next Tab reaches submit and native Enter refines the query. No-script fallback hides the inactive return link; no overflow/storage/errors/unexpected requests.');
   for(const oldRetry of [true,false])for(const failed of ['both','OpenAlex','Crossref'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],sent=[];let archives=0,documents=0,recover=false,hold=false,held=[],ready;
     const html=oldRetry?original.replace('retry.hidden=available===requests.length;','retry.hidden=true;'):original;assert.ok(!oldRetry||html!==original);
