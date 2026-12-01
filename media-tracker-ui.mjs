@@ -33,19 +33,19 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     node.append(link(r.original_url,'Original article — '+r.outlet+' (new tab)'),make('p',r.verification_label));
     if(full){if(r.publication_time_source_url)node.append(link(r.publication_time_source_url,'Inspect publication date/time source (new tab)'));else node.append(make('p','Separate publication date/time citation not supplied.'));if(r.correction_url)node.append(link(r.correction_url,'Correction (new tab)'));}
     else {
-      const inspect=button('Read story details',()=>{showStories([r],'Selected story',loc);});
+      const inspect=button('Read story details',()=>{showStories([r],'Selected story',loc,inspect);});
       inspect.setAttribute('aria-label','Read story details: '+headline(r)+' — '+r.outlet);
       node.append(inspect);
     }
     return node;
   }
-  function showStories(stories,title,loc){
-    detail.replaceChildren(make('h3',title),...stories.map(r=>article(r,true)),button('Close story details',()=>{closeDetail();query.focus();}));
+  function showStories(stories,title,loc,returnTo=query){
+    detail.replaceChildren(make('h3',title),...stories.map(r=>article(r,true)),button('Close story details',()=>{closeDetail();(returnTo.isConnected?returnTo:query).focus();}));
     detail.hidden=false;detail.focus();if(loc&&mode()!=='reviewed')focusHandler(loc);
   }
-  function inspectClusters(items){
+  function inspectClusters(items,returnTo=query){
     const unique=new Map();for(const cluster of items)for(const story of cluster.stories)unique.set(story.id,story);
-    showStories([...unique.values()],items.length===1?'Reporting cluster · '+toneCounts(items[0]):'Overlapping reporting clusters',null);
+    showStories([...unique.values()],items.length===1?'Reporting cluster · '+toneCounts(items[0]):'Overlapping reporting clusters',null,returnTo);
   }
   function populate(select,values,all){
     const previous=select.value;select.replaceChildren();
@@ -68,7 +68,8 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     for(const [name,count] of view.outlets)outlets.append(make('li',name+': '+count));
     for(const cluster of view.clusters){
       const item=make('li');const loc=locFor(cluster.stories[0]);
-      item.append(button((loc?.label||'Mapped point')+' · '+toneCounts(cluster),()=>{inspectClusters([cluster]);if(mode()!=='reviewed')focusHandler(cluster);}));
+      const trigger=button((loc?.label||'Mapped point')+' · '+toneCounts(cluster),()=>{inspectClusters([cluster],trigger);if(mode()!=='reviewed')focusHandler(cluster);});
+      item.append(trigger);
       clusters.append(item);
     }
     const grouped=new Set();

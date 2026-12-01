@@ -80,7 +80,10 @@ try{
   assert.equal(await page.locator('#media-results a').filter({hasText:'Attribution / content-use source'}).count(),3);
   assert.equal(await page.locator('#media-detail a').filter({hasText:'Inspect publication date/time source'}).getAttribute('href'),fixtureURL+'/rss?edition=local#entry');
   assert.match(await page.locator('#media-detail').textContent(),/Separate publication date\/time citation not supplied/);
-  await page.locator('#media-detail button').click();
+  const closePreview=async()=>{const close=page.getByRole('button',{name:'Close story details',exact:true});if(mobile)await close.tap();else{await close.focus();await page.keyboard.press('Enter');}};
+  await closePreview();
+  assert.equal(await cluster.evaluate(el=>el===document.activeElement),true,'cluster preview returns to its invoking button');
+  if(!mobile)assert.equal(await cluster.evaluate(el=>el.matches(':focus-visible')),true);
   await page.locator('#media-results-panel summary').click();
   const storyActions=page.locator('#media-results article button');
   assert.deepEqual(await storyActions.allTextContents(),Array(3).fill('Read story details'));
@@ -96,7 +99,11 @@ try{
     assert.equal(await page.locator('#media-detail article').count(),1);
     assert.equal(await page.locator('#media-detail a').filter({hasText:'Original article'}).getAttribute('href'),fixtureURL+'/'+feed.reports[index].id);
     if(index===2)assert.match(await page.locator('#media-detail').textContent(),/No sourced location in this map mode; no pin/);
-    await page.getByRole('button',{name:'Close story details',exact:true}).click();
+    await closePreview();
+    assert.equal(await action.evaluate(el=>el===document.activeElement),true,'story preview returns to its exact invoking button');
+    assert.equal(await page.locator('#media-detail').isVisible(),false);
+    assert.equal(await page.locator('#media-query').inputValue(),'');
+    if(!mobile){assert.equal(await action.evaluate(el=>el.matches(':focus-visible')),true);if(index===0){await page.keyboard.press('Tab');assert.equal(await page.locator('#media-results article').nth(1).locator('a').first().evaluate(el=>el===document.activeElement),true,'next Tab continues at next story');}}
   }
   await page.locator('#media-query').fill('Agua');await page.locator('#media-query').press('Enter');
   await page.locator('#media-status').filter({hasText:'1 indexed reports'}).waitFor();
@@ -141,5 +148,5 @@ try{
   assert.equal(await page.locator('#media-coverage').textContent(),'');
   await context.close();
  }
- console.log('Desktop keyboard and mobile touch browser fixture checks passed, including story-button visible labels/native headline-and-outlet names, exact mapped/unmapped previews and sources via Enter/tap, translated names, native About-feed disclosure, preserved expanded choice, concise status/non-live coverage and failure cleanup.');
+ console.log('Desktop keyboard and mobile touch browser fixture checks passed, including exact story/cluster trigger focus restoration on close, keyboard focus visibility and next-story Tab continuation; mapped/unmapped previews, contextual/translated names, About-feed disclosure, concise status and failure cleanup retained.');
 }finally{await browser.close();}
