@@ -148,6 +148,22 @@ try{
     assert.equal(await trigger.evaluate(el=>el.matches(':focus-visible')),true);
   }
   console.log((mobile?'Mobile viewport keyboard':'Desktop keyboard')+' scoped Escape dismissal and exact preview return focus passed.');
+  for(const [trigger,section] of [[storyActions.nth(0),'#media-results-panel'],[cluster,'#media-location-list']]){
+    const disclosure=page.locator(section),summary=disclosure.locator('summary');
+    for(const method of ['button','escape']){
+      await trigger.focus();await page.keyboard.press('Enter');
+      await summary.focus();await page.keyboard.press('Space');
+      assert.equal(await disclosure.evaluate(el=>el.open),false);assert.equal(await trigger.isVisible(),false);
+      assert.equal(await page.locator('#media-detail').isVisible(),true,'collapsing origin leaves the inline preview readable');
+      if(method==='button')await closePreview();else{await page.locator('#media-detail a').first().focus();await page.keyboard.press('Escape');}
+      assert.equal(await page.locator('#media-detail').isVisible(),false);
+      assert.equal(await summary.evaluate(el=>el===document.activeElement),true,'dismissal returns to the visible collapsed-section summary');
+      assert.equal(await disclosure.evaluate(el=>el.open),false,'dismissal respects the collapsed state');
+      if(!mobile)assert.equal(await summary.evaluate(el=>el.matches(':focus-visible')),true);
+      await page.keyboard.press('Enter');assert.equal(await disclosure.evaluate(el=>el.open),true,'keyboard can reopen results and continue');
+    }
+  }
+  console.log((mobile?'Mobile viewport':'Desktop')+' collapsed story/cluster origin Close and Escape focus recovery passed.');
   let refreshOffset=0;
   const returnToVisiblePage=async()=>{
     // Exercise the real visibility-return handler after a simulated 16-minute absence.

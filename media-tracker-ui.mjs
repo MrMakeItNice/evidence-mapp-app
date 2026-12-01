@@ -21,7 +21,10 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
   const date=r=>r.published_at?r.published_at+' · Pacific day shown in tracker':r.published_date_reported?'Publisher-reported date: '+r.published_date_reported+' · Time/time zone unavailable; not counted in Pacific daily totals':'Publication date and timestamp unavailable';
   const toneCounts=c=>Object.entries(c.counts).filter(([,v])=>v).map(([k,v])=>k+': '+v).join(' · ');
   function closeDetail(){detail.hidden=true;detail.replaceChildren();}
-  function dismissDetail(){closeDetail();(previewReturnTo.isConnected?previewReturnTo:query).focus();}
+  function dismissDetail(){
+    const target=previewReturnTo.isConnected?(previewReturnTo.closest('details:not([open])')?.querySelector('summary')||previewReturnTo):query;
+    closeDetail();(target.getClientRects().length?target:query).focus();
+  }
   detail.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&!e.isComposing&&!detail.hidden){e.preventDefault();e.stopPropagation();dismissDetail();}});
   function article(r,full=false){
     const node=make('article');const heading=make('h4',headline(r));heading.lang=headlines.value==='translated'&&r.headline_translated?'':r.language;node.append(heading);
