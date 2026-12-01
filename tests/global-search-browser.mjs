@@ -6,6 +6,54 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  for(const oldRetry of [true,false])for(const failed of ['both','OpenAlex','Crossref'])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],sent=[];let archives=0,documents=0,recover=false,hold=false,held=[],ready;
+    const html=oldRetry?original.replace('retry.hidden=available===requests.length;','retry.hidden=true;'):original;assert.ok(!oldRetry||html!==original);
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html'){documents++;return route.fulfill({contentType:'text/html',body:html});}
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'){archives++;return json([]);}
+      const provider=u.hostname==='api.openalex.org'?'OpenAlex':u.hostname==='api.crossref.org'?'Crossref':null;
+      if(provider) {
+        sent.push(u.searchParams.get(provider==='OpenAlex'?'search':'query'));
+        const respond=()=>!recover&&(failed==='both'||failed===provider)?route.fulfill({status:500,headers:{'access-control-allow-origin':'*'},body:'unavailable'}):json(provider==='OpenAlex'?{results:[{id:'oa-fixture',display_name:'OpenAlex fixture',doi:'https://source.example/openalex'}]}:{message:{items:[{DOI:'crossref-fixture',title:['Crossref fixture'],URL:'https://source.example/crossref'}]}});
+        if(hold)return new Promise(resolve=>{held.push(()=>resolve(respond()));if(held.length===2)ready();});return respond();
+      }
+      if(u.hostname==='source.example')return route.fulfill({contentType:'text/html',body:'<h1>Isolated retried source</h1>'});
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html?q=fixture&keep=test');
+    await page.waitForFunction(()=>!document.querySelector('#live-status').textContent.startsWith('Searching'));
+    const retry=page.locator('#retry-scholarly'),input=page.locator('#q'),panel=page.getByRole('region',{name:'Research results from the open web',exact:true});
+    if(oldRetry)assert.equal(await retry.isVisible(),false,'baseline provides no inline retry');
+    else {
+      assert.equal(await retry.isVisible(),true);const box=await retry.boundingBox();assert.ok(box.height>=44&&box.x>=0&&box.x+box.width<=width);
+      const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+      assert.equal(nodes.find(n=>!n.ignored&&n.role?.value==='button'&&n.name?.value==='Retry scholarly search').description?.value,'Submitted search: fixture');
+      await input.fill('unsubmitted edit');
+      const activate=async method=>{if(method==='pointer')await retry.click();else{for(let tab=0;tab<8;tab++){await page.keyboard.press('Tab');if(await retry.evaluate(el=>el===document.activeElement))break;}assert.equal(await retry.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);await page.keyboard.press(method);}};
+      hold=true;const queued=new Promise(resolve=>ready=resolve);await activate('Enter');await queued;
+      assert.equal(await retry.isVisible(),false,'retry hidden while requests are pending');assert.equal(await panel.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'focus persists on named section when retry disappears');
+      assert.match(await page.locator('#live-status').textContent(),/^Searching/);hold=false;for(const release of held.splice(0))release();
+      await retry.waitFor({state:'visible'});assert.equal(await panel.evaluate(el=>el===document.activeElement),true);
+      await activate('Space');await retry.waitFor({state:'visible'});assert.equal(await panel.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+      recover=true;await activate('pointer');await page.waitForFunction(()=>document.querySelector('#live-status').textContent.startsWith('2 records returned from 2'));
+      assert.equal(await retry.isVisible(),false);assert.equal(await panel.evaluate(el=>el===document.activeElement),true,'completion does not steal focus');
+      assert.equal(await input.inputValue(),'unsubmitted edit');assert.equal(new URL(page.url()).searchParams.get('q'),'fixture');assert.equal(new URL(page.url()).searchParams.get('keep'),'test');
+      assert.equal(await page.locator('#search-context').textContent(),'Submitted search: fixture');assert.deepEqual(sent,Array(8).fill('fixture'),'retry uses submitted query, never the unsubmitted edit');
+      const heading=await page.locator('#live-heading').boundingBox();assert.ok(heading.y>=0&&heading.y+heading.height<=900);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+      const current=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');assert.equal(current.nodes.filter(n=>!n.ignored&&n.properties?.some(p=>p.name==='live'&&p.value?.value==='polite')).length,2);
+      await page.getByRole('button',{name:'Clear search',exact:true}).click();assert.equal(await retry.isVisible(),false);assert.equal(await page.locator('#live-results .result').count(),0);
+      await input.fill('fixture');await input.press('Enter');await page.waitForFunction(()=>document.querySelectorAll('#live-results h3 a').length===2);assert.equal(await retry.isVisible(),false);
+      assert.equal(sent.length,10);assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+      const first=page.locator('#live-results h3 a').first();for(let tab=0;tab<6;tab++){await page.keyboard.press('Tab');if(await first.evaluate(el=>el===document.activeElement))break;}assert.equal(await first.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+      const popupPromise=context.waitForEvent('page');await page.keyboard.press('Enter');const popup=await popupPromise;await popup.waitForLoadState();assert.equal(popup.url(),'https://source.example/openalex');assert.equal(await popup.evaluate(()=>window.opener),null);assert.equal(await popup.getByRole('heading',{name:'Isolated retried source'}).isVisible(),true);
+    }
+    assert.equal(archives,1);assert.equal(documents,1);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: 18 old/new scholarly-retry scenarios at 320/768/1280px cover either/both index failures. Native Tab/Enter/Space/pointer retry uses the submitted query despite edits, hides during pending/success/Clear and reappears after repeated failure; named-section focus persists without async stealing, native description/44px fit/two statuses retained. Recovery opens exact isolated source/null opener with one archive/document request and no overflow/storage/errors/unexpected requests.');
   for(const oldUnavailable of [true,false])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];let archives=0,providers=0;
     const html=oldUnavailable?original.replace(':" · Source link unavailable"',':""'):original;assert.ok(!oldUnavailable||html!==original);
