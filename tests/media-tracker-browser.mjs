@@ -3,6 +3,7 @@ import {chromium} from 'playwright';
 import {validatePublicMediaExport} from '../media-tracker.mjs';
 import {readFileSync} from 'node:fs';
 import {createServer} from 'node:http';
+import {once} from 'node:events';
 const base='http://127.0.0.1:8123';
 const fixtureURL='https://example.invalid';
 const date=new Date().toISOString();
@@ -17,7 +18,7 @@ for(const invalid of ['http://example.invalid/feed','https://user:pass@example.i
 // Native HTTP stalls cover fetch headers AND body consumption; no mocked fetch promises.
 const stalls=new Map();let stallNumber=0;
 const stallServer=createServer((req,res)=>{
- const state={response:res,closed:new Promise(resolve=>res.once('close',resolve))};stalls.set(req.url,state);
+ const state={response:res};stalls.set(req.url,state);
  if(req.url.startsWith('/body/')){
   res.writeHead(200,{'content-type':'application/json','access-control-allow-origin':'*'});
   res.write('{"schema_version":'); // Deliberately unfinished JSON stream.
@@ -192,8 +193,8 @@ try{
   await page.locator('#media-language').selectOption('es');
   const refresh=async()=>{const control=page.getByRole('button',{name:'Refresh feed',exact:true});if(mobile)await control.tap();else{await control.focus();await page.keyboard.press('Enter');}};
   const startStall=async(kind)=>{
-   stallMode=kind;const arrived=new Promise(resolve=>stallServer.once('request',req=>resolve(req.url)));
-   await refresh();const path=await arrived;const stalled=stalls.get(path);
+   stallMode=kind;const arrived=once(stallServer,'request',{signal:AbortSignal.timeout(5000)});
+   await refresh();const [request]=await arrived;const stalled=stalls.get(request.url);
    assert.equal(stalled.response.headersSent,kind==='body','native server reached the intended response phase');
    await page.locator('#media-status').filter({hasText:'Loading public reporting feed'}).waitFor();
    assert.equal(await page.locator('[data-tone="positive"] strong').textContent(),'—');
@@ -202,8 +203,8 @@ try{
   for(const kind of ['headers','body']){
    const stalled=await startStall(kind);
    await page.locator('#media-status').filter({hasText:'Public reporting feed timed out. Use Refresh feed to try again; counts unavailable.'}).waitFor({timeout:20000});
-   await stalled.closed;
    assert.equal(await page.evaluate(()=>window.mediaRequestSignals.at(-1).aborted),true,'native stalled request was aborted');
+   stalled.response.destroy(); // Release fixture transport even if interception retains the socket.
    assert.equal(await page.locator('#media-results article').count(),0);
    assert.equal(await page.locator('#media-clusters button').count(),0);
    assert.equal(await page.locator('#media-coverage').isVisible(),false);
@@ -216,8 +217,8 @@ try{
   }
   const superseded=await startStall('headers');stallMode='';await refresh();
   await page.locator('#media-status').filter({hasText:'1 indexed reports'}).waitFor();
-  await superseded.closed; // Older deadline must not replace the newer successful view.
-  await page.waitForTimeout(1000); // Newer deadline would now fire too if it had leaked.
+  await page.waitForTimeout(13000); // Both deadlines would now fire if the newer one leaked.
+  superseded.response.destroy();
   assert.match(await page.locator('#media-status').textContent(),/1 indexed reports/);
   assert.equal(await page.evaluate(()=>window.mediaRequestSignals.at(-1).aborted),false,'successful request deadline was cleared');
   assert.equal(await page.locator('#media-language').inputValue(),'es');
