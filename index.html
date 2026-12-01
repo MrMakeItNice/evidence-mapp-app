@@ -411,6 +411,12 @@
 
 <script>
 (function(){
+  const more=document.querySelector('.nav-more');
+  more.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||!more.open)return;
+    event.preventDefault();event.stopPropagation();
+    more.open=false;more.querySelector('summary').focus();
+  });
   const intro=document.getElementById('ea-opening');
   const scenes=[...intro.querySelectorAll('[data-ea-opening-step]')];
   const next=document.getElementById('ea-opening-next');
