@@ -173,6 +173,23 @@
 .globe-area[data-map-mode="media"] .pulse{display:none}.globe-area[data-map-mode="media"] .globe-cta{top:auto;bottom:20px;left:20px;transform:none}.globe-area[data-map-mode="media"] .globe-cta:hover{transform:none}
 @media(max-width:800px){.globe-area[data-map-mode="media"] .globe-cta{position:static;transform:none}.daily-media{padding:12px}}
 
+
+.top{height:auto;min-height:73px;gap:8px 24px}
+.nav{gap:0 16px}
+.nav-pair,.nav-secondary{display:flex;align-items:center;gap:0 16px}
+.nav a,.nav summary{display:inline-flex;align-items:center;min-height:32px}
+.nav-pair a{white-space:nowrap}
+.nav-pair a:last-child{color:var(--accent)}
+.nav-more summary{display:list-item;cursor:pointer;padding:8px 0;min-height:32px;color:#d9eee7;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.nav-more summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.nav-more[open]{flex-basis:100%}
+.nav-secondary{flex-wrap:wrap;border-top:1px solid var(--line);padding:4px 0 8px}
+.nav-secondary .workspace{padding:4px 8px}
+@media(max-width:800px){
+  .top{min-height:70px;padding:12px 18px;gap:4px 15px}
+  .nav,.nav-pair,.nav-secondary{column-gap:12px}
+  .nav a,.nav-more summary{font-size:11px;letter-spacing:.06em}
+}
 </style></head><body>
 <dialog id="ea-opening" class="ea-opening" aria-label="Welcome to Evidence Atlas" aria-describedby="ea-opening-instructions">
   <div class="ea-opening-brand">EVIDENCE <b>◇</b> ATLAS</div>
@@ -194,7 +211,27 @@
 </dialog>
 
 <a class="skip-link" href="#top">Skip to main content</a>
-<header class="top"><a class="brand" href="#top">EVIDENCE <b>◇</b> ATLAS</a><nav class="nav" aria-label="Main navigation"><a href="./discover.html">Cases</a><a href="./paper-trails.html">Paper Trails</a><a href="./evidence-board.html">Evidence Board</a><a href="./connection-explorer.html">Connections</a><a href="./global-search.html">Global Search</a><a href="./discover.html#ask-evidence" data-ea-open>Ask Evidence</a><a href="./shared-future.html">Our Shared Future</a><a href="./religion-accountability.html">Religions &amp; Accountability</a><a href="#mystery-atlas">Mystery Atlas</a><a href="#explore">Explore</a><a class="workspace" href="./workspace.html?workspace=1">Agent Control Center</a></nav></header>
+<header class="top">
+  <a class="brand" href="#top">EVIDENCE <b>◇</b> ATLAS</a>
+  <nav class="nav" aria-label="Main navigation">
+    <a href="./discover.html">Cases</a>
+    <a href="./paper-trails.html">Paper Trails</a>
+    <a href="./evidence-board.html">Evidence Board</a>
+    <span class="nav-pair"><a href="./connection-explorer.html">Connections</a><a href="https://make-it-nice.azariah9469.chatgpt.site/" rel="noreferrer">Soul Forge</a></span>
+    <details class="nav-more">
+      <summary>More</summary>
+      <div class="nav-secondary">
+        <a href="./global-search.html">Global Search</a>
+        <a href="./discover.html#ask-evidence" data-ea-open>Ask Evidence</a>
+        <a href="./shared-future.html">Our Shared Future</a>
+        <a href="./religion-accountability.html">Religions &amp; Accountability</a>
+        <a href="#mystery-atlas">Mystery Atlas</a>
+        <a href="#explore">Explore</a>
+        <a class="workspace" href="./workspace.html?workspace=1">Agent Control Center</a>
+      </div>
+    </details>
+  </nav>
+</header>
 <main id="top" tabindex="-1">
 <section class="hero" aria-label="Evidence Atlas introduction"><div class="hero-text"><div class="kicker">People · Power · Patterns · Solutions</div><h1><span>The world is connected.</span><span>Follow the evidence.</span></h1><p class="intro">Discover the people, institutions, financial trails, and events shaping our shared world.<br><strong>One Planet. One Humanity. One Future.</strong></p></div>
 <div class="globe-area" data-map-mode="media"><section class="pulse" aria-labelledby="pulse-title"><h2 id="pulse-title">Global Evidence Pulse</h2><p>Counts cover unique, verified events.</p><div class="pulse-grid"><button type="button" data-pulse="negative" aria-pressed="false">Negative<strong>—</strong></button><button type="button" data-pulse="neutral" aria-pressed="false">Neutral<strong>—</strong></button><button type="button" data-pulse="positive" aria-pressed="true">Positive<strong>—</strong></button></div><div id="pulse-panel" class="pulse-panel" role="status">Select a category for criteria.</div><p>Verified feed pending. Global coverage unmeasured.</p></section><section id="globe-explore-panel" class="globe-explore-panel" tabindex="-1" aria-labelledby="globe-explore-title" hidden><h2 id="globe-explore-title"></h2><p id="globe-explore-summary"></p><nav id="globe-explore-links" aria-label="Research destinations"></nav><p class="location-caveat">Topic links do not imply geographic evidence. Globe pins require reviewed records and sourced locations.</p><button id="globe-explore-close" class="globe-explore-close" type="button">Close research lens</button></section><div class="geo-panel" id="geo-panel" role="status" aria-atomic="true">Tap to inspect. Drag to rotate. Pinch or scroll to zoom.</div><div class="globe-viewport"><div id="fallback" class="fallback" aria-hidden="true"></div><canvas id="earth" class="globe-canvas" tabindex="0" role="application" aria-label="Interactive Earth. Arrow keys rotate; plus and minus zoom; Home resets. Swipe sideways to rotate; vertical swipes scroll the page; pinch zooms." aria-describedby="reviewed-globe-description"></canvas><div class="globe-overlay"></div></div><a class="globe-cta" href="#explore">Ready to explore? ◇</a><div class="globe-tools"><button type="button" id="globe-out" aria-label="Zoom out">−</button><button type="button" id="globe-reset">Reset view</button><button type="button" id="globe-in" aria-label="Zoom in">+</button></div><div class="globe-hint"><span class="globe-hint-mouse">Click to inspect · Drag to rotate · Scroll to zoom</span><span class="globe-hint-touch">Swipe sideways to rotate · Swipe vertically to scroll · Pinch to zoom · Tap to inspect</span></div><div id="globe-status" class="globe-status" role="status">Loading interactive Earth…</div></div></section>
