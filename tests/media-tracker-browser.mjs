@@ -181,6 +181,7 @@ try{
     assert.equal(await page.locator('.pathways a').nth(1).evaluate(el=>el===document.activeElement),true,'Tab continues through pathways');
   }
   assert.equal(await moreNav.evaluate(el=>el.open),false,'Explore destination focus also collapses More');
+  await moreSummary.focus(); // Restore the header starting position for independent magazine navigation checks.
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
   console.log((mobile?'Mobile touch':'Desktop keyboard')+' Ready/More Explore heading focus and next-Tab pathway continuation passed.');
   const magazineNav=page.getByRole('navigation',{name:'Magazine sections',exact:true});
