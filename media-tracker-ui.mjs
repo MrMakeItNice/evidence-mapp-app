@@ -61,7 +61,10 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     const previous=select.value;select.replaceChildren();
     const first=make('option',all);first.value='';select.append(first);
     for(const value of [...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b))){const option=make('option',label(value));option.value=value;select.append(option);}
-    if([...select.options].some(o=>o.value===previous))select.value=previous;
+    if(previous&&![...select.options].some(o=>o.value===previous)){
+      const option=make('option',label(previous)+' — not in current feed');option.value=previous;select.append(option);
+    }
+    select.value=previous;
   }
   function render(){
     // Keep a stable keyboard position when an update removes the focused news content.

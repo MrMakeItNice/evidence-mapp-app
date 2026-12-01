@@ -39,7 +39,7 @@ const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use
 try{
  for(const mobile of [false,true]){
   const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1}:{viewport:{width:1360,height:900}});
-  const page=await context.newPage();let unavailable=false,invalid=false,stale=false,older=false,empty=false,fallbackLanguage='',feedRequests=0;
+  const page=await context.newPage();let unavailable=false,invalid=false,stale=false,older=false,empty=false,replacementFeed=false,fallbackLanguage='',feedRequests=0;
   // Observe the real request signals to check deadline cleanup after a successful retry.
   await page.addInitScript(()=>{
    const nativeFetch=window.fetch;window.mediaRequestSignals=[];
@@ -50,7 +50,7 @@ try{
     if(url===base+'/public-media-reports.json'){
       feedRequests++;
       if(stallMode)return route.continue();
-      const exported=fallbackLanguage?{...feed,reports:[story('language-fixture',{language:fallbackLanguage})]}:empty?{...feed,reports:[]}:older?{...feed,reports:feed.reports.map(r=>({...r,published_at:r.published_at?'2000-01-01T12:00:00Z':null}))}:invalid?{...feed,reports:[...feed.reports,story('d',{editorial_status:'pending',headline_original:'Private fixture never visible'})]}:stale?{...feed,checked_at:'2000-01-01T00:00:00Z'}:feed;
+      const exported=replacementFeed?{...feed,reports:[story('replacement',{language:'pt',publisher_country:'Other country',outlet:'Other outlet'})]}:fallbackLanguage?{...feed,reports:[story('language-fixture',{language:fallbackLanguage})]}:empty?{...feed,reports:[]}:older?{...feed,reports:feed.reports.map(r=>({...r,published_at:r.published_at?'2000-01-01T12:00:00Z':null}))}:invalid?{...feed,reports:[...feed.reports,story('d',{editorial_status:'pending',headline_original:'Private fixture never visible'})]}:stale?{...feed,checked_at:'2000-01-01T00:00:00Z'}:feed;
       return route.fulfill({status:unavailable?503:200,contentType:'application/json',body:JSON.stringify(exported)});
     }
     if(url.includes('cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js'))return route.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:readFileSync('node_modules/three/build/three.module.js','utf8')});
@@ -66,6 +66,18 @@ try{
   await page.locator('#media-status').filter({hasText:'1 indexed reports'}).waitFor();
   await page.locator('#media-refresh').click();await page.locator('#media-status').filter({hasText:'1 indexed reports'}).waitFor();
   assert.equal(await page.locator('#media-language option:checked').textContent(),'Spanish (es)','readable selection survives refresh');
+  await page.locator('#media-country').selectOption('Fixture country');await page.locator('#media-outlet').selectOption('Fixture outlet B');
+  replacementFeed=true;await page.locator('#media-refresh').click();await page.locator('#media-status').filter({hasText:'0 indexed reports'}).waitFor();
+  const retained=[['#media-country','Fixture country','Fixture country'],['#media-language','es','Spanish (es)'],['#media-outlet','Fixture outlet B','Fixture outlet B']];
+  for(const [selector,value,label] of retained){assert.equal(await page.locator(selector).inputValue(),value);assert.equal(await page.locator(selector+' option:checked').textContent(),label+' — not in current feed');}
+  assert.equal(await page.locator('#media-results article').count(),0,'refresh does not broaden missing selections to all reports');
+  replacementFeed=false;await page.locator('#media-refresh').click();await page.locator('#media-status').filter({hasText:'1 indexed reports'}).waitFor();
+  for(const [selector,value,label] of retained){assert.equal(await page.locator(selector).inputValue(),value);assert.equal(await page.locator(selector+' option:checked').textContent(),label,'returning feed values regain their normal labels');}
+  replacementFeed=true;await page.locator('#media-refresh').click();await page.locator('#media-status').filter({hasText:'0 indexed reports'}).waitFor();
+  await page.locator('#media-clear').click();await page.locator('#media-status').filter({hasText:'1 indexed reports'}).waitFor();
+  for(const [selector] of retained)assert.equal(await page.locator(selector).inputValue(),'','Clear explicitly resets retained missing values');
+  replacementFeed=false;await page.locator('#media-refresh').click();await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
+  console.log((mobile?'Mobile viewport':'Desktop')+' missing country/language/outlet selections persist, regain normal labels on return and clear explicitly.');
   await page.locator('#media-clear').click();await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
   assert.match(await page.locator('#media-status').textContent(),/Feed freshness: Checked in latest briefing window/);
   const checkCoverage=async()=>{
@@ -291,12 +303,14 @@ try{
   assert.equal(await page.locator('#media-language').inputValue(),'es');
   await page.locator('#media-clear').click();
   for(const [code,label] of [['pt','Portuguese (pt)'],['not a tag','not a tag']]){
+    await page.locator('#media-clear').click();
     fallbackLanguage=code;await refresh();await page.locator('#media-language option').filter({hasText:label}).waitFor({state:'attached'});
     assert.deepEqual(await page.locator('#media-language option').allTextContents(),['All languages',label]);
     await page.getByRole('combobox',{name:'Language',exact:true}).selectOption({label});
     assert.equal(await page.locator('#media-language').inputValue(),code);assert.equal(await page.locator('#media-results article').count(),1);
   }
   await page.evaluate(()=>{window.savedDisplayNames=Intl.DisplayNames;Intl.DisplayNames=undefined;});
+  await page.locator('#media-clear').click();
   fallbackLanguage='es';await refresh();await page.locator('#media-language option[value="es"]').waitFor({state:'attached'});
   assert.deepEqual(await page.locator('#media-language option').allTextContents(),['All languages','es'],'missing DisplayNames retains usable raw code');
   await page.evaluate(()=>{Intl.DisplayNames=window.savedDisplayNames;});
