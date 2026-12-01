@@ -117,6 +117,23 @@ try{
   assert.equal(await moreNav.evaluate(el=>el.open),false,'native summary toggling remains available');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
   console.log((mobile?'Mobile viewport':'Desktop')+' More navigation native toggle, scoped Escape dismissal and summary focus recovery passed.');
+  const exploreHeading=page.locator('h2#explore'),firstPath=page.locator('.pathways a').first();
+  for(const [index,entry] of [page.locator('.globe-cta'),moreNav.locator('a[href="#explore"]')].entries()){
+    if(index===1){await moreSummary.focus();await page.keyboard.press('Enter');}
+    if(mobile)await entry.tap();else{await entry.focus();await page.keyboard.press('Enter');}
+    assert.equal(new URL(page.url()).hash,'#explore');
+    assert.equal(await exploreHeading.evaluate(el=>el===document.activeElement),true,'Explore entry focuses its concise destination heading');
+    assert.equal(await exploreHeading.getAttribute('tabindex'),'-1','destination does not add a regular Tab stop');
+    if(!mobile)assert.equal(await exploreHeading.evaluate(el=>el.matches(':focus-visible')&&getComputedStyle(el).outlineStyle==='solid'),true,'keyboard destination is visibly outlined');
+    await page.keyboard.press('Tab');
+    assert.equal(await firstPath.evaluate(el=>el===document.activeElement),true,'next Tab reaches Case Files');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator('.pathways a').nth(1).evaluate(el=>el===document.activeElement),true,'Tab continues through pathways');
+  }
+  await moreSummary.focus();await page.keyboard.press('Space');
+  assert.equal(await moreNav.evaluate(el=>el.open),false);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+  console.log((mobile?'Mobile touch':'Desktop keyboard')+' Ready/More Explore heading focus and next-Tab pathway continuation passed.');
   assert.deepEqual(await page.locator('#media-language option').allTextContents(),['All languages','English (en)','Spanish (es)']);
   await page.getByRole('combobox',{name:'Language',exact:true}).selectOption({label:'Spanish (es)'});
   assert.equal(await page.locator('#media-language').inputValue(),'es');
