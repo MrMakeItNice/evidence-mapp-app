@@ -1,0 +1,288 @@
+{
+  "schema_version": 1,
+  "kind": "public_media_reports",
+  "checked_at": "2026-12-01T05:13:00Z",
+  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates.",
+  "reports": [
+    {
+      "id": "malabon-mangroves-20261130",
+      "original_url": "https://tribune.net.ph/2026/11/30/malabon-boosts-coastal-resilience-with-200-new-mangroves",
+      "outlet": "Daily Tribune",
+      "headline_original": "Malabon boosts coastal resilience with 200 new mangroves",
+      "language": "en",
+      "attribution_url": "https://tribune.net.ph/2026/11/30/malabon-boosts-coastal-resilience-with-200-new-mangroves",
+      "author": "Pat C. Santos",
+      "publisher_country": "Philippines",
+      "published_at": "2026-11-30T17:13:00Z",
+      "published_date_reported": "2026-12-01",
+      "publication_time_source_url": "https://tribune.net.ph/2026/11/30/malabon-boosts-coastal-resilience-with-200-new-mangroves",
+      "tone": "positive",
+      "tone_rationale": "Local coverage reports a completed volunteer planting activity; long-term survival and coastal protection remain to be measured.",
+      "topics": [
+        "Mangroves",
+        "Malabon",
+        "restoration"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index",
+      "publisher_location": {
+        "kind": "publisher",
+        "lat": 14.55027,
+        "lon": 121.03269,
+        "label": "Makati, Philippines (publisher office city)",
+        "basis": "Publisher's listed office city, approximate city reference from GeoNames (CC BY): https://www.geonames.org/1703417/makati-city.html; not the journalist's location, event site or exact office coordinates.",
+        "source_url": "https://tribune.net.ph/contact",
+        "review_status": "verified"
+      }
+    },
+    {
+      "id": "saviza-water-20261130",
+      "original_url": "https://www.nbc.com.pg/post/43152/clean-water-brings-relief-to-saviza-community-during-el-nino",
+      "outlet": "NBC PNG (public broadcaster)",
+      "headline_original": "Clean water brings relief to Saviza community during El Niño",
+      "language": "en",
+      "attribution_url": "https://www.nbc.com.pg/post/43152/clean-water-brings-relief-to-saviza-community-during-el-nino",
+      "publisher_country": "Papua New Guinea",
+      "published_at": "2026-11-30T06:55:00Z",
+      "published_date_reported": "2026-11-30",
+      "publication_time_source_url": "https://www.nbc.com.pg/post/43152/clean-water-brings-relief-to-saviza-community-during-el-nino",
+      "tone": "positive",
+      "tone_rationale": "The public broadcaster reports restored village water access; original water-quality results were not retrieved.",
+      "topics": [
+        "Saviza",
+        "Henganofi",
+        "clean water"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "mindoro-solar-water-20261130",
+      "original_url": "https://tribune.net.ph/2026/11/30/solar-powered-water-facility-serves-259-mindoro-households",
+      "outlet": "Daily Tribune",
+      "headline_original": "Solar-powered water facility serves 259 Mindoro households",
+      "language": "en",
+      "attribution_url": "https://tribune.net.ph/2026/11/30/solar-powered-water-facility-serves-259-mindoro-households",
+      "author": "Mico Virata",
+      "publisher_country": "Philippines",
+      "published_at": "2026-11-30T06:04:00Z",
+      "published_date_reported": "2026-11-30",
+      "publication_time_source_url": "https://tribune.net.ph/2026/11/30/solar-powered-water-facility-serves-259-mindoro-households",
+      "tone": "positive",
+      "tone_rationale": "Reported commissioning of renewable-energy water distribution infrastructure; long-term savings and reliability remain unmeasured.",
+      "topics": [
+        "water",
+        "solar",
+        "Magsaysay",
+        "Mindoro"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index",
+      "publisher_location": {
+        "kind": "publisher",
+        "lat": 14.55027,
+        "lon": 121.03269,
+        "label": "Makati, Philippines (publisher office city)",
+        "basis": "Publisher's listed office city, approximate city reference from GeoNames (CC BY): https://www.geonames.org/1703417/makati-city.html; not the journalist's location, event site or exact office coordinates.",
+        "source_url": "https://tribune.net.ph/contact",
+        "review_status": "verified"
+      }
+    },
+    {
+      "id": "antigua-mangrove-20261130",
+      "original_url": "https://antigua.news/2026/11/30/rotary-launches-three-hectare-mangrove-restoration-project-at-byams-wharf",
+      "outlet": "Antigua News",
+      "headline_original": "Rotary Launches Three-Hectare Mangrove Restoration Project at Byams Wharf",
+      "language": "en",
+      "attribution_url": "https://antigua.news/2026/11/30/rotary-launches-three-hectare-mangrove-restoration-project-at-byams-wharf",
+      "author": "Shermain Bique-Charles",
+      "publisher_country": "Antigua and Barbuda",
+      "published_at": "2026-11-30T15:44:00Z",
+      "published_date_reported": "2026-11-30",
+      "publication_time_source_url": "https://antigua.news/2026/11/30/rotary-launches-three-hectare-mangrove-restoration-project-at-byams-wharf",
+      "tone": "positive",
+      "tone_rationale": "Reports a conservation partnership launched earlier in November; restoration and proposed livelihood benefits remain prospective.",
+      "topics": [
+        "Mangroves",
+        "Byams Wharf",
+        "Antigua",
+        "restoration"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "bulgaria-cold-weather-20261130",
+      "original_url": "https://www.euronews.com/2026/11/30/cold-spell-in-bulgaria-disrupts-power-and-travel-stranding-hundreds",
+      "outlet": "Euronews",
+      "headline_original": "Cold spell in Bulgaria disrupts power and travel, stranding hundreds",
+      "language": "en",
+      "attribution_url": "https://www.euronews.com/2026/11/30/cold-spell-in-bulgaria-disrupts-power-and-travel-stranding-hundreds",
+      "author": "Gavin Blackburn",
+      "published_at": "2026-11-30T10:45:00Z",
+      "published_date_reported": "2026-11-30",
+      "publication_time_source_url": "https://www.euronews.com/2026/11/30/cold-spell-in-bulgaria-disrupts-power-and-travel-stranding-hundreds",
+      "tone": "negative",
+      "tone_rationale": "Reports disruption to utilities and transportation during severe winter weather, with AP among its sources.",
+      "topics": [
+        "Bulgaria",
+        "weather",
+        "power",
+        "travel"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "seton-center-flood-20261130",
+      "original_url": "https://www.kctv5.com/2026/12/01/flood-damages-seton-center-kansas-city-ahead-giving-tuesday/",
+      "outlet": "KCTV5",
+      "headline_original": "Flood damages Seton Center in Kansas City ahead of Giving Tuesday",
+      "language": "en",
+      "attribution_url": "https://www.kctv5.com/2026/12/01/flood-damages-seton-center-kansas-city-ahead-giving-tuesday/",
+      "author": "Zach Fisher",
+      "publisher_country": "United States",
+      "published_at": "2026-12-01T00:33:00Z",
+      "published_date_reported": "2026-11-30",
+      "publication_time_source_url": "https://www.kctv5.com/2026/12/01/flood-damages-seton-center-kansas-city-ahead-giving-tuesday/",
+      "tone": "negative",
+      "tone_rationale": "Local reporting describes water damage to a nonprofit facility; the cause is unconfirmed.",
+      "topics": [
+        "Kansas City",
+        "flood",
+        "community assistance"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "piura-flood-assessment-20261130",
+      "original_url": "https://andina.pe/agencia/noticia-emergencia-piura-lluvias-fuerte-intensidad-dejan-alrededor-2000-casas-afectadas-1102011.aspx",
+      "outlet": "Agencia Andina (state news agency)",
+      "headline_original": "Emergencia en Piura: lluvias de fuerte intensidad dejan alrededor de 2,000 casas afectadas",
+      "language": "es",
+      "attribution_url": "https://andina.pe/agencia/noticia-emergencia-piura-lluvias-fuerte-intensidad-dejan-alrededor-2000-casas-afectadas-1102011.aspx",
+      "publisher_country": "Peru",
+      "published_at": "2026-11-30T19:41:00Z",
+      "published_date_reported": "2026-11-30",
+      "publication_time_source_url": "https://andina.pe/agencia/noticia-emergencia-piura-lluvias-fuerte-intensidad-dejan-alrededor-2000-casas-afectadas-1102011.aspx",
+      "tone": "negative",
+      "tone_rationale": "Preliminary official damage assessment as reported by Andina; a follow-up to existing flooding, not a new disaster.",
+      "topics": [
+        "Piura",
+        "flood",
+        "civil defense"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index",
+      "publisher_location": {
+        "kind": "publisher",
+        "lat": -12.04318,
+        "lon": -77.02824,
+        "label": "Lima, Peru (publisher office city)",
+        "basis": "Publisher's listed office city, approximate city reference from GeoNames (CC BY): https://www.geonames.org/3936456/lima.html; not the journalist's location, event site or exact office coordinates.",
+        "source_url": "https://andina.pe/agencia/nosotros",
+        "review_status": "verified"
+      },
+      "headline_translated": "Piura emergency: heavy rainfall affects around 2,000 homes",
+      "translation_attribution": "Evidence Atlas AI-assisted translation; original above."
+    },
+    {
+      "id": "delhi-wastewater-20261130",
+      "original_url": "https://www.thehindu.com/news/cities/Delhi/delhi-deploys-nanobubble-technology-to-treat-defence-colony-drain-improve-yamuna-water-quality/article71761277.ece",
+      "outlet": "The Hindu",
+      "headline_original": "Delhi deploys nanobubble technology to treat Defence Colony drain, improve Yamuna water quality",
+      "language": "en",
+      "attribution_url": "https://www.thehindu.com/news/cities/Delhi/delhi-deploys-nanobubble-technology-to-treat-defence-colony-drain-improve-yamuna-water-quality/article71761277.ece",
+      "author": "The Hindu Bureau",
+      "publisher_country": "India",
+      "published_at": "2026-11-30T19:30:00Z",
+      "published_date_reported": "2026-12-01",
+      "publication_time_source_url": "https://www.thehindu.com/news/cities/Delhi/delhi-deploys-nanobubble-technology-to-treat-defence-colony-drain-improve-yamuna-water-quality/article71761277.ece",
+      "tone": "neutral",
+      "tone_rationale": "Reports initiation of an interim wastewater-treatment project; sustained treatment performance and potable-water safety are not established.",
+      "topics": [
+        "Delhi",
+        "Yamuna",
+        "wastewater"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index",
+      "publisher_location": {
+        "kind": "publisher",
+        "lat": 13.08784,
+        "lon": 80.27847,
+        "label": "Chennai, India (corporate head office city)",
+        "basis": "Publisher's listed office city, approximate city reference from GeoNames (CC BY): https://www.geonames.org/1264527/chennai.html; not the journalist's location, event site or exact office coordinates.",
+        "source_url": "https://www.thehindu.com/contacts/",
+        "review_status": "verified"
+      }
+    },
+    {
+      "id": "bauchi-water-testing-20261130",
+      "original_url": "https://choicereporters.com/2026/11/30/bauchi-ruwasa-unicef-commence-collection-of-water-samples-for-safe-drinking-water/",
+      "outlet": "Choice Reporters",
+      "headline_original": "Bauchi RUWASA, UNICEF Begin Collection of Water Samples for Safe Drinking Water",
+      "language": "en",
+      "attribution_url": "https://choicereporters.com/2026/11/30/bauchi-ruwasa-unicef-commence-collection-of-water-samples-for-safe-drinking-water/",
+      "author": "Idris Ayinde",
+      "publisher_country": "Nigeria",
+      "published_at": null,
+      "published_date_reported": "2026-11-30",
+      "publication_time_source_url": "https://choicereporters.com/2026/11/30/bauchi-ruwasa-unicef-commence-collection-of-water-samples-for-safe-drinking-water/",
+      "tone": "neutral",
+      "tone_rationale": "Regional report describes water sample collection; laboratory results and safety conclusions remain pending.",
+      "topics": [
+        "Bauchi",
+        "water testing",
+        "UNICEF"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "mozambique-climate-monitoring-20261130",
+      "original_url": "https://www.diarioeconomico.co.mz/2026/11/30/desenvolvimento-2/programa-de-resiliencia-climatica-reforca-fiscalizacao-ambiental-e-social/",
+      "outlet": "Diário Económico (Lusa reporting)",
+      "headline_original": "Programa de Resiliência Climática Reforça Fiscalização Ambiental e Social",
+      "language": "pt",
+      "attribution_url": "https://www.diarioeconomico.co.mz/2026/11/30/desenvolvimento-2/programa-de-resiliencia-climatica-reforca-fiscalizacao-ambiental-e-social/",
+      "publisher_country": "Mozambique",
+      "published_at": null,
+      "published_date_reported": "2026-11-30",
+      "publication_time_source_url": "https://www.diarioeconomico.co.mz/2026/11/30/desenvolvimento-2/programa-de-resiliencia-climatica-reforca-fiscalizacao-ambiental-e-social/",
+      "tone": "neutral",
+      "tone_rationale": "Reports stronger environmental and social monitoring requirements; implementation outcomes remain unknown.",
+      "topics": [
+        "Mozambique",
+        "climate resilience",
+        "oversight"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index",
+      "headline_translated": "Climate resilience program strengthens environmental and social oversight",
+      "translation_attribution": "Evidence Atlas AI-assisted translation; original above."
+    },
+    {
+      "id": "osu-microplastics-20261130",
+      "original_url": "https://news.okstate.edu/articles/engineering-architecture-technology/2026/new-sampling-method-helps-osu-researchers-track-microplastics-in-wastewater-treatment-plants",
+      "outlet": "Oklahoma State University",
+      "headline_original": "New sampling method helps OSU researchers track microplastics in wastewater treatment plants",
+      "language": "en",
+      "attribution_url": "https://news.okstate.edu/articles/engineering-architecture-technology/2026/new-sampling-method-helps-osu-researchers-track-microplastics-in-wastewater-treatment-plants",
+      "publisher_country": "United States",
+      "published_at": null,
+      "published_date_reported": "2026-11-30",
+      "publication_time_source_url": "https://news.okstate.edu/articles/engineering-architecture-technology/2026/new-sampling-method-helps-osu-researchers-track-microplastics-in-wastewater-treatment-plants",
+      "tone": "neutral",
+      "tone_rationale": "University announcement describes development of a sampling method and preliminary measurements; the research does not establish health effects or overall removal effectiveness.",
+      "topics": [
+        "microplastics",
+        "water treatment",
+        "research"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    }
+  ]
+}
