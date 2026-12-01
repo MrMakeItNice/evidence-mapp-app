@@ -193,7 +193,7 @@ try{
   ]){
     const entry=magazineNav.getByRole('link',{name:label,exact:true}),heading=page.locator('h3#'+id);
     if(mobile)await entry.tap();else{await entry.focus();await page.keyboard.press('Enter');}
-    await page.waitForURL('**/#'+id);
+    await page.waitForURL(url=>url.hash==='#'+id);
     assert.equal(new URL(page.url()).hash,'#'+id);
     assert.equal(await heading.evaluate(el=>el===document.activeElement),true,'magazine section navigation focuses its heading');
     assert.equal(await heading.getAttribute('tabindex'),'-1','headings do not add regular Tab stops');
