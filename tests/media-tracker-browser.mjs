@@ -137,6 +137,17 @@ try{
     assert.equal(await page.locator('#media-query').inputValue(),'');
     if(!mobile){assert.equal(await action.evaluate(el=>el.matches(':focus-visible')),true);if(index===0){await page.keyboard.press('Tab');assert.equal(await page.locator('#media-results article').nth(1).locator('a').first().evaluate(el=>el===document.activeElement),true,'next Tab continues at next story');}}
   }
+  for(const trigger of [storyActions.nth(0),storyActions.nth(2),cluster]){
+    await trigger.focus();await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown');assert.equal(await page.locator('#media-detail').isVisible(),true,'ordinary keys do not dismiss');
+    await page.locator('#media-query').focus();await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#media-detail').isVisible(),true,'Escape outside the inline preview leaves it open');
+    await page.locator('#media-detail a').first().focus();await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#media-detail').isVisible(),false,'Escape from a preview source link dismisses');
+    assert.equal(await trigger.evaluate(el=>el===document.activeElement),true,'Escape restores the exact story or cluster trigger');
+    assert.equal(await trigger.evaluate(el=>el.matches(':focus-visible')),true);
+  }
+  console.log((mobile?'Mobile viewport keyboard':'Desktop keyboard')+' scoped Escape dismissal and exact preview return focus passed.');
   await page.locator('#media-query').fill('Agua');await page.locator('#media-query').press('Enter');
   await page.locator('#media-status').filter({hasText:'1 indexed reports'}).waitFor();
   await checkCoverage();

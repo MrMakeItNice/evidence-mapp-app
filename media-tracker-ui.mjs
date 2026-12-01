@@ -4,6 +4,7 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
   const $=id=>document.getElementById(id);
   const form=$('media-search'),query=$('media-query'),country=$('media-country'),language=$('media-language'),outlet=$('media-outlet'),mapMode=$('media-map-mode'),headlines=$('media-headline-mode');
   const status=$('media-status'),detail=$('media-detail'),results=$('media-results'),clusters=$('media-clusters'),outlets=$('media-outlet-list');
+  let previewReturnTo=query;
   let feed=null,view=null,submitted='',browseAll=false,generation=0,focusHandler=()=>{},viewHandler=()=>{};
   const mode=()=>mapMode.value;
   const refreshKey=()=>pacificDay(now())+'|'+pacificRefreshWindow(now());
@@ -20,6 +21,8 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
   const date=r=>r.published_at?r.published_at+' · Pacific day shown in tracker':r.published_date_reported?'Publisher-reported date: '+r.published_date_reported+' · Time/time zone unavailable; not counted in Pacific daily totals':'Publication date and timestamp unavailable';
   const toneCounts=c=>Object.entries(c.counts).filter(([,v])=>v).map(([k,v])=>k+': '+v).join(' · ');
   function closeDetail(){detail.hidden=true;detail.replaceChildren();}
+  function dismissDetail(){closeDetail();(previewReturnTo.isConnected?previewReturnTo:query).focus();}
+  detail.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&!e.isComposing&&!detail.hidden){e.preventDefault();e.stopPropagation();dismissDetail();}});
   function article(r,full=false){
     const node=make('article');const heading=make('h4',headline(r));heading.lang=headlines.value==='translated'&&r.headline_translated?'':r.language;node.append(heading);
     node.append(make('p',r.author?'By '+r.author:'Author not supplied by index'));
@@ -40,7 +43,8 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     return node;
   }
   function showStories(stories,title,loc,returnTo=query){
-    detail.replaceChildren(make('h3',title),...stories.map(r=>article(r,true)),button('Close story details',()=>{closeDetail();(returnTo.isConnected?returnTo:query).focus();}));
+    previewReturnTo=returnTo;
+    detail.replaceChildren(make('h3',title),...stories.map(r=>article(r,true)),button('Close story details',dismissDetail));
     detail.hidden=false;detail.focus();if(loc&&mode()!=='reviewed')focusHandler(loc);
   }
   function inspectClusters(items,returnTo=query){
