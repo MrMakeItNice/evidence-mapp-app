@@ -39,7 +39,7 @@ const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use
 try{
  for(const mobile of [false,true]){
   const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1}:{viewport:{width:1360,height:900}});
-  const page=await context.newPage();let unavailable=false,invalid=false,stale=false,older=false,empty=false,feedRequests=0;
+  const page=await context.newPage();let unavailable=false,invalid=false,stale=false,older=false,empty=false,fallbackLanguage='',feedRequests=0;
   // Observe the real request signals to check deadline cleanup after a successful retry.
   await page.addInitScript(()=>{
    const nativeFetch=window.fetch;window.mediaRequestSignals=[];
@@ -50,7 +50,7 @@ try{
     if(url===base+'/public-media-reports.json'){
       feedRequests++;
       if(stallMode)return route.continue();
-      const exported=empty?{...feed,reports:[]}:older?{...feed,reports:feed.reports.map(r=>({...r,published_at:r.published_at?'2000-01-01T12:00:00Z':null}))}:invalid?{...feed,reports:[...feed.reports,story('d',{editorial_status:'pending',headline_original:'Private fixture never visible'})]}:stale?{...feed,checked_at:'2000-01-01T00:00:00Z'}:feed;
+      const exported=fallbackLanguage?{...feed,reports:[story('language-fixture',{language:fallbackLanguage})]}:empty?{...feed,reports:[]}:older?{...feed,reports:feed.reports.map(r=>({...r,published_at:r.published_at?'2000-01-01T12:00:00Z':null}))}:invalid?{...feed,reports:[...feed.reports,story('d',{editorial_status:'pending',headline_original:'Private fixture never visible'})]}:stale?{...feed,checked_at:'2000-01-01T00:00:00Z'}:feed;
       return route.fulfill({status:unavailable?503:200,contentType:'application/json',body:JSON.stringify(exported)});
     }
     if(url.includes('cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js'))return route.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:readFileSync('node_modules/three/build/three.module.js','utf8')});
@@ -60,6 +60,13 @@ try{
   await page.goto(base+'/index.html');
   if(await page.locator('#ea-opening-skip').isVisible())await page.locator('#ea-opening-skip').click();
   await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
+  assert.deepEqual(await page.locator('#media-language option').allTextContents(),['All languages','English (en)','Spanish (es)']);
+  await page.getByRole('combobox',{name:'Language',exact:true}).selectOption({label:'Spanish (es)'});
+  assert.equal(await page.locator('#media-language').inputValue(),'es');
+  await page.locator('#media-status').filter({hasText:'1 indexed reports'}).waitFor();
+  await page.locator('#media-refresh').click();await page.locator('#media-status').filter({hasText:'1 indexed reports'}).waitFor();
+  assert.equal(await page.locator('#media-language option:checked').textContent(),'Spanish (es)','readable selection survives refresh');
+  await page.locator('#media-clear').click();await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
   assert.match(await page.locator('#media-status').textContent(),/Feed freshness: Checked in latest briefing window/);
   const checkCoverage=async()=>{
     assert.equal(await page.locator('#media-coverage').textContent(),feed.coverage_note);
@@ -282,6 +289,18 @@ try{
   assert.match(await page.locator('#media-status').textContent(),/1 indexed reports/);
   assert.equal(await page.evaluate(()=>window.mediaRequestSignals.at(-1).aborted),false,'successful request deadline was cleared');
   assert.equal(await page.locator('#media-language').inputValue(),'es');
+  await page.locator('#media-clear').click();
+  for(const [code,label] of [['pt','Portuguese (pt)'],['not a tag','not a tag']]){
+    fallbackLanguage=code;await refresh();await page.locator('#media-language option').filter({hasText:label}).waitFor({state:'attached'});
+    assert.deepEqual(await page.locator('#media-language option').allTextContents(),['All languages',label]);
+    await page.getByRole('combobox',{name:'Language',exact:true}).selectOption({label});
+    assert.equal(await page.locator('#media-language').inputValue(),code);assert.equal(await page.locator('#media-results article').count(),1);
+  }
+  await page.evaluate(()=>{window.savedDisplayNames=Intl.DisplayNames;Intl.DisplayNames=undefined;});
+  fallbackLanguage='es';await refresh();await page.locator('#media-language option[value="es"]').waitFor({state:'attached'});
+  assert.deepEqual(await page.locator('#media-language option').allTextContents(),['All languages','es'],'missing DisplayNames retains usable raw code');
+  await page.evaluate(()=>{Intl.DisplayNames=window.savedDisplayNames;});
+  console.log((mobile?'Mobile viewport':'Desktop')+' readable language selection, refresh persistence, Portuguese, malformed-code and missing-API fallbacks passed.');
   await context.close();
  }
  console.log('Desktop keyboard and mobile touch browser fixture checks passed, including empty-day/no-match Browse-all recovery via Enter/tap, local dated/date-only results and daily reset, exact preview focus restoration, keyboard focus visibility and next-story Tab continuation; mapped/unmapped previews, contextual/translated names, About-feed disclosure, concise status and failure cleanup retained.');

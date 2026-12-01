@@ -54,10 +54,13 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     const unique=new Map();for(const cluster of items)for(const story of cluster.stories)unique.set(story.id,story);
     showStories([...unique.values()],items.length===1?'Reporting cluster · '+toneCounts(items[0]):'Overlapping reporting clusters',null,returnTo);
   }
-  function populate(select,values,all){
+  function languageLabel(code){
+    try{const name=new Intl.DisplayNames(['en'],{type:'language',fallback:'code'}).of(code);return name&&name!==code?name+' ('+code+')':code;}catch{return code;}
+  }
+  function populate(select,values,all,label=value=>value){
     const previous=select.value;select.replaceChildren();
     const first=make('option',all);first.value='';select.append(first);
-    for(const value of [...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b))){const option=make('option',value);option.value=value;select.append(option);}
+    for(const value of [...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b))){const option=make('option',label(value));option.value=value;select.append(option);}
     if([...select.options].some(o=>o.value===previous))select.value=previous;
   }
   function render(){
@@ -109,7 +112,7 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
       // Producer-side clearance is still required; browser checks cannot undo an exposure.
       const next=validatePublicMediaExport(await response.json());
       if(request!==generation)return;
-      feed=next;populate(country,feed.reports.map(r=>r.publisher_country),'All countries');populate(language,feed.reports.map(r=>r.language),'All languages');populate(outlet,feed.reports.map(r=>r.outlet),'All outlets');render();
+      feed=next;populate(country,feed.reports.map(r=>r.publisher_country),'All countries');populate(language,feed.reports.map(r=>r.language),'All languages',languageLabel);populate(outlet,feed.reports.map(r=>r.outlet),'All outlets');render();
     }catch(error){if(request!==generation)return;feed=null;render();status.textContent=controller.signal.aborted?'Public reporting feed timed out. Use Refresh feed to try again; counts unavailable.':'Public reporting feed unavailable. No global or outlet counts can be calculated. Private/pending review queues are not a fallback.';}
     finally{clearTimeout(deadline);}
   }
