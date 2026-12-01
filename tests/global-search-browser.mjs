@@ -6,6 +6,51 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  for(const oldUnavailable of [true,false])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];let archives=0,providers=0;
+    const html=oldUnavailable?original.replace(':" · Source link unavailable"',':""'):original;assert.ok(!oldUnavailable||html!==original);
+    const oa=[{id:'oa-https',display_name:'HTTPS record',doi:'https://source.example/https'},{id:'oa-js',display_name:'JavaScript record',doi:'javascript:alert(1)'},{id:'oa-data',display_name:'Data record',doi:'data:text/html,<script>alert(1)</script>'},{id:'oa-malformed',display_name:'Malformed record'+'W'.repeat(600),doi:'not a URL'}];
+    const cr=[{DOI:'cr-http',title:['HTTP record'],URL:'http://source.example/http'},{DOI:'cr-ftp',title:['FTP record'],URL:'ftp://source.example/ftp'},{DOI:'cr-missing',title:['Missing URL record']}];
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:html});
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'){archives++;return json([]);}
+      if(u.hostname==='api.openalex.org'){providers++;return json({results:u.searchParams.get('search')==='fixed'?oa.map((r,i)=>({...r,doi:'https://source.example/fixed-oa-'+i})):oa});}
+      if(u.hostname==='api.crossref.org'){providers++;return json({message:{items:u.searchParams.get('query')==='fixed'?cr.map((r,i)=>({...r,URL:'https://source.example/fixed-cr-'+i})):cr}});}
+      if(u.hostname==='source.example')return route.fulfill({contentType:'text/html',body:'<h1>Isolated usable source</h1>'});
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html?q=fixture');await page.waitForFunction(()=>document.querySelectorAll('#live-results .result').length===7);
+    const rows=page.locator('#live-results .result'),metadata=page.locator('#live-results small'),links=page.locator('#live-results h3 a'),unavailable=[1,2,3,5,6];
+    assert.deepEqual(await links.evaluateAll(els=>els.map(el=>el.href)),['https://source.example/https','http://source.example/http'],'existing HTTP(S) allowlist retained');
+    assert.match(await page.locator('#live-status').textContent(),/^7 records returned from 2 scholarly indexes/);
+    for(const i of unavailable) {
+      assert.equal(await rows.nth(i).locator('a,button,[tabindex]').count(),0);
+      assert.equal((await metadata.nth(i).textContent()).includes('Source link unavailable'),!oldUnavailable);
+    }
+    for(const i of [0,4])assert.equal((await metadata.nth(i).textContent()).includes('Source link unavailable'),false,'no unsupported reachability claim for usable URLs');
+    assert.equal(await page.locator('#live-results img,#live-results script').count(),0);
+    if(!oldUnavailable) {
+      const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+      assert.equal(nodes.filter(n=>!n.ignored&&n.role?.value==='StaticText'&&n.name?.value.includes('Source link unavailable')).length,5,'inline feedback exposed in native reading order');
+      assert.equal(nodes.filter(n=>!n.ignored&&n.properties?.some(p=>p.name==='live'&&p.value?.value==='polite')).length,2,'row notes do not add live-region noise');
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+      const input=page.locator('#q');await input.fill('fixed');await input.press('Enter');await page.waitForFunction(()=>document.querySelectorAll('#live-results h3 a').length===7);
+      assert.ok((await metadata.allTextContents()).every(s=>!s.includes('Source link unavailable')),'new usable results remove old feedback');
+      await page.getByRole('button',{name:'Clear search',exact:true}).click();assert.equal(await rows.count(),0);
+      await input.fill('fixture');await input.press('Enter');await page.waitForFunction(()=>document.querySelectorAll('#live-results h3 a').length===2);
+      assert.equal((await metadata.allTextContents()).filter(s=>s.includes('Source link unavailable')).length,5);assert.equal(providers,6);
+      assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+      await input.focus();for(let tab=0;tab<6;tab++){await page.keyboard.press('Tab');if(await links.first().evaluate(el=>el===document.activeElement))break;}
+      assert.equal(await links.first().evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);await page.keyboard.press('Tab');
+      assert.equal(await links.nth(1).evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'next Tab skips unavailable titles');
+      const popupPromise=context.waitForEvent('page');await page.keyboard.press('Enter');const popup=await popupPromise;await popup.waitForLoadState();
+      assert.equal(popup.url(),'http://source.example/http');assert.equal(await popup.evaluate(()=>window.opener),null);assert.equal(await popup.getByRole('heading',{name:'Isolated usable source'}).isVisible(),true);
+    }
+    assert.equal(archives,1);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: six old/new unavailable-source scenarios at 320/768/1280px explain missing/malformed/javascript/data/FTP URLs with visible/native inline text while retaining all seven records and existing HTTP(S) links. No fake controls/unsafe navigation/extra live regions; usable new results/Clear remove stale feedback, native Tab skips unlinked titles and Enter opens exact isolated HTTP source with null opener, without overflow/storage/errors/unexpected requests.');
   const recordIdSuffix='+(sourceId?" · Record ID: "+sourceId:"")';
   for(const oldIdPreview of [true,false])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];let archives=0,providers=0;
@@ -591,7 +636,7 @@ try {
     await page.waitForFunction(()=>document.querySelectorAll('#live-results .result').length===4);
     const metadata=await page.locator('#live-results .result small').allTextContents();
     assert.equal(metadata[0],'OpenAlex · 2026-01-01 · Link destination: doi.org · Record ID: https://doi.org/10.fixture/record');
-    assert.equal(metadata[1],'OpenAlex · Date not supplied · Record ID: javascript:alert(1)');assert.equal(metadata[2],'OpenAlex · Date not supplied · Record ID: not a URL');
+    assert.equal(metadata[1],'OpenAlex · Date not supplied · Source link unavailable · Record ID: javascript:alert(1)');assert.equal(metadata[2],'OpenAlex · Date not supplied · Source link unavailable · Record ID: not a URL');
     assert.equal(metadata[3],'Crossref · Date not supplied · Link destination: '+publisher+' · Record ID: publisher-fixture');
     assert.equal(await page.locator('#live-results h3 a').count(),2,'unsafe and malformed URLs stay unlinked');
     assert.equal(await page.locator('#live-results').innerText().then(t=>t.includes('private-path')),false,'path/query not added to preview');
