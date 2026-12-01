@@ -6,6 +6,46 @@ const original=await readFile(new URL('../global-search.html',import.meta.url),'
 const records=['Giza','Alpha','Beta','Gamma'].map((title,i)=>({id:String(i+1),title,summary:title+' archive record'}));
 const browser=await chromium.launch();
 try {
+  const titleTargetCSS='.result h3 a{display:inline-block;min-width:44px;min-height:44px;max-width:100%;padding:10px 0;text-decoration:none}';
+  for(const oldTargets of [true,false])for(const width of [320,768,1280]) {
+    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[];let archives=0,providers=0,documents=0;
+    const html=oldTargets?original.replace(titleTargetCSS,'.result h3 a{text-decoration:none}'):original;assert.ok(!oldTargets||html!==original);
+    page.on('pageerror',e=>errors.push(e.message));
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url()),json=body=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      if(u.origin==='https://search.example'&&u.pathname==='/global-search.html'){documents++;return route.fulfill({contentType:'text/html',body:html});}
+      if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'){archives++;return json([{id:'short',title:'A',summary:'fixture'},{id:'long',title:'W'.repeat(600),summary:'fixture'}]);}
+      if(u.hostname==='api.openalex.org'){providers++;return json({results:[{id:'short',display_name:'S',doi:'https://source.example/short'},{id:'long',display_name:'W'.repeat(600),doi:'https://source.example/long'},{id:'unlinked',display_name:'Unlinked title',doi:'javascript:alert(1)'}]});}
+      if(u.hostname==='api.crossref.org'){providers++;return json({message:{items:[]}});}
+      if(u.hostname==='source.example')return route.fulfill({contentType:'text/html',body:'<h1>Isolated source destination</h1>'});
+      if(u.origin==='https://search.example'&&u.pathname==='/paper-trails.html')return route.fulfill({contentType:'text/html',body:'<h1>Isolated archive destination</h1>'});
+      if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
+    });
+    await page.goto('https://search.example/global-search.html?q=fixture&keep=test');await page.waitForFunction(()=>document.querySelectorAll('#results h3 a').length===2&&document.querySelectorAll('#live-results .result').length===3);
+    const archive=page.locator('#results h3 a').first(),source=page.locator('#live-results h3 a').first();
+    assert.equal(await archive.textContent(),'A');assert.equal(await archive.getAttribute('href'),'./paper-trails.html#case-short');
+    assert.equal(await source.textContent(),'S ↗');assert.equal(await source.getAttribute('href'),'https://source.example/short');assert.equal(await source.getAttribute('rel'),'noopener noreferrer');
+    const unlinked=page.locator('#live-results .result').nth(2);assert.equal(await unlinked.locator('a,button,[tabindex]').count(),0);assert.equal(await unlinked.locator('h3').textContent(),'Unlinked title');
+    const style=await archive.evaluate(el=>({fontSize:getComputedStyle(el).fontSize,lineHeight:getComputedStyle(el).lineHeight,color:getComputedStyle(el).color}));assert.deepEqual(style,{fontSize:'18px',lineHeight:'24.3px',color:'rgb(168, 230, 203)'});
+    if(oldTargets) {
+      for(const link of [archive,source])assert.ok((await link.boundingBox()).height<44,'baseline short titles have undersized vertical targets');
+      assert.ok((await archive.boundingBox()).width<44,'baseline one-character archive title is narrow');
+    } else {
+      for(const link of await page.locator('#results h3 a,#live-results h3 a').all()) {
+        const b=await link.boundingBox();assert.ok(b.width>=44&&b.height>=44,'linked titles meet the enhanced target size');assert.ok(b.x>=0&&b.x+b.width<=width,'long and short title targets fit viewport');
+      }
+      for(const selector of ['#results h3 a','#live-results h3 a'])assert.ok((await page.locator(selector).nth(1).boundingBox()).height>60,'unbroken long titles wrap across lines');
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+      // Click the new top padding, outside the text line, and verify the actual destination.
+      await source.scrollIntoViewIfNeeded();const b=await source.boundingBox(),popupPromise=context.waitForEvent('page');await page.mouse.click(b.x+b.width/2,b.y+2);const popup=await popupPromise;await popup.waitForLoadState();assert.equal(popup.url(),'https://source.example/short');assert.equal(await popup.evaluate(()=>window.opener),null);assert.equal(await popup.getByRole('heading',{name:'Isolated source destination'}).isVisible(),true);await popup.close();
+      const before=await page.locator('#results,#live-results,#archive-status,#live-status,#search-context').allTextContents();assert.equal(new URL(page.url()).searchParams.get('keep'),'test');assert.equal(await page.locator('#q').inputValue(),'fixture');
+      await page.getByRole('link',{name:'Jump to published case matches',exact:true}).focus();await page.keyboard.press('Enter');await page.keyboard.press('Tab');assert.equal(await archive.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'native archive jump and Tab focus the title');
+      assert.equal(await archive.evaluate(el=>getComputedStyle(el).outlineWidth),'3px');assert.deepEqual(await page.locator('#results,#live-results,#archive-status,#live-status,#search-context').allTextContents(),before);
+      assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);await page.keyboard.press('Enter');await page.waitForURL('https://search.example/paper-trails.html#case-short');assert.equal(await page.getByRole('heading',{name:'Isolated archive destination'}).isVisible(),true);
+    }
+    assert.equal(documents,1);assert.equal(archives,1);assert.equal(providers,2);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);await context.close();
+  }
+  console.log('PASS: 6 old/new title-target scenarios at 320/768/1280px reproduce short/narrow links, then verify 44px archive/scholarly targets, long unbroken title wrapping, unchanged typography/text/hrefs and unlinked headings. Actual top-padding pointer activation opens the exact isolated source with null opener; native archive jump/Tab/Enter opens the exact case with visible 3px focus, preserved query/context and no overflow/storage/errors/extra requests.');
   const returnMarkup='<a class="archive-jump return-search" href="#q">Back to search</a>';
   for(const oldReturn of [true,false])for(const method of ['Enter','pointer'])for(const width of [320,768,1280]) {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],unexpected=[],sent=[];let documents=0,archives=0;
