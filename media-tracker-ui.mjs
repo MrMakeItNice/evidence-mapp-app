@@ -129,6 +129,11 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
   const refreshIfDue=(returning=false)=>{if(!document.hidden&&(refreshKey()!==lastRefreshKey||(returning&&Date.now()-lastRefresh>15*60*1000)))refresh();};
   document.addEventListener('visibilitychange',()=>refreshIfDue(true));
   document.defaultView?.setInterval(()=>refreshIfDue(),60*1000);
+  // Adopt the last explicit early submission without overwriting later unsent edits.
+  const pendingQuery=form.dataset.pendingQuery;
+  delete form.dataset.pendingQuery;
+  form.dataset.mediaReady='1';
+  if(pendingQuery!==undefined){submitted=pendingQuery;$('media-results-panel').open=true;}
   refresh();
   return {mode,available:()=>!!feed,inspectClusters,subscribe(fn){viewHandler=fn;fn(view,mode());},onFocus(fn){focusHandler=fn;}};
 }

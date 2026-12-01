@@ -40,6 +40,8 @@ try{
  for(const mobile of [false,true]){
   const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1}:{viewport:{width:1360,height:900}});
   const page=await context.newPage();let unavailable=false,invalid=false,stale=false,older=false,empty=false,replacementFeed=false,fallbackLanguage='',feedRequests=0;
+  let holdSearchModule=true,releaseSearchModule;
+  const searchModuleGate=new Promise(resolve=>{releaseSearchModule=resolve;});
   // Observe the real request signals to check deadline cleanup after a successful retry.
   await page.addInitScript(()=>{
    const nativeFetch=window.fetch;window.mediaRequestSignals=[];
@@ -47,6 +49,7 @@ try{
   });
   await page.route('**/*',async route=>{
     const url=route.request().url();
+    if(url===base+'/media-tracker-ui.mjs'&&holdSearchModule)await searchModuleGate;
     if(url===base+'/public-media-reports.json'){
       feedRequests++;
       if(stallMode)return route.continue();
@@ -57,13 +60,43 @@ try{
     if(url.startsWith(base+'/'))return route.continue();
     return route.abort();
   });
-  await page.goto(base+'/index.html');
+  await page.goto(base+'/index.html',{waitUntil:'commit'});
   await page.locator('#ea-opening-skip').waitFor({state:'visible'});
   await page.keyboard.press('Shift+Tab');
   assert.equal(await page.evaluate(()=>document.activeElement.id),'ea-opening-skip','intro keyboard navigation reaches Skip intro instead of the background skip link');
   await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(()=>document.activeElement.id),'ea-opening-next','Tab continues inside the native intro dialog');
   await page.keyboard.press('Shift+Tab');await page.keyboard.press('Enter');
+  let earlyNavigations=0;
+  const countEarlyNavigation=frame=>{if(frame===page.mainFrame())earlyNavigations++;};
+  page.on('framenavigated',countEarlyNavigation);
+  assert.equal(await page.locator('#media-search').getAttribute('data-media-ready'),null);
+  await page.locator('#media-query').fill('cancel this search');await page.keyboard.press('Enter');
+  await page.locator('#media-clear').click();
+  assert.equal(await page.locator('#media-query').inputValue(),'');
+  assert.equal(await page.locator('#media-search').getAttribute('data-pending-query'),null,'Clear cancels an early pending search');
+  await page.locator('#media-query').fill('no fixture match');await page.keyboard.press('Enter');
+  await page.locator('#media-status').filter({hasText:'Loading search tools; your search will run when ready.'}).waitFor();
+  await page.locator('#media-query').fill('Agua');
+  if(mobile)await page.getByRole('button',{name:'Search stories',exact:true}).tap();else await page.getByRole('button',{name:'Search stories',exact:true}).click();
+  await page.locator('#media-query').fill('unsent next search');
+  assert.equal(await page.locator('#media-search').getAttribute('data-pending-query'),'Agua','latest explicit submission replaces the earlier one');
+  assert.equal(feedRequests,0,'no feed fetch or query navigation before the module is ready');
+  holdSearchModule=false;releaseSearchModule();
+  await page.locator('#media-status').filter({hasText:'1 indexed reports'}).waitFor();
+  assert.equal(earlyNavigations,0,'early Enter/click does not reload or navigate the document');
+  page.off('framenavigated',countEarlyNavigation);
+  assert.equal(feedRequests,1,'queued search uses the initial export exactly once');
+  assert.equal(await page.locator('#media-query').inputValue(),'unsent next search','handoff preserves later unsent typing');
+  assert.equal(await page.locator('#media-results h4').textContent(),'Agua');
+  assert.equal(await page.locator('#media-search').getAttribute('data-pending-query'),null,'pending query removed after handoff');
+  assert.equal(await page.locator('#media-search').getAttribute('data-media-ready'),'1');
+  await page.locator('#media-query').press('Enter');
+  await page.locator('#media-status').filter({hasText:'0 indexed reports'}).waitFor();
+  assert.equal(feedRequests,1,'ready-state submit uses the local index without another fetch');
+  await page.locator('#media-clear').click();await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
+  console.log((mobile?'Mobile touch':'Desktop keyboard')+' delayed-module early Enter/submit, latest-query handoff, no reload, unsent-edit preservation and normal ready search passed.');
+  await page.locator('#top').focus(); // Match the intro exit position before returning-session checks.
   await page.reload(); // The dismissed intro stays dismissed for this session.
   assert.equal(await page.locator('#ea-opening').isVisible(),false);
   await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();

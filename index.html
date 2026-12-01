@@ -412,6 +412,21 @@
 
 <script>
 (function(){
+  // Keep early submissions on-page while the deferred search module is loading.
+  const mediaForm=document.getElementById('media-search');
+  mediaForm.addEventListener('submit',event=>{
+    if(mediaForm.dataset.mediaReady==='1')return;
+    event.preventDefault();
+    mediaForm.dataset.pendingQuery=document.getElementById('media-query').value;
+    document.getElementById('media-status').textContent='Loading search tools; your search will run when ready.';
+  });
+  document.getElementById('media-clear').addEventListener('click',()=>{
+    if(mediaForm.dataset.mediaReady==='1')return;
+    delete mediaForm.dataset.pendingQuery;
+    document.getElementById('media-query').value='';
+    document.getElementById('media-map-mode').value='publisher';
+    document.getElementById('media-status').textContent='Search cleared; loading search tools.';
+  });
   const more=document.querySelector('.nav-more');
   more.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||!more.open)return;
