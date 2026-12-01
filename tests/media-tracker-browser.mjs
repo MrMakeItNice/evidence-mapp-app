@@ -185,6 +185,38 @@ try{
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
   }
   console.log((mobile?'Mobile touch':'Desktop keyboard')+' all four magazine section heading destinations, focus visibility and next-link Tab continuation passed.');
+  const editionQuery=page.getByRole('searchbox',{name:'Search this issue’s news and investigations',exact:true});
+  const editionReset=page.getByRole('button',{name:'Show all issue stories',exact:true});
+  const editionStories=page.locator('[data-edition-story]'),editionStatus=page.locator('#edition-results');
+  const issueStoryCount=await editionStories.count(),editionFeedRequests=feedRequests;
+  assert.equal(await editionReset.isVisible(),false,'recovery does not crowd the unfiltered magazine');
+  await editionQuery.fill('housing');
+  assert.equal(await editionStatus.textContent(),'1 matching story');
+  assert.equal(await page.locator('[data-edition-story]:visible').count(),1);
+  assert.equal(await editionReset.isVisible(),false,'matching results do not show empty-state recovery');
+  await editionQuery.fill('unmatched-library-113');
+  assert.equal(await page.locator('[data-edition-story]:visible').count(),0);
+  assert.equal(await editionQuery.evaluate(el=>el===document.activeElement),true,'filtering does not move focus');
+  assert.equal(await editionStatus.textContent(),'0 matching stories in this issue. Try fewer words or show all issue stories.');
+  assert.equal(await editionStatus.getAttribute('role'),'status');
+  assert.equal(await editionStatus.getAttribute('aria-atomic'),'true');
+  const editionResetBox=await editionReset.boundingBox();
+  assert.ok(editionResetBox.height>=44&&editionResetBox.width>=44,'recovery offers a usable touch target');
+  if(mobile)await editionReset.tap();else{
+    await page.keyboard.press('Tab');
+    assert.equal(await editionReset.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'next Tab reaches visible recovery');
+    await page.keyboard.press('Enter');
+  }
+  assert.equal(await editionQuery.inputValue(),'');
+  assert.equal(await editionQuery.evaluate(el=>el===document.activeElement),true,'recovery returns focus before hiding its button');
+  assert.equal(await page.locator('[data-edition-story]:visible').count(),issueStoryCount,'recovery restores every indexed issue story');
+  assert.equal(await editionStatus.textContent(),`Showing all ${issueStoryCount} issue stories.`);
+  assert.equal(await editionReset.isVisible(),false);
+  assert.equal(feedRequests,editionFeedRequests,'magazine recovery uses the local issue without refetching the news feed');
+  await editionQuery.fill('housing');await editionQuery.fill('');
+  assert.equal(await page.locator('[data-edition-story]:visible').count(),issueStoryCount,'ordinary query clearing also restores the issue');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+  console.log((mobile?'Mobile touch':'Desktop keyboard')+' magazine no-match recovery, local story restoration, status, 44px target and search focus passed.');
   assert.deepEqual(await page.locator('#media-language option').allTextContents(),['All languages','English (en)','Spanish (es)']);
   await page.getByRole('combobox',{name:'Language',exact:true}).selectOption({label:'Spanish (es)'});
   assert.equal(await page.locator('#media-language').inputValue(),'es');
