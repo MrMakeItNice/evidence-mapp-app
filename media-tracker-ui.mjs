@@ -30,7 +30,7 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
   function article(r,full=false){
     const node=make('article');const heading=make('h4',headline(r));heading.lang=headlines.value==='translated'&&r.headline_translated?'':r.language;node.append(heading);
     node.append(make('p',r.author?'By '+r.author:'Author not supplied by index'));
-    node.append(make('p',[r.outlet,r.publisher_country||'Publisher country unavailable',r.language,date(r)].join(' · ')));
+    node.append(make('p',[r.outlet,r.publisher_country||'Publisher country unavailable','Source language: '+languageLabel(r.language),date(r)].join(' · ')));
     node.append(link(r.attribution_url,'Attribution / content-use source (new tab)'));
     node.append(make('p','Reporting tone: '+r.tone+' — '+r.tone_rationale));
     if(headlines.value==='translated'&&r.headline_translated){

@@ -421,6 +421,7 @@ try{
   assert.equal(await page.locator('#media-results button').getAttribute('aria-label'),'Read story details: Water — Fixture outlet B');
   for(const target of ['#media-results','#media-detail']){
     if(target==='#media-detail')await page.locator('#media-results button').press('Enter');
+    assert.equal((await page.locator(target).textContent()).includes('Source language: Spanish (es)'),true,'source language remains readable when the displayed headline is translated');
     const original=page.locator(target+' p span[lang]');
     assert.equal(await original.textContent(),'Agua','original headline text is preserved');
     assert.equal(await original.getAttribute('lang'),'es','original text retains the indexed source language');
@@ -432,6 +433,7 @@ try{
   assert.equal(await page.locator('#media-results button').evaluate(el=>el===document.activeElement),true);
   await page.locator('#media-headline-mode').selectOption('original');
   assert.equal(await page.locator('#media-results h4').getAttribute('lang'),'es');
+  assert.equal((await page.locator('#media-results').textContent()).includes('Source language: Spanish (es)'),true,'original headline mode retains the same source-language label');
   assert.equal(await page.locator('#media-results p span[lang]').count(),0,'original mode does not duplicate the original headline');
   await page.locator('#media-headline-mode').selectOption('translated');
   console.log((mobile?'Mobile viewport':'Desktop')+' original-headline language boundaries in translated results/details, unchanged credit and mode switching passed.');
@@ -531,13 +533,15 @@ try{
     assert.deepEqual(await page.locator('#media-language option').allTextContents(),['All languages',label]);
     await page.getByRole('combobox',{name:'Language',exact:true}).selectOption({label});
     assert.equal(await page.locator('#media-language').inputValue(),code);assert.equal(await page.locator('#media-results article').count(),1);
+    assert.equal((await page.locator('#media-results').textContent()).includes('Source language: '+label),true,'story metadata reuses readable names and honest raw-code fallback');
   }
   await page.evaluate(()=>{window.savedDisplayNames=Intl.DisplayNames;Intl.DisplayNames=undefined;});
   await page.locator('#media-clear').click();
   fallbackLanguage='es';await refresh();await page.locator('#media-language option[value="es"]').waitFor({state:'attached'});
   assert.deepEqual(await page.locator('#media-language option').allTextContents(),['All languages','es'],'missing DisplayNames retains usable raw code');
+  assert.equal((await page.locator('#media-results').textContent()).includes('Source language: es'),true,'missing DisplayNames keeps the indexed code in story metadata');
   await page.evaluate(()=>{Intl.DisplayNames=window.savedDisplayNames;});
-  console.log((mobile?'Mobile viewport':'Desktop')+' readable language selection, refresh persistence, Portuguese, malformed-code and missing-API fallbacks passed.');
+  console.log((mobile?'Mobile viewport':'Desktop')+' readable language selection and source-language metadata, refresh persistence, Portuguese, malformed-code and missing-API fallbacks passed.');
   await context.close();
  }
  console.log('Desktop keyboard and mobile touch browser fixture checks passed, including empty-day/no-match Browse-all recovery via Enter/tap, local dated/date-only results and daily reset, exact preview focus restoration, keyboard focus visibility and next-story Tab continuation; mapped/unmapped previews, contextual/translated names, About-feed disclosure, concise status and failure cleanup retained.');
