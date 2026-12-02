@@ -377,7 +377,8 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false,'long source hostname fits the viewport');
   console.log((mobile?'Mobile viewport':'Desktop')+' source purpose/outlet/host labels, accessible names, URL preservation and long-host fit passed.');
   const sourceResults=page.locator('#media-results-panel');
-  if(!await sourceResults.evaluate(el=>el.open))await sourceResults.locator('summary').click();
+  const sourceResultsWasOpen=await sourceResults.evaluate(el=>el.open);
+  if(!sourceResultsWasOpen)await sourceResults.locator('summary').click();
   for(const sourceLink of await page.locator('#media-results article a,#media-detail article a').all()){
     const box=await sourceLink.boundingBox();
     assert.ok(box&&box.height>=(mobile?44:32),'source link retains the expected target height');
@@ -397,6 +398,7 @@ try{
   assert.equal(await page.locator('#media-detail').isVisible(),true,'source navigation keeps the inline preview available');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
   console.log((mobile?'Mobile touch':'Desktop keyboard')+' source target sizes, original-link activation, separate tab and opener/referrer protection passed.');
+  if(!sourceResultsWasOpen)await sourceResults.locator('summary').click(); // Restore the disclosure state for independent preview checks.
 
   const closePreview=async()=>{const close=page.getByRole('button',{name:'Close story details',exact:true}).last();if(mobile)await close.tap();else{await close.focus();await page.keyboard.press('Enter');}};
   const preview=page.locator('#media-detail'),topClose=preview.getByRole('button',{name:'Close story details',exact:true}).first();
