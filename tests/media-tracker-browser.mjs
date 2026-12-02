@@ -148,6 +148,7 @@ try{
   assert.equal(await page.locator('#media-query').evaluate(el=>el===document.activeElement),true,'outside focus is preserved');
   for(const backwards of [false,true]){
     await moreSummary.focus();await page.keyboard.press('Space');
+    await moreNav.locator('a').first().waitFor({state:'visible'}); // Wait for the native key activation before reading disclosure state.
     assert.equal(await moreNav.evaluate(el=>el.open),true,'native summary toggling remains available');
     if(backwards){
       await page.keyboard.press('Shift+Tab');
