@@ -187,6 +187,7 @@ try{
   for(const [index,entry] of [page.locator('.globe-cta'),moreNav.locator('a[href="#explore"]')].entries()){
     if(index===1){await moreSummary.focus();await page.keyboard.press('Enter');}
     if(mobile)await entry.tap();else{await entry.focus();await page.keyboard.press('Enter');}
+    await page.waitForURL(url=>url.hash==='#explore');
     assert.equal(new URL(page.url()).hash,'#explore');
     assert.equal(await exploreHeading.evaluate(el=>el===document.activeElement),true,'Explore entry focuses its concise destination heading');
     assert.equal(await exploreHeading.getAttribute('tabindex'),'-1','destination does not add a regular Tab stop');
