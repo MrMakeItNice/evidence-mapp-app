@@ -275,6 +275,23 @@ try{
   assert.equal(await page.locator('[data-edition-story]:visible').count(),issueStoryCount,'ordinary query clearing also restores the issue');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
   console.log((mobile?'Mobile touch':'Desktop keyboard')+' magazine no-match recovery, local story restoration, status, 44px target and search focus passed.');
+  const filterResults=page.locator('#media-results-panel');
+  for(const [selector,value] of [['#media-country','Fixture country'],['#media-language','es'],['#media-outlet','Fixture outlet B']]){
+    await page.locator('#media-clear').click();
+    if(await filterResults.evaluate(el=>el.open))await filterResults.locator('summary').click();
+    const control=page.locator(selector);await control.focus();await control.selectOption(value);
+    assert.equal(await filterResults.evaluate(el=>el.open),true,'changing a story filter reveals the result panel');
+    assert.equal(await control.evaluate(el=>el===document.activeElement),true,'filter update preserves focus for continued selection');
+    assert.equal(await page.locator('#media-results article').first().isVisible(),true,'matching stories are visible without another disclosure action');
+  }
+  await page.locator('#media-query').fill('no-matching-fixture-story');await page.locator('#media-query').press('Enter');
+  await filterResults.locator('summary').click();
+  await page.locator('#media-country').selectOption('Fixture country');
+  assert.equal(await page.getByRole('button',{name:'Browse all indexed stories',exact:true}).isVisible(),true,'filtered no-match recovery is visible');
+  assert.equal(await page.locator('#media-query').inputValue(),'no-matching-fixture-story','filter reveal preserves the submitted query');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+  await page.locator('#media-clear').click();
+  console.log((mobile?'Mobile viewport':'Desktop keyboard')+' filter result reveal, visible no-match recovery and selection-focus preservation passed.');
   assert.deepEqual(await page.locator('#media-language option').allTextContents(),['All languages','English (en)','Spanish (es)']);
   await page.getByRole('combobox',{name:'Language',exact:true}).selectOption({label:'Spanish (es)'});
   assert.equal(await page.locator('#media-language').inputValue(),'es');
@@ -434,7 +451,7 @@ try{
   await closePreview();
   assert.equal(await cluster.evaluate(el=>el===document.activeElement),true,'cluster preview returns to its invoking button');
   if(!mobile)assert.equal(await cluster.evaluate(el=>el.matches(':focus-visible')),true);
-  await page.locator('#media-results-panel summary').click();
+  if(!await page.locator('#media-results-panel').evaluate(el=>el.open))await page.locator('#media-results-panel summary').click();
   const storyActions=page.locator('#media-results article button');
   assert.deepEqual(await storyActions.allTextContents(),Array(3).fill('Read story details'));
   const names=await storyActions.evaluateAll(els=>els.map(el=>el.getAttribute('aria-label')));

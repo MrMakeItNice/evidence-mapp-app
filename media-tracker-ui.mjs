@@ -129,7 +129,8 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     finally{clearTimeout(deadline);}
   }
   form.addEventListener('submit',e=>{e.preventDefault();browseAll=false;submitted=query.value;render();$('media-results-panel').open=true;});
-  for(const control of [country,language,outlet,mapMode,headlines])control.addEventListener('change',render);
+  for(const control of [country,language,outlet])control.addEventListener('change',()=>{render();$('media-results-panel').open=true;});
+  for(const control of [mapMode,headlines])control.addEventListener('change',render);
   $('media-clear').addEventListener('click',()=>{query.value='';submitted='';browseAll=false;country.value=language.value=outlet.value='';mapMode.value='publisher';render();focusHandler(null);query.focus();});
   $('media-refresh').addEventListener('click',refresh);
   // Re-fetch the cleared export at Pacific midnight or a 06:00/18:00 boundary while visible.
