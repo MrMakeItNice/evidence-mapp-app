@@ -9,7 +9,7 @@ const fixtureURL='https://example.invalid';
 const date=new Date().toISOString();
 const location={kind:'publisher',lat:0,lon:-90,label:'Synthetic fixture point',basis:'Browser test only; not evidence',source_url:fixtureURL+'/place',review_status:'verified'};
 const story=(id,extra={})=>({id,original_url:fixtureURL+'/'+id,outlet:'Fixture outlet A',headline_original:'Synthetic water story '+id,language:'en',publisher_country:'Fixture country',attribution_url:'https://rights.documentation.public-source.example.invalid/terms?ref=fixture#rights',publication_status:'published',editorial_status:'cleared_for_public_index',published_at:date,tone:'positive',tone_rationale:'Synthetic only',coverage_group:'water',publisher_location:location,...extra});
-const feed={schema_version:1,kind:'public_media_reports',checked_at:date,coverage_note:'Synthetic browser fixture, not live data. '.repeat(8)+'<img src=x>',reports:[story('a',{author:'Synthetic <author> & credit',publication_time_source_url:fixtureURL+'/rss?edition=local#entry'}),story('b',{tone:'negative',outlet:'Fixture outlet B',language:'es',headline_original:'Agua',headline_translated:'Water',translation_attribution:'Synthetic translation'}),story('c',{tone:'neutral',publisher_location:null}),story('old',{published_at:null,published_date_reported:'2000-01-01',tone:'uncertain',publisher_location:null})]};
+const feed={schema_version:1,kind:'public_media_reports',checked_at:date,coverage_note:'Synthetic browser fixture, not live data. '.repeat(8)+'<img src=x>',reports:[story('a',{author:'Synthetic <author> & credit',correction_url:fixtureURL+'/correction?edition=local#notice',publication_time_source_url:fixtureURL+'/rss?edition=local#entry'}),story('b',{tone:'negative',outlet:'Fixture outlet B',language:'es',headline_original:'Agua',headline_translated:'Water',translation_attribution:'Synthetic translation'}),story('c',{tone:'neutral',publisher_location:null}),story('old',{published_at:null,published_date_reported:'2000-01-01',tone:'uncertain',publisher_location:null})]};
 // Structural preflight checks before launching the browser.
 assert.equal(validatePublicMediaExport(feed).reports[0].publication_time_source_url,fixtureURL+'/rss?edition=local#entry');
 assert.equal(validatePublicMediaExport(feed).reports[1].publication_time_source_url,null);
@@ -415,6 +415,25 @@ try{
   const sourceResults=page.locator('#media-results-panel');
   const sourceResultsWasOpen=await sourceResults.evaluate(el=>el.open);
   if(!sourceResultsWasOpen)await sourceResults.locator('summary').click();
+  const correctionURL=fixtureURL+'/correction?edition=local#notice',correctionName='Correction source — Fixture outlet A · example.invalid (new tab)';
+  for(const target of ['#media-results','#media-detail']){
+    const corrections=page.locator(target).getByRole('link',{name:correctionName,exact:true});
+    assert.equal(await corrections.count(),1,'only the indexed correction is exposed in results and preview');
+    assert.equal(await corrections.getAttribute('href'),correctionURL,'correction query and fragment remain intact');
+  }
+  await context.route(fixtureURL+'/correction?edition=local',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Test correction</title><h1>Synthetic correction destination</h1>'}));
+  const correctionPagePromise=context.waitForEvent('page');
+  const correctionLink=page.locator('#media-results').getByRole('link',{name:correctionName,exact:true});
+  if(mobile)await correctionLink.tap();else await correctionLink.press('Enter');
+  const correctionPage=await correctionPagePromise;
+  await correctionPage.getByRole('heading',{name:'Synthetic correction destination',exact:true}).waitFor();
+  assert.equal(correctionPage.url(),correctionURL);
+  assert.equal(await correctionPage.evaluate(()=>window.opener===null),true);
+  assert.equal(await correctionPage.evaluate(()=>document.referrer),'');
+  await correctionPage.close();await context.unroute(fixtureURL+'/correction?edition=local');
+  assert.equal(await page.locator('#media-detail').isVisible(),true,'correction navigation retains the open preview');
+  console.log((mobile?'Mobile touch':'Desktop keyboard')+' correction source visibility, exact URL activation and separate-tab protections passed.');
+
   for(const sourceLink of await page.locator('#media-results article a,#media-detail article a').all()){
     const box=await sourceLink.boundingBox();
     assert.ok(box&&box.height>=(mobile?44:32),'source link retains the expected target height');
@@ -434,7 +453,9 @@ try{
   assert.equal(await page.locator('#media-detail').isVisible(),true,'source navigation keeps the inline preview available');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
   console.log((mobile?'Mobile touch':'Desktop keyboard')+' source target sizes, original-link activation, separate tab and opener/referrer protection passed.');
-  if(!sourceResultsWasOpen)await sourceResults.locator('summary').click(); // Restore the disclosure state for independent preview checks.
+  if(!sourceResultsWasOpen)await sourceResults.locator('summary').click();
+
+ // Restore the disclosure state for independent preview checks.
 
   const closePreview=async()=>{const close=page.getByRole('button',{name:'Close story details',exact:true}).last();if(mobile)await close.tap();else{await close.focus();await page.keyboard.press('Enter');}};
   const preview=page.locator('#media-detail'),topClose=preview.getByRole('button',{name:'Close story details',exact:true}).first();
