@@ -308,6 +308,17 @@ try{
     const byId=new Map(nodes.map(n=>[n.nodeId,n]));for(let n=note;n;n=byId.get(n.parentId))assert.equal(n.properties?.some(p=>p.name==='live'&&p.value?.value==='polite')||false,false,'coverage is outside polite live ancestors');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
   };
+  for(const disclosureSummary of await page.locator('.daily-media summary').all()){
+    const box=await disclosureSummary.boundingBox();
+    assert.ok(box&&box.height>=(mobile?44:36)&&box.width>=44,'visible disclosure targets meet the viewport minimum');
+    const wasOpen=await disclosureSummary.evaluate(el=>el.parentElement.open);
+    if(mobile)await disclosureSummary.tap();else await disclosureSummary.press('Enter');
+    await page.waitForFunction(({label,open})=>[...document.querySelectorAll('.daily-media summary')].some(el=>el.textContent===label&&el.parentElement.open===open),{label:await disclosureSummary.textContent(),open:!wasOpen});
+    if(mobile)await disclosureSummary.tap();else await disclosureSummary.press('Space');
+    await page.waitForFunction(({label,open})=>[...document.querySelectorAll('.daily-media summary')].some(el=>el.textContent===label&&el.parentElement.open===open),{label:await disclosureSummary.textContent(),open:wasOpen});
+  }
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false,'disclosure targets fit the viewport');
+  console.log((mobile?'Mobile touch':'Desktop keyboard')+' news disclosure target sizes, native toggle activation and state restoration passed.');
   const disclosure=page.locator('#media-coverage-details'),summary=disclosure.locator('summary');
   assert.equal(await summary.textContent(),'About this news feed');
   assert.equal(await disclosure.evaluate(el=>el.open),false,'methodology starts collapsed');
