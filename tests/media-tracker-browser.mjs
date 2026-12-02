@@ -558,6 +558,20 @@ try{
   assert.equal(await storyActions.nth(2).getAttribute('aria-expanded'),'true');
   await closePreview();
   console.log((mobile?'Mobile viewport':'Desktop')+' story/cluster controlled-panel relationship, native expanded state and switching cleanup passed.');
+  for(const trigger of [storyActions.nth(0),cluster]){
+    for(const key of ['Enter','Space',...(mobile?['tap']:[])]){
+      const activate=()=>key==='tap'?trigger.tap():trigger.press(key);
+      await activate();
+      assert.equal(await preview.isVisible(),true,'preview trigger opens via '+key);
+      assert.equal(await trigger.getAttribute('aria-expanded'),'true');
+      await activate();
+      assert.equal(await preview.isVisible(),false,'same preview trigger collapses via '+key);
+      assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+      assert.equal(await trigger.evaluate(el=>el===document.activeElement),true,'collapse keeps focus on its trigger');
+      assert.equal(await preview.locator('article').count(),0,'collapse clears old story content');
+    }
+  }
+  console.log((mobile?'Mobile touch viewport':'Desktop keyboard')+' story/cluster Enter, Space and tap toggle with stable focus passed.');
   for(const [trigger,section] of [[storyActions.nth(0),'#media-results-panel'],[cluster,'#media-location-list']]){
     const disclosure=page.locator(section),summary=disclosure.locator('summary');
     for(const method of ['button','escape']){
