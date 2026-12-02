@@ -376,6 +376,8 @@ try{
   assert.ok(sourceAX.nodes.some(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value===rightsName),'native accessible name includes purpose and host');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false,'long source hostname fits the viewport');
   console.log((mobile?'Mobile viewport':'Desktop')+' source purpose/outlet/host labels, accessible names, URL preservation and long-host fit passed.');
+  const sourceResults=page.locator('#media-results-panel');
+  if(!await sourceResults.evaluate(el=>el.open))await sourceResults.locator('summary').click();
   for(const sourceLink of await page.locator('#media-results article a,#media-detail article a').all()){
     const box=await sourceLink.boundingBox();
     assert.ok(box&&box.height>=(mobile?44:32),'source link retains the expected target height');
