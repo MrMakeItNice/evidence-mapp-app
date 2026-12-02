@@ -1,6 +1,9 @@
 import {validatePublicMediaExport,selectMedia,pacificDay,pacificRefreshWindow,mediaFeedFreshness} from './media-tracker.mjs';
+function pacificTimestamp(value){
+  return new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Los_Angeles'}).format(new Date(value))+' Pacific';
+}
 export function publicationDateLabel(r){
-  if(r.published_at)return 'Published: '+new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Los_Angeles'}).format(new Date(r.published_at))+' Pacific';
+  if(r.published_at)return 'Published: '+pacificTimestamp(r.published_at);
   return r.published_date_reported?'Publisher-reported date: '+r.published_date_reported+' · Time/time zone unavailable; not counted in Pacific daily totals':'Publication date and timestamp unavailable';
 }
 // Never query pending/private Supabase records. Only a separately cleared, same-origin export may be consumed.
@@ -94,7 +97,9 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     for(const row of tallies)row.querySelector('strong').textContent=String(view.counts[row.dataset.tone]);
     const freshness=mediaFeedFreshness(feed.checked_at,now());
     const freshnessText=freshness.state==='checked'?'Checked in latest briefing window':freshness.state==='stale'?'Not checked since latest briefing window':'Feed check time unconfirmed';
-    status.textContent=(view.allDates?'All indexed dates':view.searching?'Search results across indexed dates':'Today: '+view.day+' (Pacific)')+' · '+view.reports.length+' indexed reports · '+view.unlocated.length+' without mapped location · '+view.undated.length+' without publication timestamp ('+view.dateOnly.length+' publisher-date-only). Feed checked: '+feed.checked_at+'. Feed freshness: '+freshnessText+' ('+freshness.window+' Pacific); this does not establish coverage completeness.';
+    status.textContent=(view.allDates?'All indexed dates':view.searching?'Search results across indexed dates':'Today: '+view.day+' (Pacific)')+' · '+view.reports.length+' indexed reports · '+view.unlocated.length+' without mapped location · '+view.undated.length+' without publication timestamp ('+view.dateOnly.length+' publisher-date-only). Feed checked: ';
+    const checked=make('time',pacificTimestamp(feed.checked_at));checked.dateTime=feed.checked_at;checked.title='Export timestamp: '+feed.checked_at;
+    status.append(checked,document.createTextNode('. Feed freshness: '+freshnessText+' ('+freshness.window+' Pacific); this does not establish coverage completeness.'));
     coverage.textContent=feed.coverage_note;coverageDetails.hidden=false;
     $('media-result-total').textContent='('+view.reports.length+')';
     for(const [name,count] of view.outlets)outlets.append(make('li',name+': '+count));

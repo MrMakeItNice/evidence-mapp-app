@@ -412,6 +412,13 @@ try{
     assert.match(await published.textContent(),/^Published: [A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2} [AP]M Pacific$/);
   }
   console.log((mobile?'Mobile viewport':'Desktop')+' readable publication dates and original timestamp markup passed.');
+  const checkedTime=page.locator('#media-status time');
+  assert.equal(await checkedTime.getAttribute('datetime'),feed.checked_at,'feed check retains exact export timestamp');
+  assert.equal(await checkedTime.getAttribute('title'),'Export timestamp: '+feed.checked_at);
+  const checkedLabel=new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Los_Angeles'}).format(new Date(feed.checked_at))+' Pacific';
+  assert.equal(await checkedTime.textContent(),checkedLabel,'feed check uses the same Pacific zone as daily scope');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false,'readable feed check fits the viewport');
+  console.log((mobile?'Mobile viewport':'Desktop')+' readable feed-check time, exact export timestamp and responsive fit passed.');
 
   assert.equal(await page.locator('#media-detail a').filter({hasText:'Original article'}).count(),2);
   assert.equal(await page.locator('#media-detail').getByText('By Synthetic <author> & credit',{exact:true}).count(),1);
@@ -576,6 +583,7 @@ try{
   await returnToVisiblePage();await page.locator('#media-status').filter({hasText:'Public reporting feed unavailable'}).waitFor();
   assert.equal(await searchHasFocus(),true,'failed refresh retains a stable focus position');
   assert.equal(await page.locator('#media-status').textContent(),'Public reporting feed unavailable. Use Refresh feed to try again; counts unavailable.','network failure names the available retry control');
+  assert.equal(await page.locator('#media-status time').count(),0,'failed feed removes the previous check timestamp');
   assert.deepEqual(await page.locator('.media-tallies strong').allTextContents(),['—','—','—','—','—'],'failed feed keeps every tone count unknown');
   unavailable=false;const retry=page.getByRole('button',{name:'Refresh feed',exact:true});
   if(mobile)await retry.tap();else{await retry.focus();await page.keyboard.press('Enter');}
