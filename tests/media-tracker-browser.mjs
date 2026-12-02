@@ -426,7 +426,7 @@ try{
     assert.equal(await original.getAttribute('lang'),'es','original text retains the indexed source language');
     assert.equal(await original.evaluate(el=>el.parentElement.textContent),'Original: Agua · Translation: Synthetic translation','visible wording and translation credit remain unchanged');
     assert.equal(await original.evaluate(el=>el.parentElement.closest('[lang]').getAttribute('lang')),'en','English labels and credit retain the page language');
-    assert.equal(await page.locator(target+' h4').getAttribute('lang'),'','translated heading continues to inherit the page language');
+    assert.equal(await page.locator(target+' h4').getAttribute('lang'),'','translated heading retains its existing empty language attribute');
   }
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#media-results button').evaluate(el=>el===document.activeElement),true);
