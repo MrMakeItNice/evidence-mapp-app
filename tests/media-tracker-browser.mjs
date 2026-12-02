@@ -376,6 +376,26 @@ try{
   assert.ok(sourceAX.nodes.some(n=>!n.ignored&&n.role?.value==='link'&&n.name?.value===rightsName),'native accessible name includes purpose and host');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false,'long source hostname fits the viewport');
   console.log((mobile?'Mobile viewport':'Desktop')+' source purpose/outlet/host labels, accessible names, URL preservation and long-host fit passed.');
+  for(const sourceLink of await page.locator('#media-results article a,#media-detail article a').all()){
+    const box=await sourceLink.boundingBox();
+    assert.ok(box&&box.height>=(mobile?44:32),'source link retains the expected target height');
+    if(mobile)assert.ok(box.width>=44,'mobile source link has at least a 44px target width');
+  }
+  const sourceDestination=fixtureURL+'/a';
+  await context.route(sourceDestination,route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Test source</title><h1>Synthetic source destination</h1>'}));
+  const sourcePagePromise=context.waitForEvent('page');
+  const originalLink=page.locator('#media-detail').getByRole('link',{name:articleName,exact:true});
+  if(mobile)await originalLink.tap();else await originalLink.press('Enter');
+  const sourcePage=await sourcePagePromise;
+  await sourcePage.getByRole('heading',{name:'Synthetic source destination',exact:true}).waitFor();
+  assert.equal(sourcePage.url(),sourceDestination,'source activation opens the indexed destination');
+  assert.equal(await sourcePage.evaluate(()=>window.opener===null),true,'new source tab cannot access its opener');
+  assert.equal(await sourcePage.evaluate(()=>document.referrer),'','source navigation omits the referring page');
+  await sourcePage.close();await context.unroute(sourceDestination);
+  assert.equal(await page.locator('#media-detail').isVisible(),true,'source navigation keeps the inline preview available');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+  console.log((mobile?'Mobile touch':'Desktop keyboard')+' source target sizes, original-link activation, separate tab and opener/referrer protection passed.');
+
   const closePreview=async()=>{const close=page.getByRole('button',{name:'Close story details',exact:true}).last();if(mobile)await close.tap();else{await close.focus();await page.keyboard.press('Enter');}};
   const preview=page.locator('#media-detail'),topClose=preview.getByRole('button',{name:'Close story details',exact:true}).first();
   assert.equal(await preview.getByRole('button',{name:'Close story details',exact:true}).count(),2,'long previews keep a close control at each end');
