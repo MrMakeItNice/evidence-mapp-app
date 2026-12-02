@@ -1,3 +1,4 @@
+import {publicationDateLabel} from '../media-tracker-ui.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readMediaFeed,selectMedia,pacificDay,validatePublicMediaExport,pacificRefreshWindow,mediaFeedFreshness} from '../media-tracker.mjs';
@@ -174,4 +175,16 @@ test('explicit staging creates only a validated private candidate and never reta
       assert.equal(await readFile(input,'utf8'),rejected);
     }
   }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('publication labels use Pacific dates across midnight and daylight saving without changing input',()=>{
+  for(const [published_at,label] of [
+    ['2026-12-02T07:30:00Z','Published: Dec 1, 2026, 11:30 PM Pacific'],
+    ['2026-12-02T14:03:00+05:30','Published: Dec 2, 2026, 12:33 AM Pacific'],
+    ['2026-07-02T07:30:00Z','Published: Jul 2, 2026, 12:30 AM Pacific']
+  ]){const r={published_at};assert.equal(publicationDateLabel(r),label);assert.equal(r.published_at,published_at);}
+});
+test('date-only and missing publication labels never invent a timestamp or timezone',()=>{
+  assert.equal(publicationDateLabel({published_date_reported:'2026-12-02'}),'Publisher-reported date: 2026-12-02 · Time/time zone unavailable; not counted in Pacific daily totals');
+  assert.equal(publicationDateLabel({}),'Publication date and timestamp unavailable');
 });

@@ -1,4 +1,8 @@
 import {validatePublicMediaExport,selectMedia,pacificDay,pacificRefreshWindow,mediaFeedFreshness} from './media-tracker.mjs';
+export function publicationDateLabel(r){
+  if(r.published_at)return 'Published: '+new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Los_Angeles'}).format(new Date(r.published_at))+' Pacific';
+  return r.published_date_reported?'Publisher-reported date: '+r.published_date_reported+' · Time/time zone unavailable; not counted in Pacific daily totals':'Publication date and timestamp unavailable';
+}
 // Never query pending/private Supabase records. Only a separately cleared, same-origin export may be consumed.
 export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new Date()}={}){
   const $=id=>document.getElementById(id);
@@ -19,7 +23,6 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
   const button=(label,fn)=>{const el=make('button',label);el.type='button';el.addEventListener('click',fn);return el;};
   const locFor=r=>mode()==='event'?r.event_location:r.publisher_location;
   const headline=r=>headlines.value==='translated'&&r.headline_translated?r.headline_translated:r.headline_original;
-  const date=r=>r.published_at?r.published_at+' · Pacific day shown in tracker':r.published_date_reported?'Publisher-reported date: '+r.published_date_reported+' · Time/time zone unavailable; not counted in Pacific daily totals':'Publication date and timestamp unavailable';
   const toneCounts=c=>Object.entries(c.counts).filter(([,v])=>v).map(([k,v])=>k+': '+v).join(' · ');
   function closeDetail(){detail.hidden=true;detail.removeAttribute('aria-labelledby');detail.replaceChildren();}
   function dismissDetail(){
@@ -30,7 +33,11 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
   function article(r,full=false){
     const node=make('article');const heading=make('h4',headline(r));heading.lang=headlines.value==='translated'&&r.headline_translated?'':r.language;node.append(heading);
     node.append(make('p',r.author?'By '+r.author:'Author not supplied by index'));
-    node.append(make('p',[r.outlet,r.publisher_country||'Publisher country unavailable','Source language: '+languageLabel(r.language),date(r)].join(' · ')));
+    const metadata=make('p',[r.outlet,r.publisher_country||'Publisher country unavailable','Source language: '+languageLabel(r.language)].join(' · ')+' · ');
+    const dateValue=r.published_at||r.published_date_reported;
+    if(dateValue){const published=make('time',publicationDateLabel(r));published.dateTime=dateValue;published.title='Source date: '+dateValue;metadata.append(published);}
+    else metadata.append(document.createTextNode(publicationDateLabel(r)));
+    node.append(metadata);
     node.append(link(r.attribution_url,'Attribution / content-use source (new tab)'));
     node.append(make('p','Reporting tone: '+r.tone+' — '+r.tone_rationale));
     if(headlines.value==='translated'&&r.headline_translated){

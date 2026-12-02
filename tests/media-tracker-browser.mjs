@@ -389,6 +389,14 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false,'mapped preview heading fits the viewport');
   console.log((mobile?'Mobile touch':'Desktop keyboard')+' mapped preview place heading, accessibility tree and responsive fit passed.');
   assert.match(await page.locator('#media-detail').textContent(),/positive: 1 · negative: 1/);
+  for(const target of ['#media-results','#media-detail']){
+    const published=page.locator(target+' article time').first();
+    assert.equal(await published.getAttribute('datetime'),feed.reports[0].published_at,'exact source timestamp is retained in semantic time markup');
+    assert.equal(await published.getAttribute('title'),'Source date: '+feed.reports[0].published_at);
+    assert.match(await published.textContent(),/^Published: [A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2} [AP]M Pacific$/);
+  }
+  console.log((mobile?'Mobile viewport':'Desktop')+' readable publication dates and original timestamp markup passed.');
+
   assert.equal(await page.locator('#media-detail a').filter({hasText:'Original article'}).count(),2);
   assert.equal(await page.locator('#media-detail').getByText('By Synthetic <author> & credit',{exact:true}).count(),1);
   assert.equal(await page.locator('#media-detail').getByText('Author not supplied by index',{exact:true}).count(),1);
