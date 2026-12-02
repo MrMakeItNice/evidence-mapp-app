@@ -20,9 +20,9 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   page.setDefaultTimeout(10000);
   const errors = [], unexpected = [];
-  let rejectCaseRequest = false, failedCaseRequests = 0;
+  let caseBatch=cases, rejectCaseRequest = false, failedCaseRequests = 0;
   page.on('pageerror', error => errors.push(error.message));
-  await page.route('**/*', async route => {
+  const fixtureRoute=async route => {
     const url = new URL(route.request().url());
     if (url.origin === 'https://board.example' && url.pathname === '/evidence-board.html')
       return route.fulfill({ contentType: 'text/html', body: html });
@@ -33,12 +33,13 @@ try {
         failedCaseRequests++;
         return route.fulfill({ status: 503, json: { error: 'Fixture service unavailable' }, headers: { 'access-control-allow-origin': '*' } });
       }
-      return route.fulfill({ json: cases, headers: { 'access-control-allow-origin': '*' } });
+      return route.fulfill({ json: caseBatch, headers: { 'access-control-allow-origin': '*' } });
     }
     if (url.pathname === '/favicon.ico') return route.fulfill({ status: 204 });
     unexpected.push(route.request().url());
     return route.abort();
-  });
+  };
+  await page.route('**/*',fixtureRoute);
   await page.goto('https://board.example/evidence-board.html#case=1');
   await page.waitForFunction(() => !document.getElementById('save').disabled);
   await page.keyboard.press('Tab');
@@ -282,6 +283,35 @@ try {
   assert.equal(await page.locator('#search').isEnabled(), true);
   assert.equal(failedCaseRequests, 1);
   console.log('PASS: native keyboard retry restores published fixture citations and search focus after an HTTP 503, without sample evidence.');
+  caseBatch=Array.from({length:40},(_,i)=>({id:String(i+1),title:'Browse fixture '+String(i+1).padStart(2,'0')}));
+  for(const mobile of [false,true]){
+    const browseContext=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1280,height:800},hasTouch:mobile,isMobile:mobile});
+    const browse=await browseContext.newPage();await browse.route('**/*',fixtureRoute);
+    browse.on('pageerror',e=>errors.push(e.message));
+    await browse.goto('https://board.example/evidence-board.html#case=1');
+    await browse.waitForFunction(()=>!document.getElementById('search').disabled);
+    const more=browse.getByRole('button',{name:'Show more cases',exact:true});
+    assert.equal(await browse.locator('#cases button').count(),18);
+    const originalBoard=await browse.locator('.tile').allTextContents(),originalUrl=browse.url();
+    for(const [count,newId] of [[36,'19'],[40,'37']]){
+      if(mobile)await more.tap();else await more.press('Enter');
+      assert.equal(await browse.locator('#cases button').count(),count);
+      assert.equal(await browse.evaluate(()=>document.activeElement.dataset.caseId),newId,'focus enters first newly revealed case');
+      assert.match(await browse.locator('#case-search-status').textContent(),new RegExp(count+' of 40'));
+      assert.equal(browse.url(),originalUrl);assert.deepEqual(await browse.locator('.tile').allTextContents(),originalBoard,'browsing does not replace the selected investigation');
+    }
+    assert.equal(await more.isVisible(),false,'hide control after all matches are shown');
+    await browse.locator('#search').fill('Browse fixture 0');
+    assert.equal(await browse.locator('#cases button').count(),9);assert.equal(await more.isVisible(),false);
+    await browse.getByRole('button',{name:'Clear search',exact:true}).click();
+    assert.equal(await browse.locator('#cases button').count(),18);assert.equal(await more.isVisible(),true);
+    if(mobile)assert.ok(await more.evaluate(el=>el.getBoundingClientRect().height>=44));
+    await browse.locator('#search').fill('No matching browse fixture');
+    assert.equal(await browse.locator('#cases button').count(),0);assert.equal(await more.isVisible(),false);
+    assert.equal(await browse.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    await browseContext.close();
+    console.log('PASS: '+(mobile?'Mobile tap':'Desktop Enter')+' Show more cases reveals 18/36/40, focuses first new result, preserves board/URL and resets on search.');
+  }
   assert.deepEqual(errors, [], 'no uncaught frontend exceptions');
   assert.deepEqual(unexpected, [], 'all requests use fixtures; no production data or outgoing source requests');
   console.log('PASS: no uncaught page errors or unexpected requests.');
