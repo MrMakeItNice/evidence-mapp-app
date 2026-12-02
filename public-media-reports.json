@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "public_media_reports",
-  "checked_at": "2026-12-01T14:04:45.302Z",
-  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window.",
+  "checked_at": "2026-12-02T01:57:20Z",
+  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion.",
   "reports": [
     {
       "id": "malabon-mangroves-20261130",
@@ -453,6 +453,90 @@
       ],
       "headline_translated": "EU increases humanitarian aid to Haiti by 4.5 million euros",
       "translation_attribution": "English translation by Evidence Atlas (AI-assisted)",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "aglebedkope-water-20261201",
+      "original_url": "https://gna.org.gh/2026/12/international-needs-improves-access-to-potable-water-at-aglebekope/",
+      "outlet": "Ghana News Agency",
+      "headline_original": "International Needs improves access to potable water at Aglebekope",
+      "language": "en",
+      "attribution_url": "https://gna.org.gh/2026/12/international-needs-improves-access-to-potable-water-at-aglebekope/",
+      "author": "Kekeli K. Blamey, GNA",
+      "publisher_country": "Ghana",
+      "published_date_reported": "2026-12-01",
+      "publication_time_source_url": "https://gna.org.gh/2026/12/international-needs-improves-access-to-potable-water-at-aglebekope/",
+      "tone": "positive",
+      "tone_rationale": "GNA reports that a local water facility was commissioned through a Ghanaian-Canadian nonprofit partnership; ongoing water quality and maintenance outcomes have not been independently assessed.",
+      "topics": [
+        "Aglebekope",
+        "clean water",
+        "community infrastructure"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "guelph-winter-clothing-20261201",
+      "original_url": "https://www.guelphtoday.com/cares/news/guelph-group-calls-for-help-keeping-neighbours-warm-this-winter-13075739",
+      "outlet": "GuelphToday",
+      "headline_original": "Guelph group calls for help keeping neighbours warm this winter",
+      "language": "en",
+      "attribution_url": "https://www.guelphtoday.com/cares/news/guelph-group-calls-for-help-keeping-neighbours-warm-this-winter-13075739",
+      "author": "Zaafina Naqvi, Community Cares team",
+      "publisher_country": "Canada",
+      "published_date_reported": "2026-12-01",
+      "publication_time_source_url": "https://www.guelphtoday.com/cares/news/guelph-group-calls-for-help-keeping-neighbours-warm-this-winter-13075739",
+      "tone": "mixed",
+      "tone_rationale": "The local feature describes ongoing volunteer meals and winter clothing collection, while the organization reports a shortage of larger winter garments; additional donations are not yet confirmed.",
+      "topics": [
+        "Guelph",
+        "volunteering",
+        "winter clothing",
+        "housing insecurity"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "ucr-rise-stem-20261201",
+      "original_url": "https://news.ucr.edu/articles/2026/12/01/new-pathway-students-graduate-research-careers",
+      "outlet": "UC Riverside News",
+      "headline_original": "New pathway for students to graduate research careers",
+      "language": "en",
+      "attribution_url": "https://news.ucr.edu/articles/2026/12/01/new-pathway-students-graduate-research-careers",
+      "author": "Iqbal Pittalwala",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-01",
+      "publication_time_source_url": "https://news.ucr.edu/articles/2026/12/01/new-pathway-students-graduate-research-careers",
+      "tone": "positive",
+      "tone_rationale": "UC Riverside announces a joint training pathway with Cal State San Bernardino; future student outcomes have not yet been measured.",
+      "topics": [
+        "STEM",
+        "higher education",
+        "research training"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "amfar-hiv-research-funding-20261201",
+      "original_url": "https://www.amfar.org/news/amfar-announces-nearly-2-7-million-investment-in-study-targeting-functional-hiv-cure/",
+      "outlet": "amfAR",
+      "headline_original": "amfAR Announces Nearly $2.7 Million Investment in Study Targeting Functional HIV Cure",
+      "language": "en",
+      "attribution_url": "https://www.amfar.org/news/amfar-announces-nearly-2-7-million-investment-in-study-targeting-functional-hiv-cure/",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-01",
+      "publication_time_source_url": "https://www.amfar.org/news/amfar-announces-nearly-2-7-million-investment-in-study-targeting-functional-hiv-cure/",
+      "tone": "positive",
+      "tone_rationale": "The research funder announces investment in an experimental HIV treatment strategy; a functional cure has not been demonstrated by this announcement.",
+      "topics": [
+        "HIV",
+        "research funding",
+        "block and lock"
+      ],
       "publication_status": "published",
       "editorial_status": "cleared_for_public_index"
     }
