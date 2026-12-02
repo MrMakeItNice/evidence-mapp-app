@@ -275,6 +275,22 @@ try{
   assert.equal(await page.locator('[data-edition-story]:visible').count(),issueStoryCount,'ordinary query clearing also restores the issue');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
   console.log((mobile?'Mobile touch':'Desktop keyboard')+' magazine no-match recovery, local story restoration, status, 44px target and search focus passed.');
+  const newsQuery=page.locator('#media-query'),jumpResults=page.getByRole('link',{name:'Jump to news results',exact:true});
+  await newsQuery.fill('');await newsQuery.press('Enter');
+  if(await page.locator('#media-results-panel').evaluate(el=>el.open))await page.locator('#media-results-title').click();
+  await newsQuery.focus();await page.keyboard.press('Tab');await page.keyboard.press('Tab');await page.keyboard.press('Tab');
+  assert.equal(await jumpResults.evaluate(el=>el===document.activeElement),true,'native Tab reaches the results shortcut before filters');
+  const jumpBox=await jumpResults.boundingBox();
+  assert.ok(jumpBox&&jumpBox.height>=44&&jumpBox.x>=0&&jumpBox.y>=0&&jumpBox.x+jumpBox.width<=page.viewportSize().width,'focused shortcut is visible and fits the viewport');
+  assert.equal(await jumpResults.evaluate(el=>getComputedStyle(el).color),await page.getByRole('link',{name:'Skip to main content',exact:true}).evaluate(el=>getComputedStyle(el).color),'shortcut keeps the existing dark text on mint background');
+  if(mobile)await jumpResults.tap();else await page.keyboard.press('Enter');
+  await page.waitForURL(url=>url.hash==='#media-results-title');
+  await page.waitForFunction(()=>document.activeElement?.id==='media-results-title');
+  assert.equal(await page.locator('#media-results-panel').evaluate(el=>el.open),true,'shortcut opens a collapsed results disclosure');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('#media-results article a').first().evaluate(el=>el===document.activeElement),true,'next Tab reaches the first result source');
+  assert.equal(await newsQuery.inputValue(),'');
+  console.log((mobile?'Mobile viewport':'Desktop keyboard')+' focused results shortcut, native destination focus and next-source continuation passed.');
   const filterResults=page.locator('#media-results-panel');
   for(const [selector,value] of [['#media-country','Fixture country'],['#media-language','es'],['#media-outlet','Fixture outlet B']]){
     await page.locator('#media-clear').click();

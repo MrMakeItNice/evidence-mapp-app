@@ -15,6 +15,7 @@
 /* Bypass the repeated header without adding clutter to the resting page. */
 .skip-link{position:fixed;z-index:100;top:12px;left:12px;min-height:44px;padding:12px 16px;max-width:calc(100vw - 24px);background:var(--accent);color:var(--bg);font-weight:700;transform:translateY(calc(-100% - 20px))}
 .skip-link:focus{transform:translateY(0)}
+.daily-media .skip-link{color:var(--bg);min-height:44px}
 #explore:focus-visible,#mystery-atlas-title:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
 /* Vertical swipes scroll the page; horizontal swipes can rotate the globe. */
 .globe-viewport{position:relative;width:100%;height:100%}
@@ -254,6 +255,7 @@
   <form id="media-search" role="search" aria-label="Search indexed news stories">
     <label for="media-query">Search stories, topics, outlets, dates or locations</label>
     <div class="media-controls"><input id="media-query" type="search" autocomplete="off" aria-describedby="media-date-search-help"><button type="submit">Search stories</button><button type="button" id="media-clear">Clear to today</button></div>
+    <a id="media-results-jump" class="skip-link" href="#media-results-title">Jump to news results</a>
     <div class="media-controls"><label>Country <select id="media-country"><option value="">All countries</option></select></label><label>Language <select id="media-language"><option value="">All languages</option></select></label><label>Outlet <select id="media-outlet"><option value="">All outlets</option></select></label></div>
     <div class="media-controls"><label>Map location <select id="media-map-mode"><option value="publisher">Publisher / publication</option><option value="event">Documented event</option><option value="reviewed">Reviewed investigation events</option></select></label><label>Headlines <select id="media-headline-mode"><option value="original">Original language</option><option value="translated">Attributed translation</option></select></label><button type="button" id="media-refresh">Refresh feed</button></div>
   </form>
@@ -262,7 +264,7 @@
   <p>These are provisional story-level labels, not ratings of outlets, measures of global harm, or independent verification. Mixed-location clusters use a gray marker with all categories listed below.</p>
   <details id="media-outlet-samples"><summary>Outlet sample counts</summary><ul id="media-outlet-list"></ul></details>
   <details id="media-location-list"><summary>Publication / event map clusters</summary><ul id="media-clusters"></ul></details>
-  <details id="media-results-panel"><summary>Search and Compare coverage <span id="media-result-total"></span></summary><p>Related coverage is grouped by the supplied topic identifier, not assumed to prove a connection. Different tones do not establish conflicting claims. Independently supported evidence and missing perspectives require a separate, sourced editorial comparison; none is inferred here.</p><div id="media-results"></div></details>
+  <details id="media-results-panel"><summary id="media-results-title">Search and Compare coverage <span id="media-result-total"></span></summary><p>Related coverage is grouped by the supplied topic identifier, not assumed to prove a connection. Different tones do not establish conflicting claims. Independently supported evidence and missing perspectives require a separate, sourced editorial comparison; none is inferred here.</p><div id="media-results"></div></details>
   <section id="media-detail" tabindex="-1" aria-label="Selected reporting and location provenance" hidden></section>
 </section>
 
@@ -418,6 +420,7 @@
 (function(){
   // Keep early submissions on-page while the deferred search module is loading.
   const mediaForm=document.getElementById('media-search');
+  document.getElementById('media-results-jump').addEventListener('click',()=>{document.getElementById('media-results-panel').open=true;});
   mediaForm.addEventListener('submit',event=>{
     if(mediaForm.dataset.mediaReady==='1')return;
     event.preventDefault();
