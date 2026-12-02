@@ -21,7 +21,7 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
   const headline=r=>headlines.value==='translated'&&r.headline_translated?r.headline_translated:r.headline_original;
   const date=r=>r.published_at?r.published_at+' · Pacific day shown in tracker':r.published_date_reported?'Publisher-reported date: '+r.published_date_reported+' · Time/time zone unavailable; not counted in Pacific daily totals':'Publication date and timestamp unavailable';
   const toneCounts=c=>Object.entries(c.counts).filter(([,v])=>v).map(([k,v])=>k+': '+v).join(' · ');
-  function closeDetail(){detail.hidden=true;detail.replaceChildren();}
+  function closeDetail(){detail.hidden=true;detail.removeAttribute('aria-labelledby');detail.replaceChildren();}
   function dismissDetail(){
     const target=previewReturnTo.isConnected?(previewReturnTo.closest('details:not([open])')?.querySelector('summary')||previewReturnTo):query;
     closeDetail();(target.getClientRects().length?target:query).focus();
@@ -52,7 +52,10 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
   }
   function showStories(stories,title,loc,returnTo=query){
     previewReturnTo=returnTo;
-    detail.replaceChildren(make('h3',title),button('Close story details',dismissDetail),...stories.map(r=>article(r,true)),button('Close story details',dismissDetail));
+    const heading=make('h3',title);heading.id='media-detail-title';
+    detail.replaceChildren(heading,button('Close story details',dismissDetail),...stories.map(r=>article(r,true)),button('Close story details',dismissDetail));
+    if(stories.length===1)detail.querySelector('article h4').id='media-detail-story-title';
+    detail.setAttribute('aria-labelledby',heading.id+(stories.length===1?' media-detail-story-title':''));
     detail.hidden=false;detail.focus();if(loc&&mode()!=='reviewed')focusHandler(loc);
   }
   function inspectClusters(items,returnTo=query){

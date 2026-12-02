@@ -357,6 +357,7 @@ try{
   assert.equal(await page.locator('#media-detail').getByRole('heading',{level:3,name:clusterHeading,exact:true}).count(),1,'multi-report preview retains its common mapped place and tones');
   const previewHeadingAX=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
   assert.ok(previewHeadingAX.nodes.some(n=>!n.ignored&&n.role?.value==='heading'&&n.name?.value===clusterHeading),'preview place is exposed through the native heading');
+  assert.ok(previewHeadingAX.nodes.some(n=>!n.ignored&&n.role?.value==='region'&&n.name?.value===clusterHeading),'multi-report preview region uses its visible cluster heading');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false,'mapped preview heading fits the viewport');
   console.log((mobile?'Mobile touch':'Desktop keyboard')+' mapped preview place heading, accessibility tree and responsive fit passed.');
   assert.match(await page.locator('#media-detail').textContent(),/positive: 1 · negative: 1/);
@@ -434,6 +435,10 @@ try{
     if(mobile)await action.tap();else{await action.focus();await page.keyboard.press('Enter');}
     assert.equal(await page.locator('#media-detail').evaluate(el=>el===document.activeElement),true);
     assert.equal(await page.locator('#media-detail h4').textContent(),feed.reports[index].headline_original);
+    const previewName='Selected story '+feed.reports[index].headline_original;
+    assert.equal(await page.getByRole('region',{name:previewName,exact:true}).count(),1,'focused story region identifies the displayed headline');
+    const storyRegionAX=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+    assert.ok(storyRegionAX.nodes.some(n=>!n.ignored&&n.role?.value==='region'&&n.name?.value===previewName),'native accessibility tree updates the preview region name for each story');
     assert.equal(await page.locator('#media-detail article').count(),1);
     assert.equal(await page.locator('#media-detail a').filter({hasText:'Original article'}).getAttribute('href'),fixtureURL+'/'+feed.reports[index].id);
     if(index===2)assert.match(await page.locator('#media-detail').textContent(),/No sourced location in this map mode; no pin/);
@@ -445,6 +450,7 @@ try{
     await closePreview();
     assert.equal(await action.evaluate(el=>el===document.activeElement),true,'story preview returns to its exact invoking button');
     assert.equal(await page.locator('#media-detail').isVisible(),false);
+    assert.equal(await page.locator('#media-detail').getAttribute('aria-labelledby'),null,'dismissal removes references to cleared preview headings');
     assert.equal(await page.locator('#media-query').inputValue(),'');
     if(!mobile){assert.equal(await action.evaluate(el=>el.matches(':focus-visible')),true);if(index===0){await page.keyboard.press('Tab');assert.equal(await page.locator('#media-results article').nth(1).locator('a').first().evaluate(el=>el===document.activeElement),true,'next Tab continues at next story');}}
   }
