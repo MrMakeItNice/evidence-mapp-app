@@ -339,6 +339,7 @@ try{
   assert.equal(await singleCluster.textContent(),'Inspect reporting: Synthetic fixture point · 1 indexed report · negative: 1');
   if(mobile)await singleCluster.tap();else await singleCluster.press('Enter');
   assert.equal(await page.locator('#media-detail article').count(),1,'single-report cluster opens only its indexed story');
+  assert.equal(await page.locator('#media-detail').getByRole('heading',{level:3,name:'Reporting cluster · Synthetic fixture point · negative: 1',exact:true}).count(),1,'single-report preview keeps the mapped place in its heading');
   await page.getByRole('button',{name:'Close story details',exact:true}).last().click();
   assert.equal(await singleCluster.evaluate(el=>el===document.activeElement),true,'single-report dismissal restores the named cluster control');
   await page.locator('#media-outlet').selectOption('');
@@ -352,6 +353,12 @@ try{
 
   if(mobile)await cluster.tap();else{await cluster.focus();await page.keyboard.press('Enter');}
   await page.locator('#media-detail').filter({hasText:'Reporting cluster'}).waitFor();
+  const clusterHeading='Reporting cluster · Synthetic fixture point · positive: 1 · negative: 1';
+  assert.equal(await page.locator('#media-detail').getByRole('heading',{level:3,name:clusterHeading,exact:true}).count(),1,'multi-report preview retains its common mapped place and tones');
+  const previewHeadingAX=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+  assert.ok(previewHeadingAX.nodes.some(n=>!n.ignored&&n.role?.value==='heading'&&n.name?.value===clusterHeading),'preview place is exposed through the native heading');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false,'mapped preview heading fits the viewport');
+  console.log((mobile?'Mobile touch':'Desktop keyboard')+' mapped preview place heading, accessibility tree and responsive fit passed.');
   assert.match(await page.locator('#media-detail').textContent(),/positive: 1 · negative: 1/);
   assert.equal(await page.locator('#media-detail a').filter({hasText:'Original article'}).count(),2);
   assert.equal(await page.locator('#media-detail').getByText('By Synthetic <author> & credit',{exact:true}).count(),1);

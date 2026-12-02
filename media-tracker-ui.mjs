@@ -57,7 +57,8 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
   }
   function inspectClusters(items,returnTo=query){
     const unique=new Map();for(const cluster of items)for(const story of cluster.stories)unique.set(story.id,story);
-    showStories([...unique.values()],items.length===1?'Reporting cluster · '+toneCounts(items[0]):'Overlapping reporting clusters',null,returnTo);
+    const first=items.length===1?items[0].stories[0]:null,loc=first?locFor(first):null;
+    showStories([...unique.values()],items.length===1?'Reporting cluster · '+(loc?.label||'Mapped point')+' · '+toneCounts(items[0]):'Overlapping reporting clusters',null,returnTo);
   }
   function languageLabel(code){
     try{const name=new Intl.DisplayNames(['en'],{type:'language',fallback:'code'}).of(code);return name&&name!==code?name+' ('+code+')':code;}catch{return code;}
