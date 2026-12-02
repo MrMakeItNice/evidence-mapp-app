@@ -167,6 +167,22 @@ try{
   assert.equal(await page.locator('#media-query').evaluate(el=>el===document.activeElement),true,'outside pointer focus remains at its destination');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
   console.log((mobile?'Mobile viewport':'Desktop')+' More navigation native toggle, scoped Escape, forward/backward Tab exit, internal traversal and outside-pointer focus passed.');
+  const newsHeading=page.locator('h2#daily-media-title'),newsLink=moreNav.getByRole('link',{name:'News Pulse',exact:true});
+  const restingHeaderHeight=(await page.locator('.top').boundingBox()).height,newsNavigationRequests=feedRequests;
+  await moreSummary.focus();await page.keyboard.press('Enter');
+  if(mobile)await newsLink.tap();else await newsLink.press('Enter');
+  await page.waitForURL(url=>url.hash==='#daily-media-title');
+  assert.equal(await newsHeading.evaluate(el=>el===document.activeElement),true,'News Pulse arrives at its named heading');
+  assert.equal(await newsHeading.getAttribute('tabindex'),'-1','heading does not add a regular Tab stop');
+  if(!mobile)assert.equal(await newsHeading.evaluate(el=>el.matches(':focus-visible')&&getComputedStyle(el).outlineStyle==='solid'),true,'keyboard arrival uses the existing tracker focus outline');
+  assert.equal(await moreNav.evaluate(el=>el.open),false,'News Pulse arrival collapses More');
+  assert.equal((await page.locator('.top').boundingBox()).height,restingHeaderHeight,'new destination preserves collapsed header height');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('#media-query').evaluate(el=>el===document.activeElement),true,'next Tab reaches story search');
+  assert.equal(feedRequests,newsNavigationRequests,'same-page news navigation does not reload the export');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+  await moreSummary.focus();
+  console.log((mobile?'Mobile touch':'Desktop keyboard')+' News Pulse navigation, heading focus, search continuation and compact header passed.');
   const exploreHeading=page.locator('h2#explore'),firstPath=page.locator('.pathways a').first();
   for(const [index,entry] of [page.locator('.globe-cta'),moreNav.locator('a[href="#explore"]')].entries()){
     if(index===1){await moreSummary.focus();await page.keyboard.press('Enter');}
