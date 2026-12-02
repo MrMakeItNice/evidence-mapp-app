@@ -784,6 +784,20 @@ try{
   assert.equal(await page.getByRole('navigation',{name:'Magazine sections',exact:true}).getByRole('link',{name:'Cover story',exact:true}).evaluate(el=>el===document.activeElement),true,'next Tab enters magazine section navigation');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false,'magazine arrival fits viewport');
   console.log((mobile?'Mobile touch':'Desktop keyboard')+' Evidence Board to Magazine heading arrival, ink focus outline and next-Tab section navigation passed.');
+  const staticContext=await browser.newContext({javaScriptEnabled:false,viewport:mobile?{width:390,height:844}:{width:1360,height:900},isMobile:mobile,hasTouch:mobile});
+  const staticPage=await staticContext.newPage();
+  await staticPage.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort());
+  for(const selector of ['header .brand','header nav a:first-child']){
+    await staticPage.goto(base+'/evidence-board.html');
+    const home=staticPage.locator(selector);
+    assert.equal(await home.getAttribute('href'),'./index.html','board home/globe links bypass the script-only preview redirect');
+    if(mobile)await home.tap();else await home.press('Enter');
+    await staticPage.waitForURL(url=>url.pathname==='/index.html');
+    assert.equal(await staticPage.title(),'Evidence Atlas — Follow the Evidence');
+    assert.equal(await staticPage.locator('.hero h1').isVisible(),true,'native link reaches the homepage with JavaScript disabled');
+  }
+  await staticContext.close();
+  console.log((mobile?'Mobile touch viewport':'Desktop keyboard')+' board brand and globe links reach the homepage without JavaScript or preview redirect passed.');
   await context.close();
  }
  console.log('Desktop keyboard and mobile touch browser fixture checks passed, including empty-day/no-match Browse-all recovery via Enter/tap, local dated/date-only results and daily reset, exact preview focus restoration, keyboard focus visibility and next-story Tab continuation; mapped/unmapped previews, contextual/translated names, About-feed disclosure, concise status and failure cleanup retained.');
