@@ -419,6 +419,22 @@ try{
   await page.locator('#media-headline-mode').selectOption('translated');
   assert.match(await page.locator('#media-results').textContent(),/Synthetic translation/);
   assert.equal(await page.locator('#media-results button').getAttribute('aria-label'),'Read story details: Water — Fixture outlet B');
+  for(const target of ['#media-results','#media-detail']){
+    if(target==='#media-detail')await page.locator('#media-results button').press('Enter');
+    const original=page.locator(target+' p span[lang]');
+    assert.equal(await original.textContent(),'Agua','original headline text is preserved');
+    assert.equal(await original.getAttribute('lang'),'es','original text retains the indexed source language');
+    assert.equal(await original.evaluate(el=>el.parentElement.textContent),'Original: Agua · Translation: Synthetic translation','visible wording and translation credit remain unchanged');
+    assert.equal(await original.evaluate(el=>el.parentElement.closest('[lang]').getAttribute('lang')),'en','English labels and credit retain the page language');
+    assert.equal(await page.locator(target+' h4').getAttribute('lang'),'','translated heading continues to inherit the page language');
+  }
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#media-results button').evaluate(el=>el===document.activeElement),true);
+  await page.locator('#media-headline-mode').selectOption('original');
+  assert.equal(await page.locator('#media-results h4').getAttribute('lang'),'es');
+  assert.equal(await page.locator('#media-results p span[lang]').count(),0,'original mode does not duplicate the original headline');
+  await page.locator('#media-headline-mode').selectOption('translated');
+  console.log((mobile?'Mobile viewport':'Desktop')+' original-headline language boundaries in translated results/details, unchanged credit and mode switching passed.');
   await page.locator('#media-map-mode').selectOption('event');
   assert.equal(await page.locator('#media-clusters button').count(),0);
   await page.locator('#media-clear').click();
