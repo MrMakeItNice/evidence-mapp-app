@@ -596,6 +596,19 @@ try{
   assert.equal((await page.locator('#media-results').textContent()).includes('Source language: es'),true,'missing DisplayNames keeps the indexed code in story metadata');
   await page.evaluate(()=>{Intl.DisplayNames=window.savedDisplayNames;});
   console.log((mobile?'Mobile viewport':'Desktop')+' readable language selection and source-language metadata, refresh persistence, Portuguese, malformed-code and missing-API fallbacks passed.');
+  // Use the real board header route; board data loading is outside this navigation check.
+  await page.goto(base+'/evidence-board.html');
+  const boardMagazineLink=page.getByRole('link',{name:'Magazine',exact:true});
+  if(mobile)await boardMagazineLink.tap();else await boardMagazineLink.press('Enter');
+  await page.waitForURL(url=>url.hash==='#magazine-title');
+  await page.waitForFunction(()=>document.activeElement.id==='magazine-title');
+  const magazineTitle=page.locator('h2#magazine-title');
+  assert.equal(await magazineTitle.getAttribute('tabindex'),'-1','magazine arrival does not add a regular Tab stop');
+  if(!mobile)assert.equal(await magazineTitle.evaluate(el=>{const s=getComputedStyle(el);return el.matches(':focus-visible')&&s.outlineStyle==='solid'&&s.outlineColor===s.color;}),true,'magazine arrival uses the paper-and-ink heading outline');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.getByRole('navigation',{name:'Magazine sections',exact:true}).getByRole('link',{name:'Cover story',exact:true}).evaluate(el=>el===document.activeElement),true,'next Tab enters magazine section navigation');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false,'magazine arrival fits viewport');
+  console.log((mobile?'Mobile touch':'Desktop keyboard')+' Evidence Board to Magazine heading arrival, ink focus outline and next-Tab section navigation passed.');
   await context.close();
  }
  console.log('Desktop keyboard and mobile touch browser fixture checks passed, including empty-day/no-match Browse-all recovery via Enter/tap, local dated/date-only results and daily reset, exact preview focus restoration, keyboard focus visibility and next-story Tab continuation; mapped/unmapped previews, contextual/translated names, About-feed disclosure, concise status and failure cleanup retained.');

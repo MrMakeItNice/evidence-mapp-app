@@ -67,7 +67,7 @@
 /* The Evidence issue layout */
 .magazine [hidden]{display:none}
 .magazine .edition-nav{margin:16px 0}
-.magazine h3[tabindex="-1"]:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.magazine h2[tabindex="-1"]:focus-visible,.magazine h3[tabindex="-1"]:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 .magazine .edition-links{display:flex;flex-wrap:wrap;gap:8px 20px}
 .magazine .edition-links a{text-decoration:underline;text-underline-offset:3px;font-weight:700}
 .magazine a:focus-visible,.magazine input:focus-visible,.magazine button:focus-visible{outline:3px solid #92352d;outline-offset:3px}
@@ -321,7 +321,7 @@
   <p class="atlas-pulse-status" id="atlas-pulse-status" role="status" aria-live="polite">Loading reviewed feed…</p>
   <p><a href="./global-evidence-pulse.json">Inspect the source feed and methodology</a></p>
 </section>
-<section class="magazine" aria-labelledby="magazine-title"><div class="magazine-masthead"><div class="magazine-topline"><span>Independent Inquiry · Global Edition</span><span>Vol. 01 · November 13, 2026</span></div><h2 id="magazine-title" class="magazine-name">THE EVIDENCE</h2><p class="magazine-deck">An Atlas of People, Power, Patterns & Possibilities</p></div>
+<section class="magazine" aria-labelledby="magazine-title"><div class="magazine-masthead"><div class="magazine-topline"><span>Independent Inquiry · Global Edition</span><span>Vol. 01 · November 13, 2026</span></div><h2 id="magazine-title" class="magazine-name" tabindex="-1">THE EVIDENCE</h2><p class="magazine-deck">An Atlas of People, Power, Patterns & Possibilities</p></div>
       <nav class="edition-links edition-nav" aria-label="Magazine sections">
         <a href="#magazine-cover">Cover story</a>
         <a href="#magazine-news">Top stories</a>
