@@ -183,6 +183,21 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
   await moreSummary.focus();
   console.log((mobile?'Mobile touch':'Desktop keyboard')+' News Pulse navigation, heading focus, search continuation and compact header passed.');
+  const mysteryHeading=page.locator('h2#mystery-atlas-title'),mysteryLink=moreNav.getByRole('link',{name:'Mystery Atlas',exact:true});
+  await moreSummary.focus();await page.keyboard.press('Enter');
+  if(mobile)await mysteryLink.tap();else await mysteryLink.press('Enter');
+  await page.waitForURL(url=>url.hash==='#mystery-atlas-title');
+  assert.equal(await mysteryHeading.evaluate(el=>el===document.activeElement),true,'Mystery Atlas arrives at its named heading');
+  assert.equal(await mysteryHeading.getAttribute('tabindex'),'-1','Mystery Atlas heading does not add a regular Tab stop');
+  if(!mobile)assert.equal(await mysteryHeading.evaluate(el=>el.matches(':focus-visible')&&getComputedStyle(el).outlineStyle==='solid'),true,'keyboard arrival has a visible heading outline');
+  assert.equal(await moreNav.evaluate(el=>el.open),false,'Mystery Atlas arrival collapses More');
+  assert.equal(await page.locator('section#mystery-atlas').count(),1,'existing section fragment remains available');
+  assert.equal((await page.locator('.top').boundingBox()).height,restingHeaderHeight,'Mystery Atlas destination preserves collapsed header height');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.getByRole('link',{name:'Open the Mystery Atlas workspace',exact:true}).evaluate(el=>el===document.activeElement),true,'next Tab reaches the Mystery Atlas workspace');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
+  await moreSummary.focus();
+  console.log((mobile?'Mobile touch':'Desktop keyboard')+' Mystery Atlas navigation, heading focus, workspace continuation and compact header passed.');
   const exploreHeading=page.locator('h2#explore'),firstPath=page.locator('.pathways a').first();
   for(const [index,entry] of [page.locator('.globe-cta'),moreNav.locator('a[href="#explore"]')].entries()){
     if(index===1){await moreSummary.focus();await page.keyboard.press('Enter');}
