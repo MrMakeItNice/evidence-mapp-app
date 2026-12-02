@@ -39,7 +39,7 @@ const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use
 try{
  for(const mobile of [false,true]){
   const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1}:{viewport:{width:1360,height:900}});
-  const page=await context.newPage();let unavailable=false,invalid=false,stale=false,older=false,empty=false,replacementFeed=false,fallbackLanguage='',feedRequests=0;
+  const page=await context.newPage();let unavailable=false,invalid=false,stale=false,older=false,empty=false,replacementFeed=false,bidiFixture=false,fallbackLanguage='',feedRequests=0;
   let holdSearchModule=true,releaseSearchModule;
   const searchModuleGate=new Promise(resolve=>{releaseSearchModule=resolve;});
   // Observe the real request signals to check deadline cleanup after a successful retry.
@@ -53,7 +53,7 @@ try{
     if(url===base+'/public-media-reports.json'){
       feedRequests++;
       if(stallMode)return route.continue();
-      const exported=replacementFeed?{...feed,reports:[story('replacement',{language:'pt',publisher_country:'Other country',outlet:'Other outlet'})]}:fallbackLanguage?{...feed,reports:[story('language-fixture',{language:fallbackLanguage})]}:empty?{...feed,reports:[]}:older?{...feed,reports:feed.reports.map(r=>({...r,published_at:r.published_at?'2000-01-01T12:00:00Z':null}))}:invalid?{...feed,reports:[...feed.reports,story('d',{editorial_status:'pending',headline_original:'Private fixture never visible'})]}:stale?{...feed,checked_at:'2000-01-01T00:00:00Z'}:feed;
+      const exported=bidiFixture?{...feed,reports:[story('bidi',{language:'ar',headline_original:'(2026) عنوان تجريبي C++',headline_translated:'(2026) Synthetic C++ headline',translation_attribution:'Synthetic test translation'})]}:replacementFeed?{...feed,reports:[story('replacement',{language:'pt',publisher_country:'Other country',outlet:'Other outlet'})]}:fallbackLanguage?{...feed,reports:[story('language-fixture',{language:fallbackLanguage})]}:empty?{...feed,reports:[]}:older?{...feed,reports:feed.reports.map(r=>({...r,published_at:r.published_at?'2000-01-01T12:00:00Z':null}))}:invalid?{...feed,reports:[...feed.reports,story('d',{editorial_status:'pending',headline_original:'Private fixture never visible'})]}:stale?{...feed,checked_at:'2000-01-01T00:00:00Z'}:feed;
       return route.fulfill({status:unavailable?503:200,contentType:'application/json',body:JSON.stringify(exported)});
     }
     if(url.includes('cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js'))return route.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:readFileSync('node_modules/three/build/three.module.js','utf8')});
@@ -748,6 +748,29 @@ try{
   assert.equal((await page.locator('#media-results').textContent()).includes('Source language: es'),true,'missing DisplayNames keeps the indexed code in story metadata');
   await page.evaluate(()=>{Intl.DisplayNames=window.savedDisplayNames;});
   console.log((mobile?'Mobile viewport':'Desktop')+' readable language selection and source-language metadata, refresh persistence, Portuguese, malformed-code and missing-API fallbacks passed.');
+  await page.locator('#media-clear').click();await page.locator('#media-headline-mode').selectOption('original');bidiFixture=true;await refresh();
+  await page.locator('#media-results h4').filter({hasText:'عنوان تجريبي'}).waitFor({state:'attached'});
+  const originalBidi='(2026) عنوان تجريبي C++';
+  for(const mode of ['original','translated']){
+    await page.locator('#media-headline-mode').selectOption(mode);
+    const expected=mode==='original'?originalBidi:'(2026) Synthetic C++ headline';
+    const action=page.locator('#media-results button');if(mobile)await action.tap();else await action.press('Enter');
+    for(const target of ['#media-results','#media-detail']){
+      const heading=page.locator(target+' article h4');
+      assert.equal(await heading.textContent(),expected,'displayed headline text remains exact');
+      assert.equal(await heading.getAttribute('dir'),'auto');
+      assert.equal(await heading.evaluate(el=>getComputedStyle(el).direction),mode==='original'?'rtl':'ltr','direction follows headline text, not source-language metadata');
+      if(mode==='translated'){
+        const original=page.locator(target+' p span[lang]');
+        assert.equal(await original.textContent(),originalBidi);assert.equal(await original.getAttribute('lang'),'ar');
+        assert.equal(await original.getAttribute('dir'),'auto');
+        assert.equal(await original.evaluate(el=>getComputedStyle(el).direction),'rtl','original is isolated inside English translation attribution');
+      }
+    }
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false,'mixed-direction headline fits viewport');
+    await closePreview();
+  }
+  console.log((mobile?'Mobile touch viewport':'Desktop keyboard')+' original/translated mixed-direction headlines, exact text, isolated original and preview interaction passed.');
   // Use the real board header route; board data loading is outside this navigation check.
   await page.goto(base+'/evidence-board.html');
   const boardMagazineLink=page.getByRole('link',{name:'Magazine',exact:true});

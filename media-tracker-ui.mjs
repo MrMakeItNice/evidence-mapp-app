@@ -40,7 +40,7 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
   }
   detail.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&!e.isComposing&&!detail.hidden){e.preventDefault();e.stopPropagation();dismissDetail();}});
   function article(r,full=false){
-    const node=make('article');const heading=make('h4',headline(r));heading.lang=headlines.value==='translated'&&r.headline_translated?'':r.language;node.append(heading);
+    const node=make('article');const heading=make('h4',headline(r));heading.dir='auto';heading.lang=headlines.value==='translated'&&r.headline_translated?'':r.language;node.append(heading);
     node.append(make('p',r.author?'By '+r.author:'Author not supplied by index'));
     const metadata=make('p',[r.outlet,r.publisher_country||'Publisher country unavailable','Source language: '+languageLabel(r.language)].join(' · ')+' · ');
     const dateValue=r.published_at||r.published_date_reported;
@@ -51,7 +51,7 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     node.append(make('p','Reporting tone: '+r.tone+' — '+r.tone_rationale));
     if(headlines.value==='translated'&&r.headline_translated){
       const original=make('p','Original: '),originalHeadline=make('span',r.headline_original);
-      originalHeadline.lang=r.language;
+      originalHeadline.lang=r.language;originalHeadline.dir='auto';
       original.append(originalHeadline,document.createTextNode(' · Translation: '+r.translation_attribution));node.append(original);
     }
     const loc=locFor(r);
