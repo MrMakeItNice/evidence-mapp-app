@@ -309,6 +309,20 @@ try {
     await browse.locator('#search').fill('No matching browse fixture');
     assert.equal(await browse.locator('#cases button').count(),0);assert.equal(await more.isVisible(),false);
     assert.equal(await browse.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    await browse.getByRole('button',{name:'Clear search',exact:true}).click();
+    const destination=browse.locator('#cases button').nth(1);
+    if(mobile)await destination.tap();else await destination.press('Enter');
+    assert.equal(await browse.locator('#heading').textContent(),'Browse fixture 02');
+    assert.equal(await browse.evaluate(()=>document.activeElement.id),'heading','explicit case selection arrives at investigation heading');
+    assert.ok(browse.url().endsWith('#case=2'));
+    assert.equal(await destination.getAttribute('aria-pressed'),'true');
+    assert.equal(await browse.locator('#cases button').count(),18,'selection preserves search results');
+    const arrival=await browse.locator('#heading').evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {top:r.top,bottom:r.bottom,height:innerHeight,outline:s.outlineStyle}});
+    assert.ok(arrival.top>=0&&arrival.bottom<=arrival.height,'heading visible after selection');
+    assert.equal(arrival.outline,'solid');
+    await browse.keyboard.press('Tab');
+    assert.equal(await browse.evaluate(()=>document.activeElement.id),'zin','next Tab enters board controls');
+    console.log('PASS: '+(mobile?'Mobile tap':'Desktop Enter')+' case selection focuses visible investigation heading, preserves results and continues to Zoom with Tab.');
     await browseContext.close();
     console.log('PASS: '+(mobile?'Mobile tap':'Desktop Enter')+' Show more cases reveals 18/36/40, focuses first new result, preserves board/URL and resets on search.');
   }

@@ -267,7 +267,7 @@ test('focused cards retain focus on Escape and leave modified activation/browser
 });
 
 
-test('case navigation identifies the current case without replacing the focused button or search', async () => {
+test('case navigation focuses the new investigation without replacing navigation buttons or search', async () => {
   const { get, document } = await createBoard([{ id: '1', title: 'Published case' }, { id: '2', title: 'Second investigation' }]);
   assert.deepEqual(get('cases').children.map(b => b.attributes['aria-pressed']), ['true', 'false']);
   get('search').value = 'i';
@@ -276,7 +276,7 @@ test('case navigation identifies the current case without replacing the focused 
   buttons[1].focus();
   buttons[1].listeners.click();
   assert.equal(get('cases').children[1], buttons[1], 'selection updates existing navigation buttons');
-  assert.equal(document.activeElement, buttons[1]);
+  assert.equal(document.activeElement, get('heading'));
   assert.equal(get('search').value, 'i');
   assert.deepEqual(buttons.map(b => b.attributes['aria-pressed']), ['false', 'true']);
   assert.equal(get('heading').textContent, 'Second investigation');
@@ -416,7 +416,7 @@ test('case identity stays aligned in the tab and named board group without follo
   assert.equal(document.title, title + ' · Evidence Board | Evidence Atlas');
   assert.equal(get('heading').textContent, title);
   assert.equal([...html.matchAll(/id="heading"/g)].length, 1);
-  assert.match(html, /<h1 id="heading">/);
+  assert.match(html, /<h1 id="heading" tabindex="-1">/);
   const viewport = html.match(/<div class="viewport"[^>]+>/)[0];
   assert.match(viewport, /role="group"/); assert.match(viewport, /aria-labelledby="heading"/);
   assert.match(viewport, /aria-describedby="board-instructions"/);
@@ -1069,7 +1069,7 @@ test('case selection creates shareable history; hash traversal preserves non-cas
   assert.equal(f.get('heading').textContent, 'Second case');
   assert.equal(f.location.hash, '#case=2');
   assert.equal(f.historyCalls[1].method, 'pushState');
-  assert.equal(f.document.activeElement, second);
+  assert.equal(f.document.activeElement, f.get('heading'));
   const card = f.get('cards').children[0];
   f.location.hash = '#board-controls'; f.windowListeners.hashchange();
   assert.equal(f.get('cards').children[0], card);
@@ -1185,7 +1185,7 @@ test('gesture Escape cancellation leaves idle Escape, ordinary keys and modified
   assert.equal(prevented, 1);
 });
 
-test('board status identifies the investigation on deep links, case selection and history without moving focus', async () => {
+test('board status identifies investigation arrival while history navigation preserves existing focus', async () => {
   const cases = [{ id: '1', title: 'First investigation' }, { id: '2', title: 'Second <investigation>' }];
   const references = cases.map(c => ({ case_id: c.id, title: 'Citation', url: 'https://records.example.org/' + c.id }));
   const { get, document, location, windowListeners } = await createBoard(cases, references, false, undefined, undefined, undefined, undefined, { hash: '#case=2' });
@@ -1195,7 +1195,8 @@ test('board status identifies the investigation on deep links, case selection an
   get('search').focus();
   get('cases').children[0].listeners.click();
   assert.ok(status.textContent.startsWith('Opened investigation: First investigation. '));
-  assert.equal(document.activeElement, get('search'));
+  assert.equal(document.activeElement, get('heading'));
+  get('search').focus();
   location.hash = '#case=2'; windowListeners.hashchange();
   assert.ok(status.textContent.startsWith('Opened investigation: Second <investigation>. '));
   assert.equal(document.activeElement, get('search'));
