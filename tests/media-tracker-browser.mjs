@@ -95,6 +95,13 @@ try{
   await page.locator('#media-status').filter({hasText:'0 indexed reports'}).waitFor();
   assert.equal(feedRequests,1,'ready-state submit uses the local index without another fetch');
   await page.locator('#media-clear').click();await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
+  const queryInstructions='Search a date (YYYY-MM-DD) to include publisher-date-only records and earlier days.';
+  const queryAX=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+  const searchAX=queryAX.nodes.find(n=>!n.ignored&&n.role?.value==='searchbox'&&n.name?.value==='Search stories, topics, outlets, dates or locations');
+  assert.ok(searchAX,'search keeps its native role and existing visible label');
+  assert.equal(searchAX.description?.value,queryInstructions,'date format and date-only retrieval instructions are exposed as the search description');
+  assert.equal(await page.locator('#media-date-search-help').isVisible(),true,'the associated instructions remain visible to everyone');
+  console.log((mobile?'Mobile viewport':'Desktop')+' date-search instructions exposed in native accessibility tree with unchanged visible label passed.');
   console.log((mobile?'Mobile touch':'Desktop keyboard')+' delayed-module early Enter/submit, latest-query handoff, no reload, unsent-edit preservation and normal ready search passed.');
   await page.locator('#top').focus(); // Match the intro exit position before returning-session checks.
   await page.reload(); // The dismissed intro stays dismissed for this session.

@@ -250,10 +250,10 @@
 
 <section class="daily-media" id="daily-media" aria-labelledby="daily-media-title">
   <h2 id="daily-media-title" tabindex="-1">Global News Pulse · Daily News Tracker</h2>
-  <p>Attributed published reporting · Pacific calendar day · Publication location is not the event location. Search a date (YYYY-MM-DD) to include publisher-date-only records and earlier days.</p>
+  <p>Attributed published reporting · Pacific calendar day · Publication location is not the event location. <span id="media-date-search-help">Search a date (YYYY-MM-DD) to include publisher-date-only records and earlier days.</span></p>
   <form id="media-search" role="search" aria-label="Search indexed news stories">
     <label for="media-query">Search stories, topics, outlets, dates or locations</label>
-    <div class="media-controls"><input id="media-query" type="search" autocomplete="off"><button type="submit">Search stories</button><button type="button" id="media-clear">Clear to today</button></div>
+    <div class="media-controls"><input id="media-query" type="search" autocomplete="off" aria-describedby="media-date-search-help"><button type="submit">Search stories</button><button type="button" id="media-clear">Clear to today</button></div>
     <div class="media-controls"><label>Country <select id="media-country"><option value="">All countries</option></select></label><label>Language <select id="media-language"><option value="">All languages</option></select></label><label>Outlet <select id="media-outlet"><option value="">All outlets</option></select></label></div>
     <div class="media-controls"><label>Map location <select id="media-map-mode"><option value="publisher">Publisher / publication</option><option value="event">Documented event</option><option value="reviewed">Reviewed investigation events</option></select></label><label>Headlines <select id="media-headline-mode"><option value="original">Original language</option><option value="translated">Attributed translation</option></select></label><button type="button" id="media-refresh">Refresh feed</button></div>
   </form>
