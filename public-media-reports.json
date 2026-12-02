@@ -304,7 +304,16 @@
         "community partnership"
       ],
       "publication_status": "published",
-      "editorial_status": "cleared_for_public_index"
+      "editorial_status": "cleared_for_public_index",
+      "publisher_location": {
+        "kind": "publisher",
+        "lat": -18.13683,
+        "lon": 178.42531,
+        "label": "Suva, Fiji (publisher headquarters city)",
+        "basis": "Fiji Sun lists its headquarters in Suva. Approximate city reference from GeoNames (CC BY): https://www.geonames.org/2198148/suva.html; not the event site, exact office coordinates or reporter location.",
+        "source_url": "https://fijisun.com.fj/pages/our-locations",
+        "review_status": "verified"
+      }
     },
     {
       "id": "long-apu-water-20261201",
