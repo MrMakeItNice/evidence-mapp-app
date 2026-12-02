@@ -27,7 +27,10 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
   const locFor=r=>mode()==='event'?r.event_location:r.publisher_location;
   const headline=r=>headlines.value==='translated'&&r.headline_translated?r.headline_translated:r.headline_original;
   const toneCounts=c=>Object.entries(c.counts).filter(([,v])=>v).map(([k,v])=>k+': '+v).join(' · ');
-  function closeDetail(){detail.hidden=true;detail.removeAttribute('aria-labelledby');detail.replaceChildren();}
+  function closeDetail(){
+    if(previewReturnTo.getAttribute('aria-controls')===detail.id)previewReturnTo.setAttribute('aria-expanded','false');
+    detail.hidden=true;detail.removeAttribute('aria-labelledby');detail.replaceChildren();
+  }
   function dismissDetail(){
     const target=previewReturnTo.isConnected?(previewReturnTo.closest('details:not([open])')?.querySelector('summary')||previewReturnTo):query;
     closeDetail();(target.getClientRects().length?target:query).focus();
@@ -56,13 +59,15 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     if(full){if(r.publication_time_source_url)node.append(link(r.publication_time_source_url,'Inspect publication date/time source (new tab)'));else node.append(make('p','Separate publication date/time citation not supplied.'));}
     else {
       const inspect=button('Read story details',()=>{showStories([r],'Selected story',loc,inspect);});
+      inspect.setAttribute('aria-controls',detail.id);inspect.setAttribute('aria-expanded','false');
       inspect.setAttribute('aria-label','Read story details: '+headline(r)+' — '+r.outlet);
       node.append(inspect);
     }
     return node;
   }
   function showStories(stories,title,loc,returnTo=query){
-    previewReturnTo=returnTo;
+    closeDetail();previewReturnTo=returnTo;
+    if(returnTo.getAttribute('aria-controls')===detail.id)returnTo.setAttribute('aria-expanded','true');
     const heading=make('h3',title);heading.id='media-detail-title';
     detail.replaceChildren(heading,button('Close story details',dismissDetail),...stories.map(r=>article(r,true)),button('Close story details',dismissDetail));
     if(stories.length===1)detail.querySelector('article h4').id='media-detail-story-title';
@@ -106,6 +111,7 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     for(const cluster of view.clusters){
       const item=make('li');const loc=locFor(cluster.stories[0]);
       const trigger=button('Inspect reporting: '+(loc?.label||'Mapped point')+' · '+cluster.stories.length+' indexed report'+(cluster.stories.length===1?'':'s')+' · '+toneCounts(cluster),()=>{inspectClusters([cluster],trigger);if(mode()!=='reviewed')focusHandler(cluster);});
+      trigger.setAttribute('aria-controls',detail.id);trigger.setAttribute('aria-expanded','false');
       item.append(trigger);
       clusters.append(item);
     }

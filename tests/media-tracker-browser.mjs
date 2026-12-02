@@ -528,6 +528,7 @@ try{
     assert.equal(await action.evaluate(el=>el===document.activeElement),true,'top close restores the exact story trigger');
     if(mobile)await action.tap();else await action.press('Enter');
     await closePreview();
+    assert.equal(await action.getAttribute('aria-expanded'),'false','Close clears the story expanded state');
     assert.equal(await action.evaluate(el=>el===document.activeElement),true,'story preview returns to its exact invoking button');
     assert.equal(await page.locator('#media-detail').isVisible(),false);
     assert.equal(await page.locator('#media-detail').getAttribute('aria-labelledby'),null,'dismissal removes references to cleared preview headings');
@@ -535,16 +536,28 @@ try{
     if(!mobile){assert.equal(await action.evaluate(el=>el.matches(':focus-visible')),true);if(index===0){await page.keyboard.press('Tab');assert.equal(await page.locator('#media-results article').nth(1).locator('a').first().evaluate(el=>el===document.activeElement),true,'next Tab continues at next story');}}
   }
   for(const trigger of [storyActions.nth(0),storyActions.nth(2),cluster]){
+    assert.equal(await trigger.getAttribute('aria-controls'),'media-detail','trigger identifies its preview panel');
+    assert.equal(await trigger.getAttribute('aria-expanded'),'false');
     await trigger.focus();await page.keyboard.press('Enter');
+    assert.equal(await trigger.getAttribute('aria-expanded'),'true','opened story or cluster exposes expanded state');
+    const expandedAX=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+    const triggerName=await trigger.getAttribute('aria-label')||await trigger.textContent();
+    assert.ok(expandedAX.nodes.some(n=>!n.ignored&&n.role?.value==='button'&&n.name?.value===triggerName&&n.properties?.some(p=>p.name==='expanded'&&p.value.value===true)),'native accessibility tree exposes expanded preview trigger');
     await page.keyboard.press('ArrowDown');assert.equal(await page.locator('#media-detail').isVisible(),true,'ordinary keys do not dismiss');
     await page.locator('#media-query').focus();await page.keyboard.press('Escape');
     assert.equal(await page.locator('#media-detail').isVisible(),true,'Escape outside the inline preview leaves it open');
     await page.locator('#media-detail a').first().focus();await page.keyboard.press('Escape');
     assert.equal(await page.locator('#media-detail').isVisible(),false,'Escape from a preview source link dismisses');
+    assert.equal(await trigger.getAttribute('aria-expanded'),'false','Escape clears expanded state');
     assert.equal(await trigger.evaluate(el=>el===document.activeElement),true,'Escape restores the exact story or cluster trigger');
     assert.equal(await trigger.evaluate(el=>el.matches(':focus-visible')),true);
   }
   console.log((mobile?'Mobile viewport keyboard':'Desktop keyboard')+' scoped Escape dismissal and exact preview return focus passed.');
+  await storyActions.nth(0).press('Enter');await storyActions.nth(2).press('Enter');
+  assert.equal(await storyActions.nth(0).getAttribute('aria-expanded'),'false','switching stories clears previous trigger state');
+  assert.equal(await storyActions.nth(2).getAttribute('aria-expanded'),'true');
+  await closePreview();
+  console.log((mobile?'Mobile viewport':'Desktop')+' story/cluster controlled-panel relationship, native expanded state and switching cleanup passed.');
   for(const [trigger,section] of [[storyActions.nth(0),'#media-results-panel'],[cluster,'#media-location-list']]){
     const disclosure=page.locator(section),summary=disclosure.locator('summary');
     for(const method of ['button','escape']){
