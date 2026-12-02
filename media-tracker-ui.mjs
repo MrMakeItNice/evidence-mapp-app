@@ -88,7 +88,7 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     for(const [name,count] of view.outlets)outlets.append(make('li',name+': '+count));
     for(const cluster of view.clusters){
       const item=make('li');const loc=locFor(cluster.stories[0]);
-      const trigger=button((loc?.label||'Mapped point')+' · '+toneCounts(cluster),()=>{inspectClusters([cluster],trigger);if(mode()!=='reviewed')focusHandler(cluster);});
+      const trigger=button('Inspect reporting: '+(loc?.label||'Mapped point')+' · '+cluster.stories.length+' indexed report'+(cluster.stories.length===1?'':'s')+' · '+toneCounts(cluster),()=>{inspectClusters([cluster],trigger);if(mode()!=='reviewed')focusHandler(cluster);});
       item.append(trigger);
       clusters.append(item);
     }

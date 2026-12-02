@@ -334,7 +334,22 @@ try{
   assert.equal(await page.locator('#earth').evaluate(e=>getComputedStyle(e).touchAction),'pan-y');
   assert.equal(await page.locator('#media-results').getByText('Private fixture never visible').count(),0);
   await page.locator('#media-location-list summary').click();
+  await page.locator('#media-outlet').selectOption('Fixture outlet B');
+  const singleCluster=page.locator('#media-clusters button');
+  assert.equal(await singleCluster.textContent(),'Inspect reporting: Synthetic fixture point · 1 indexed report · negative: 1');
+  if(mobile)await singleCluster.tap();else await singleCluster.press('Enter');
+  assert.equal(await page.locator('#media-detail article').count(),1,'single-report cluster opens only its indexed story');
+  await page.getByRole('button',{name:'Close story details',exact:true}).last().click();
+  assert.equal(await singleCluster.evaluate(el=>el===document.activeElement),true,'single-report dismissal restores the named cluster control');
+  await page.locator('#media-outlet').selectOption('');
   const cluster=page.locator('#media-clusters button');assert.equal(await cluster.count(),1);
+  const clusterName='Inspect reporting: Synthetic fixture point · 2 indexed reports · positive: 1 · negative: 1';
+  assert.equal(await cluster.textContent(),clusterName,'label states the action, place, indexed count and tones');
+  const clusterAX=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
+  assert.ok(clusterAX.nodes.some(n=>!n.ignored&&n.role?.value==='button'&&n.name?.value===clusterName),'native button exposes the same descriptive label');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false,'long cluster labels wrap within the viewport');
+  console.log((mobile?'Mobile touch':'Desktop keyboard')+' cluster action labels, singular/plural indexed counts, accessible name and responsive fit passed.');
+
   if(mobile)await cluster.tap();else{await cluster.focus();await page.keyboard.press('Enter');}
   await page.locator('#media-detail').filter({hasText:'Reporting cluster'}).waitFor();
   assert.match(await page.locator('#media-detail').textContent(),/positive: 1 · negative: 1/);
