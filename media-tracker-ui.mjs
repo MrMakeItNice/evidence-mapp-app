@@ -52,7 +52,7 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
   }
   function showStories(stories,title,loc,returnTo=query){
     previewReturnTo=returnTo;
-    detail.replaceChildren(make('h3',title),...stories.map(r=>article(r,true)),button('Close story details',dismissDetail));
+    detail.replaceChildren(make('h3',title),button('Close story details',dismissDetail),...stories.map(r=>article(r,true)),button('Close story details',dismissDetail));
     detail.hidden=false;detail.focus();if(loc&&mode()!=='reviewed')focusHandler(loc);
   }
   function inspectClusters(items,returnTo=query){
