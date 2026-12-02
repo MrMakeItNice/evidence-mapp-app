@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "public_media_reports",
-  "checked_at": "2026-12-02T01:57:20Z",
-  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion.",
+  "checked_at": "2026-12-02T14:03:28Z",
+  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim.",
   "reports": [
     {
       "id": "malabon-mangroves-20261130",
@@ -539,6 +539,131 @@
       ],
       "publication_status": "published",
       "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "ghana-absa-boreholes-20261202",
+      "original_url": "https://www.myjoyonline.com/absas-water-for-life-project-reaches-65000-people-across-15-communities/",
+      "outlet": "MyJoyOnline",
+      "headline_original": "Absa’s Water for Life Project reaches 65,000 people across 15 communities",
+      "language": "en",
+      "attribution_url": "https://www.myjoyonline.com/absas-water-for-life-project-reaches-65000-people-across-15-communities/",
+      "publisher_country": "Ghana",
+      "published_date_reported": "2026-12-02",
+      "publication_time_source_url": "https://www.myjoyonline.com/absas-water-for-life-project-reaches-65000-people-across-15-communities/",
+      "tone": "positive",
+      "tone_rationale": "MyJoyOnline reports that 15 boreholes were handed over in 2026; the beneficiary estimate is reported, not independently audited.",
+      "topics": [
+        "clean water",
+        "boreholes",
+        "Ghana"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "delhi-nanobubble-water-20261202",
+      "original_url": "https://theprint.in/environment/nanobubble-technology-delhi-oxygen-bubbles-wastewater/3115231/",
+      "outlet": "ThePrint",
+      "headline_original": "What is nanobubble technology? Delhi turns to oxygen bubbles to clean wastewater",
+      "language": "en",
+      "attribution_url": "https://theprint.in/environment/nanobubble-technology-delhi-oxygen-bubbles-wastewater/3115231/",
+      "author": "Janaki Pande",
+      "publisher_country": "India",
+      "published_at": "2026-12-02T14:03:00+05:30",
+      "published_date_reported": "2026-12-02",
+      "publication_time_source_url": "https://theprint.in/environment/nanobubble-technology-delhi-oxygen-bubbles-wastewater/3115231/",
+      "tone": "positive",
+      "tone_rationale": "ThePrint reports the December 1 inauguration of a wastewater treatment project; local treatment performance and drinking-water safety are not established.",
+      "topics": [
+        "wastewater",
+        "Delhi",
+        "nanobubbles"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "ireland-wetland-guide-20261202",
+      "original_url": "https://www.midlands103.com/news/midlands-news/new-guide-launched-in-midlands-for-wetland-conservation/",
+      "outlet": "Midlands 103",
+      "headline_original": "New Guide Launched In Midlands For Wetland Conservation",
+      "language": "en",
+      "attribution_url": "https://www.midlands103.com/news/midlands-news/new-guide-launched-in-midlands-for-wetland-conservation/",
+      "publisher_country": "Ireland",
+      "published_date_reported": "2026-12-02",
+      "publication_time_source_url": "https://www.midlands103.com/news/midlands-news/new-guide-launched-in-midlands-for-wetland-conservation/",
+      "tone": "positive",
+      "tone_rationale": "Local radio reports the launch of an insurance guide intended to help volunteer wetland groups manage risks; no ecological outcomes are claimed.",
+      "topics": [
+        "wetlands",
+        "volunteers",
+        "conservation"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "wollongong-environment-awards-20261202",
+      "original_url": "https://www.wollongong.nsw.gov.au/council/news/articles/2026/december-2026/awards-celebrate-wollongongs-eco-warriors",
+      "outlet": "City of Wollongong",
+      "headline_original": "Awards celebrate Wollongong's eco warriors",
+      "language": "en",
+      "attribution_url": "https://www.wollongong.nsw.gov.au/council/news/articles/2026/december-2026/awards-celebrate-wollongongs-eco-warriors",
+      "publisher_country": "Australia",
+      "published_date_reported": "2026-12-02",
+      "publication_time_source_url": "https://www.wollongong.nsw.gov.au/council/news/articles/2026/december-2026/awards-celebrate-wollongongs-eco-warriors",
+      "tone": "positive",
+      "tone_rationale": "The council recognizes local environmental volunteers for activities including cleanup and habitat care; awards were presented November 13.",
+      "topics": [
+        "volunteers",
+        "restoration",
+        "community"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "ucr-cell-communication-20261202",
+      "original_url": "https://news.ucr.edu/articles/2026/12/02/new-explanation-how-human-cells-communicate",
+      "outlet": "UC Riverside News",
+      "headline_original": "New explanation for how human cells communicate",
+      "language": "en",
+      "attribution_url": "https://news.ucr.edu/articles/2026/12/02/new-explanation-how-human-cells-communicate",
+      "author": "Iqbal Pittalwala",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-02",
+      "publication_time_source_url": "https://news.ucr.edu/articles/2026/12/02/new-explanation-how-human-cells-communicate",
+      "tone": "positive",
+      "tone_rationale": "The university describes a published study of p38 protein oscillations and gene regulation; clinical benefits have not been demonstrated.",
+      "topics": [
+        "cell signaling",
+        "research",
+        "biology"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "pacific-drought-20261202",
+      "original_url": "https://www.reuters.com/business/environment/pacific-islands-drought-deepens-el-nino-pushes-island-communities-brink-2026-12-02/",
+      "outlet": "Reuters",
+      "headline_original": "Pacific Islands drought deepens as El Nino pushes island communities to the brink",
+      "language": "en",
+      "attribution_url": "https://www.reuters.com/business/environment/pacific-islands-drought-deepens-el-nino-pushes-island-communities-brink-2026-12-02/",
+      "author": "Lucy Craymer",
+      "publisher_country": "United Kingdom",
+      "published_date_reported": "2026-12-02",
+      "publication_time_source_url": "https://www.reuters.com/business/environment/pacific-islands-drought-deepens-el-nino-pushes-island-communities-brink-2026-12-02/",
+      "tone": "negative",
+      "tone_rationale": "Reuters reports prolonged water shortages and crop damage in Pacific communities, citing residents and aid agencies; reported conditions are not a comprehensive regional assessment.",
+      "topics": [
+        "drought",
+        "water access",
+        "Pacific Islands"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index",
+      "published_at": "2026-12-02T02:03:00Z"
     }
   ]
 }
