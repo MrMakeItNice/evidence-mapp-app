@@ -133,7 +133,7 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
       const next=validatePublicMediaExport(await response.json());
       if(request!==generation)return;
       feed=next;populate(country,feed.reports.map(r=>r.publisher_country),'All countries');populate(language,feed.reports.map(r=>r.language),'All languages',languageLabel);populate(outlet,feed.reports.map(r=>r.outlet),'All outlets');render();
-    }catch(error){if(request!==generation)return;feed=null;render();status.textContent=controller.signal.aborted?'Public reporting feed timed out. Use Refresh feed to try again; counts unavailable.':'Public reporting feed unavailable. No global or outlet counts can be calculated. Private/pending review queues are not a fallback.';}
+    }catch(error){if(request!==generation)return;feed=null;render();status.textContent=controller.signal.aborted?'Public reporting feed timed out. Use Refresh feed to try again; counts unavailable.':'Public reporting feed unavailable. Use Refresh feed to try again; counts unavailable.';}
     finally{clearTimeout(deadline);}
   }
   form.addEventListener('submit',e=>{e.preventDefault();browseAll=false;submitted=query.value;render();$('media-results-panel').open=true;});

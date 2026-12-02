@@ -575,7 +575,14 @@ try{
   await storyActions.nth(2).focus();await page.keyboard.press('Enter');unavailable=true;
   await returnToVisiblePage();await page.locator('#media-status').filter({hasText:'Public reporting feed unavailable'}).waitFor();
   assert.equal(await searchHasFocus(),true,'failed refresh retains a stable focus position');
-  unavailable=false;await page.locator('#media-refresh').click();await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
+  assert.equal(await page.locator('#media-status').textContent(),'Public reporting feed unavailable. Use Refresh feed to try again; counts unavailable.','network failure names the available retry control');
+  assert.deepEqual(await page.locator('.media-tallies strong').allTextContents(),['—','—','—','—','—'],'failed feed keeps every tone count unknown');
+  unavailable=false;const retry=page.getByRole('button',{name:'Refresh feed',exact:true});
+  if(mobile)await retry.tap();else{await retry.focus();await page.keyboard.press('Enter');}
+  await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
+  assert.equal(await retry.evaluate(el=>el===document.activeElement),true,'successful retry preserves focus on its stable control');
+  assert.equal(await page.locator('#media-results article').count(),3,'the named retry control restores validated results');
+  console.log((mobile?'Mobile viewport':'Desktop')+' explicit feed-failure instructions, unknown counts and Enter/tap retry recovery passed.');
   console.log((mobile?'Mobile viewport':'Desktop')+' visibility-return refresh focus recovery and outside-focus preservation passed.');
   await page.locator('#media-query').fill('Agua');await page.locator('#media-query').press('Enter');
   await page.locator('#media-status').filter({hasText:'1 indexed reports'}).waitFor();
