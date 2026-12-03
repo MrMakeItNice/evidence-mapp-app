@@ -1524,6 +1524,8 @@ test('touch tap opens inspector focus while touch drag and cancellation preserve
     if(mode==='drag')card.listeners.pointermove({...event,clientX:20});
     if(mode==='cancel')card.listeners.pointercancel(event);
     card.listeners.pointerup(event);
+    if(mode==='tap')card.focus(); // Browser compatibility mousedown precedes the completed click.
+    card.listeners.click({...event,detail:1});
     if(mode==='tap'){
       assert.equal(document.activeElement,get('details').children[0]);
       assert.equal(document.activeElement.textContent,'Original document');
