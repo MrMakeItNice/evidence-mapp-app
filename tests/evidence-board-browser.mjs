@@ -546,6 +546,26 @@ try {
     const reset=recovery.getByRole('button',{name:'Browse all cases',exact:true});
     if(mobile)await reset.tap();else await reset.press('Enter');
     assert.equal(await recovery.locator('#caseList [data-case]').count(),2,'query-only empty results also recover');
+    // An unresolved or malformed route must not silently keep a stale reader.
+    for(const hash of ['#case-999999','#case-%E0%A4%A']){
+      await recovery.goto('https://board.example/paper-trails.html'+hash);
+      await recovery.getByRole('heading',{name:'Case not found',exact:true}).waitFor();
+      assert.equal(await recovery.locator('#detail').evaluate(el=>el===document.activeElement),true);
+      assert.equal(await recovery.locator('#caseList [aria-pressed="true"]').count(),0);
+      assert.equal(await recovery.locator('#detail .source').count(),0);
+      assert.equal(recovery.url(),'https://board.example/paper-trails.html'+hash);
+      const find=recovery.getByRole('button',{name:'Search case library',exact:true});
+      assert.ok(await find.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width<=innerWidth;}));
+      await recovery.keyboard.press('Tab');assert.equal(await find.evaluate(el=>el===document.activeElement),true);
+      if(mobile)await find.tap();else await find.press('Enter');
+      assert.equal(await search.evaluate(el=>el===document.activeElement),true);
+      await search.fill('Recovery Beta');
+      await recovery.locator('#caseList [data-case="2"]').press('Enter');
+      assert.equal(await recovery.locator('#detail h2').textContent(),'Recovery Beta');
+      assert.equal(recovery.url(),'https://board.example/paper-trails.html#case-2');
+      assert.equal(await recovery.locator('#detail .source a').first().getAttribute('href'),'https://records.example/other');
+    }
+    console.log('PASS: '+(mobile?'320px mobile tap':'Desktop Enter and native Tab')+' missing/malformed Paper Trails routes focus an honest unavailable notice, clear stale selection/source content and recover through search to the exact case.');
     await context.close();
     console.log('PASS: '+(mobile?'320px mobile tap':'Desktop Enter/Space and native Tab')+' Paper Trails Browse all cases clears search/topic, announces restored count, returns search focus and preserves selected reader/URL without overflow.');
   }
