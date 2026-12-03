@@ -470,6 +470,39 @@ try {
     await directionPage.close();
     console.log('PASS: '+width+'px Arabic, Hebrew and Latin-first citation titles choose their own direction, preserve exact text/URL, leave provenance LTR and retain Enter/Escape navigation without page overflow.');
   }
+  for(const mobile of [false,true]){
+    const context=await browser.newContext({viewport:{width:mobile?320:1280,height:844},hasTouch:mobile,isMobile:mobile});
+    const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',fixtureRoute);
+    await page.route('https://records.example/**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Isolated direction fixture</title>'}));
+    for(const [title,direction] of [['وثيقة الأرشيف — Archive 2026','rtl'],['מסמך ארכיון (2026)','rtl'],['Archive — وثيقة 2026','ltr']]){
+      const prior=references[0].title;references[0].title=title;
+      try{
+        await page.goto('https://board.example/paper-trails.html#case-1');
+        const source=page.locator('#detail .source a').first();await source.waitFor();
+        assert.equal(await source.textContent(),title+' ↗');
+        assert.equal(await source.evaluate(el=>getComputedStyle(el).direction),direction);
+        assert.equal(await page.locator('#detail .source p').first().evaluate(el=>getComputedStyle(el).direction),'ltr');
+        assert.equal(await source.getAttribute('href'),references[0].url);
+        const sourceOpened=page.waitForEvent('popup');
+        if(mobile)await source.tap();else await source.press('Enter');
+        const sourcePopup=await sourceOpened;await sourcePopup.waitForLoadState();assert.equal(sourcePopup.url(),references[0].url);await sourcePopup.close();
+        const summary=page.locator('#documentTimeline summary').first();
+        assert.equal(await summary.textContent(),title);assert.equal(await summary.evaluate(el=>getComputedStyle(el).direction),direction);
+        if(mobile)await summary.tap();else await summary.press('Enter');
+        assert.equal(await summary.evaluate(el=>el.parentElement.open),true);
+        assert.equal(await summary.locator('..').locator('small').evaluate(el=>getComputedStyle(el).direction),'ltr');
+        const record=page.getByRole('link',{name:'Read record '+title+' Fixture archive',exact:true});
+        assert.equal(await record.getAttribute('href'),references[0].url);
+        if(!mobile){await summary.press('Tab');assert.equal(await record.evaluate(el=>el===document.activeElement),true);}
+        const recordOpened=page.waitForEvent('popup');if(mobile)await record.tap();else await record.press('Enter');
+        const recordPopup=await recordOpened;await recordPopup.waitForLoadState();assert.equal(recordPopup.url(),references[0].url);await recordPopup.close();
+        assert.equal(page.url(),'https://board.example/paper-trails.html#case-1');
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+      }finally{references[0].title=prior;}
+    }
+    await context.close();
+    console.log('PASS: '+(mobile?'320px touch':'Desktop keyboard')+' Paper Trails Arabic, Hebrew and Latin-first source/disclosure titles select their own direction, keep metadata LTR, and open exact ordinary/timeline URLs without overflow or reader navigation.');
+  }
   references.push(...Array.from({length:13},(_,i)=>({case_id:'3',title:'Overflow record '+i,url:'https://records.example/overflow/'+i})));
   for(const mobile of [false,true]){
     const trailContext=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1280,height:800},hasTouch:mobile,isMobile:mobile});
