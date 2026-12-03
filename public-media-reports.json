@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "public_media_reports",
-  "checked_at": "2026-12-02T14:03:28Z",
-  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim.",
+  "checked_at": "2026-12-03T02:02:06.770Z",
+  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear.",
   "reports": [
     {
       "id": "malabon-mangroves-20261130",
@@ -664,6 +664,174 @@
       "publication_status": "published",
       "editorial_status": "cleared_for_public_index",
       "published_at": "2026-12-02T02:03:00Z"
+    },
+    {
+      "id": "madagascar-water-beraketa-20261202",
+      "original_url": "https://www.unicef.org/madagascar/communiqu%C3%A9s-de-presse/madagascar-inauguration-conjointe-de-nouvelles-infrastructures-deau-dans-le",
+      "outlet": "UNICEF Madagascar",
+      "headline_original": "Madagascar : Inauguration conjointe de nouvelles infrastructures d’eau dans le Sud pour renforcer la résilience et les moyens de subsistance des communautés",
+      "language": "fr",
+      "attribution_url": "https://www.unicef.org/madagascar/communiqu%C3%A9s-de-presse/madagascar-inauguration-conjointe-de-nouvelles-infrastructures-deau-dans-le",
+      "publisher_country": "Madagascar",
+      "published_date_reported": "2026-12-02",
+      "publication_time_source_url": "https://www.unicef.org/madagascar/communiqu%C3%A9s-de-presse/madagascar-inauguration-conjointe-de-nouvelles-infrastructures-deau-dans-le",
+      "tone": "positive",
+      "tone_rationale": "UNICEF Madagascar reports the inauguration of a multipurpose water system and a sand dam; beneficiary estimates come from project partners and are not independently audited.",
+      "topics": [
+        "water access",
+        "sand dams",
+        "community infrastructure"
+      ],
+      "headline_translated": "Madagascar: Joint inauguration of new water infrastructure in the south to strengthen community resilience and livelihoods",
+      "translation_attribution": "AI-assisted English translation",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "kenya-kakamega-springs-20261202",
+      "original_url": "https://news-africa.churchofjesuschrist.org/article/over-7-000-people-benefit-from-the-church-rsquo-s-rehabilitation-of-natural-water-springs-in-kakamega-county--kenya-",
+      "outlet": "Church of Jesus Christ of Latter-day Saints Africa Newsroom",
+      "headline_original": "Over 7,000 people benefit from the Church’s rehabilitation of natural water springs in Kakamega County, Kenya.",
+      "language": "en",
+      "attribution_url": "https://news-africa.churchofjesuschrist.org/article/over-7-000-people-benefit-from-the-church-rsquo-s-rehabilitation-of-natural-water-springs-in-kakamega-county--kenya-",
+      "published_date_reported": "2026-12-02",
+      "publication_time_source_url": "https://news-africa.churchofjesuschrist.org/article/over-7-000-people-benefit-from-the-church-rsquo-s-rehabilitation-of-natural-water-springs-in-kakamega-county--kenya-",
+      "tone": "positive",
+      "tone_rationale": "The project funder reports rehabilitation of 40 springs, celebrated November 4; water quality and beneficiary figures have not been independently audited.",
+      "topics": [
+        "water access",
+        "spring rehabilitation",
+        "Kenya"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "orange-county-volunteer-homes-20261202",
+      "original_url": "https://newsroom.ocfl.net/2026/12/volunteers-paint-homes-in-tildenville-for-f-u-n-program/",
+      "outlet": "Orange County Newsroom",
+      "headline_original": "Volunteers Paint Homes in Tildenville for F.U.N. Program",
+      "language": "en",
+      "attribution_url": "https://newsroom.ocfl.net/2026/12/volunteers-paint-homes-in-tildenville-for-f-u-n-program/",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-02",
+      "publication_time_source_url": "https://newsroom.ocfl.net/2026/12/volunteers-paint-homes-in-tildenville-for-f-u-n-program/",
+      "tone": "positive",
+      "tone_rationale": "Orange County reports that volunteers painted nine homes in a partnership with a local nonprofit; the report describes completed community service.",
+      "topics": [
+        "volunteering",
+        "housing",
+        "community service"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "new-jersey-cancer-grants-20261202",
+      "original_url": "https://www.nj.gov/health/news/2026/approved/20261202a.shtml",
+      "outlet": "New Jersey Department of Health",
+      "headline_original": "$3.5 Million Awarded in Cancer Research Grants to Qualified Research Institutions Across New Jersey",
+      "language": "en",
+      "attribution_url": "https://www.nj.gov/health/news/2026/approved/20261202a.shtml",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-02",
+      "publication_time_source_url": "https://www.nj.gov/health/news/2026/approved/20261202a.shtml",
+      "tone": "positive",
+      "tone_rationale": "The state announces awarded cancer research grants; this is funding for research, not evidence of a new treatment.",
+      "topics": [
+        "medical research",
+        "cancer",
+        "research funding"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "caf-awards-reuters-20261202",
+      "original_url": "https://www.reuters.com/sports/soccer/moroccos-hakimi-named-african-player-year-second-time-2026-12-02/",
+      "outlet": "Reuters",
+      "headline_original": "Morocco’s Hakimi named African Player of the Year for second time",
+      "language": "en",
+      "attribution_url": "https://www.reuters.com/sports/soccer/moroccos-hakimi-named-african-player-year-second-time-2026-12-02/",
+      "author": "Reuters",
+      "publisher_country": "United Kingdom",
+      "published_date_reported": "2026-12-02",
+      "publication_time_source_url": "https://www.reuters.com/sports/soccer/moroccos-hakimi-named-african-player-year-second-time-2026-12-02/",
+      "published_at": "2026-12-02T21:17:00Z",
+      "tone": "positive",
+      "tone_rationale": "Reuters reports that Achraf Hakimi and Temwa Chawinga received continental football honors in Lagos, recognizing sporting achievement.",
+      "topics": [
+        "sports",
+        "community achievement",
+        "Africa"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "nwt-indigenous-lake-monitoring-20261202",
+      "original_url": "https://news.mongabay.com/2026/12/rising-cyanobacteria-blooms-in-northern-lakes-spur-research-by-indigenous-communities-researchers/",
+      "outlet": "Mongabay",
+      "headline_original": "Rising cyanobacteria blooms in northern lakes spur research by Indigenous communities, researchers",
+      "language": "en",
+      "attribution_url": "https://news.mongabay.com/2026/12/rising-cyanobacteria-blooms-in-northern-lakes-spur-research-by-indigenous-communities-researchers/",
+      "author": "Ruth Kamnitzer",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-02",
+      "publication_time_source_url": "https://news.mongabay.com/2026/12/rising-cyanobacteria-blooms-in-northern-lakes-spur-research-by-indigenous-communities-researchers/",
+      "tone": "mixed",
+      "tone_rationale": "Mongabay reports harmful algal blooms and collaborative Indigenous-led monitoring in northern Canada; the research is ongoing.",
+      "topics": [
+        "water quality",
+        "Indigenous communities",
+        "cyanobacteria"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "chesapeake-storm-pollution-20261202",
+      "original_url": "https://www.cbf.org/news/thanksgiving-noreaster-exposes-threats-to-communities-and-the-chesapeake-bay/",
+      "outlet": "Chesapeake Bay Foundation",
+      "headline_original": "Thanksgiving Nor’Easter Exposes Threats to Communities and the Chesapeake Bay",
+      "language": "en",
+      "attribution_url": "https://www.cbf.org/news/thanksgiving-noreaster-exposes-threats-to-communities-and-the-chesapeake-bay/",
+      "author": "Valerie DiMarzio",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-02",
+      "publication_time_source_url": "https://www.cbf.org/news/thanksgiving-noreaster-exposes-threats-to-communities-and-the-chesapeake-bay/",
+      "tone": "negative",
+      "tone_rationale": "The conservation nonprofit describes flood damage and pollution following the Thanksgiving storm; its policy recommendations are advocacy, not an independent Atlas finding.",
+      "topics": [
+        "flooding",
+        "water pollution",
+        "storm recovery"
+      ],
+      "coverage_group": "chesapeake-noreaster-recovery-20261126",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "somerset-storm-cleanup-20261202",
+      "original_url": "https://www.wboc.com/news/somerset-county-offers-free-cleanup-help-after-nor-easter/article_4215e09a-0806-41fc-9c3c-2afbaceef9b0.html",
+      "outlet": "WBOC",
+      "headline_original": "Somerset County offers free cleanup help after nor’easter",
+      "language": "en",
+      "attribution_url": "https://www.wboc.com/news/somerset-county-offers-free-cleanup-help-after-nor-easter/article_4215e09a-0806-41fc-9c3c-2afbaceef9b0.html",
+      "author": "Ryan Mackesey",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-02",
+      "publication_time_source_url": "https://www.wboc.com/news/somerset-county-offers-free-cleanup-help-after-nor-easter/article_4215e09a-0806-41fc-9c3c-2afbaceef9b0.html",
+      "tone": "mixed",
+      "tone_rationale": "WBOC reports free volunteer cleanup assistance for storm-damaged properties, subject to capacity; the underlying storm damage remains harmful.",
+      "topics": [
+        "volunteering",
+        "flood recovery",
+        "community assistance"
+      ],
+      "coverage_group": "chesapeake-noreaster-recovery-20261126",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
     }
   ]
 }
