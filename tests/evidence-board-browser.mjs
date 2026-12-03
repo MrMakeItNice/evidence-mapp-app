@@ -391,7 +391,7 @@ try {
     for(const [title,direction] of [['وثيقة الأرشيف — Archive 2026','rtl'],['מסמך ארכיון (2026)','rtl'],['Archive — وثيقة 2026','ltr']]){
       const prior=references[0].title;references[0].title=title;
       try{
-        await directionPage.goto('https://board.example/evidence-board.html#case=1');
+        await directionPage.goto('https://board.example/evidence-board.html?direction-fixture='+encodeURIComponent(title)+'#case=1');
         await directionPage.waitForFunction(()=>!document.getElementById('search').disabled);
         const card=directionPage.locator('.tile').nth(1);
         assert.equal(await card.locator('strong').textContent(),title);
