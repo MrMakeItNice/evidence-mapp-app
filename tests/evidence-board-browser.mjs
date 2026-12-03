@@ -26,6 +26,8 @@ try {
     const url = new URL(route.request().url());
     if (url.origin === 'https://board.example' && url.pathname === '/evidence-board.html')
       return route.fulfill({ contentType: 'text/html', body: html });
+    if (url.origin === 'https://board.example' && url.pathname === '/connection-explorer.html')
+      return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Connection explorer fixture</title><h1>Connection explorer fixture</h1>'});
     if (url.origin === 'https://board.example' && url.pathname === '/paper-trails-data.json')
       return route.fulfill({ json: { references } });
     if (url.hostname === 'nxlffnplqdobfqxogmxo.supabase.co' && url.pathname === '/functions/v1/evidence-atlas/api/cases') {
@@ -348,6 +350,13 @@ try {
     assert.equal(browse.url(),caseUrl);assert.deepEqual(await browse.locator('.tile').allTextContents(),caseCards);
     console.log('PASS: '+(mobile?'Mobile viewport':'Desktop')+' heading Escape restores case/search focus, preserves query/board/URL and ignores modified or outside Escape.');
     console.log('PASS: '+(mobile?'Mobile tap':'Desktop Enter')+' case selection focuses visible investigation heading, preserves results and continues to Zoom with Tab.');
+    const connections=browse.getByRole('link',{name:'Explore connections for Browse fixture 02 ↗',exact:true});
+    assert.equal(await connections.getAttribute('href'),'./connection-explorer.html#case=2');
+    assert.ok(await connections.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width<=innerWidth;}));
+    if(mobile)await connections.tap();else await connections.press('Enter');
+    await browse.waitForURL('https://board.example/connection-explorer.html#case=2');
+    assert.equal(await browse.title(),'Connection explorer fixture');
+    console.log('PASS: '+(mobile?'Mobile tap':'Desktop Enter')+' named case-connections link follows the exact case destination.');
     await browseContext.close();
     console.log('PASS: '+(mobile?'Mobile tap':'Desktop Enter')+' Show more cases reveals 18/36/40, focuses first new result, preserves board/URL and resets on search.');
   }
