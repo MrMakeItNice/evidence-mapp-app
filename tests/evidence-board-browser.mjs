@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
 
 // CI installs this pinned test-only dependency outside the repository.
 const { chromium } = await import(process.env.EVIDENCE_BOARD_PLAYWRIGHT_MODULE
@@ -16,6 +18,7 @@ const references = [
   { case_id: '1', title: 'Unsafe scheme fixture', url: 'javascript:alert(1)' },
   { case_id: '2', title: 'Different case citation', url: 'https://records.example/other' },
 ];
+let archiveServer;
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
@@ -598,9 +601,74 @@ try {
     }
     console.log('PASS: '+(mobile?'320px mobile tap':'Desktop Enter')+' archive Retry recovers after HTTP 503, retains query/route, restores search or linked-reader focus, and keeps repeated failures retryable without a missing-case claim.');
   }
+  // Use native HTTP, fetch and timers: exercise stalls before headers and during JSON consumption.
+  let archiveStall='';
+  archiveServer=createServer((req,res)=>{
+    if(archiveStall&&req.url===(archiveStall==='body'?'/paper-trails-data.json':'/functions/v1/evidence-atlas/api/cases')){
+      if(archiveStall==='body'){res.writeHead(200,{'content-type':'application/json'});res.write('[');}
+      archiveServer.emit('stall',{response:res});return;
+    }
+    if(req.url==='/paper-trails.html'){
+      res.writeHead(200,{'content-type':'text/html'});
+      res.end(paperTrailsHtml.replace("https://nxlffnplqdobfqxogmxo.supabase.co/functions/v1/","/functions/v1/"));return;
+    }
+    if(req.url==='/functions/v1/evidence-atlas/api/cases'||req.url==='/paper-trails-data.json'){
+      res.writeHead(200,{'content-type':'application/json'});
+      res.end(JSON.stringify(req.url.endsWith('/cases')?caseBatch:{references}));return;
+    }
+    res.writeHead(req.url==='/favicon.ico'?204:404);res.end();
+  });
+  await new Promise(resolve=>archiveServer.listen(0,'127.0.0.1',resolve));
+  const archiveOrigin='http://127.0.0.1:'+archiveServer.address().port;
+  for(const mobile of [false,true]){
+    const context=await browser.newContext({viewport:mobile?{width:320,height:700}:{width:1280,height:800},hasTouch:mobile,isMobile:mobile});
+    const nativePage=await context.newPage();nativePage.on('pageerror',e=>errors.push(e.message));
+    await nativePage.route('**/*',route=>{
+      const url=new URL(route.request().url());
+      if(url.origin===archiveOrigin)return route.continue();
+      if(url.hostname==='fonts.googleapis.com'||url.hostname==='fonts.gstatic.com')return route.fulfill({contentType:'text/css',body:''});
+      unexpected.push(url.href);return route.abort();
+    });
+    for(const kind of ['headers','body']){
+      archiveStall=kind;
+      const arrived=once(archiveServer,'stall',{signal:AbortSignal.timeout(10000)});
+      await nativePage.goto(archiveOrigin+'/paper-trails.html#case-1');
+      const [stalled]=await arrived;
+      assert.equal(stalled.response.headersSent,kind==='body','native server reached the intended response phase');
+      await nativePage.locator('#summary').filter({hasText:'Loading archive…'}).waitFor();
+      assert.equal(await nativePage.locator('#search').isDisabled(),true);
+      await nativePage.locator('#summary').filter({hasText:'Archive request timed out'}).waitFor({timeout:20000});
+      assert.equal(await nativePage.locator('#search').isEnabled(),true);
+      assert.equal(await nativePage.locator('#topic').isEnabled(),true);
+      assert.equal(await nativePage.getByRole('heading',{name:'Case not found',exact:true}).count(),0);
+      assert.equal(await nativePage.locator('#caseList [data-case]').count(),0);
+      assert.equal(await nativePage.locator('#detail .source').count(),0);
+      assert.match(await nativePage.locator('#caseList').textContent(),/did not respond in time/);
+      const retry=nativePage.getByRole('button',{name:'Retry archive',exact:true});
+      assert.ok(await retry.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width<=innerWidth;}));
+      await nativePage.locator('#search').fill('Recovery');
+      archiveStall='';stalled.response.destroy();
+      if(mobile)await retry.tap();else await retry.press('Enter');
+      await nativePage.locator('#detail h2').filter({hasText:'Recovery Alpha'}).waitFor();
+      assert.equal(await nativePage.locator('#search').inputValue(),'Recovery');
+      assert.equal(nativePage.url(),archiveOrigin+'/paper-trails.html#case-1');
+      assert.equal(await nativePage.evaluate(()=>document.activeElement.id),'detail');
+      assert.equal(await nativePage.locator('#detail .source a').first().getAttribute('href'),references[0].url);
+      assert.equal(await retry.count(),0);
+      assert.equal(await nativePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+      console.log('PASS: '+(mobile?'320px mobile tap':'Desktop Enter')+' native archive '+kind+' timeout releases controls and Retry restores query, linked reader, focus and exact source URL.');
+    }
+    await nativePage.waitForTimeout(13000); // A leftover success deadline must not replace the recovered reader.
+    assert.match(await nativePage.locator('#summary').textContent(),/2 case files/);
+    assert.equal(await nativePage.locator('#detail h2').textContent(),'Recovery Alpha');
+    assert.equal(await nativePage.getByRole('button',{name:'Retry archive',exact:true}).count(),0);
+    console.log('PASS: '+(mobile?'Mobile':'Desktop')+' recovered archive remains usable beyond its prior deadline.');
+    await context.close();
+  }
   assert.deepEqual(errors, [], 'no uncaught frontend exceptions');
   assert.deepEqual(unexpected, [], 'all requests use fixtures; no production data or outgoing source requests');
   console.log('PASS: no uncaught page errors or unexpected requests.');
 } finally {
+  if(archiveServer){archiveServer.closeAllConnections();await new Promise(resolve=>archiveServer.close(resolve));}
   await browser.close();
 }
