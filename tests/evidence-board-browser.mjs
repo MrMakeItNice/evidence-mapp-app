@@ -524,6 +524,22 @@ try {
     assert.equal(await recovery.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     console.log('PASS: '+(mobile?'320px mobile tap':'Desktop Enter and native Tab')+' Paper Trails 44px source target opens the exact isolated URL in a new tab and preserves the selected reader.');
     await recovery.locator('#caseList [data-case="1"]').press('Enter');
+    const timelineSummary=recovery.locator('#documentTimeline summary').first();
+    if(mobile)await timelineSummary.tap();else await timelineSummary.press('Enter');
+    const timelineLink=recovery.getByRole('link',{name:'Read record Browser fixture citation Fixture archive',exact:true});
+    assert.equal(await timelineLink.count(),1,'record title and publisher distinguish timeline links');
+    assert.ok(await timelineLink.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width>=44&&r.width<=innerWidth;}));
+    assert.equal(await timelineLink.getAttribute('href'),references[0].url);
+    assert.equal(await timelineLink.getAttribute('rel'),'noopener noreferrer');
+    if(!mobile){await timelineSummary.press('Tab');assert.equal(await timelineLink.evaluate(el=>el===document.activeElement),true);}
+    const timelineOpened=recovery.waitForEvent('popup');
+    if(mobile)await timelineLink.tap();else await timelineLink.press('Enter');
+    const timelinePopup=await timelineOpened;await timelinePopup.waitForLoadState();
+    assert.equal(timelinePopup.url(),references[0].url);await timelinePopup.close();
+    assert.equal(await recovery.locator('#detail h2').textContent(),'Recovery Alpha');
+    assert.equal(recovery.url(),'https://board.example/paper-trails.html#case-1');
+    assert.equal(await recovery.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    console.log('PASS: '+(mobile?'320px mobile tap':'Desktop Enter and native Tab')+' timeline record has a 44px target, visible title/publisher accessible name and exact isolated new-tab source destination while retaining the reader.');
     console.log('PASS: '+(mobile?'320px mobile tap':'Desktop Enter/Space and native Tab')+' Paper Trails Back to case list restores selected card focus/visibility, follows changed selection and falls back to search without clearing filters or the reader.');
     const reader=await recovery.locator('#detail').innerHTML(), url=recovery.url();
     assert.equal(await recovery.getByRole('button',{name:'Browse all cases',exact:true}).count(),0);
