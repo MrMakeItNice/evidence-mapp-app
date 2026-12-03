@@ -6,7 +6,7 @@ import {createServer} from 'node:http';
 import {once} from 'node:events';
 import {resolve,extname} from 'node:path';
 const fixtureURL='https://example.invalid';
-const date=new Date().toISOString();
+const date='2026-12-02T20:00:00.000Z'; // Stable source date; each page uses the same fixture clock.
 const location={kind:'publisher',lat:0,lon:-90,label:'Synthetic fixture point',basis:'Browser test only; not evidence',source_url:fixtureURL+'/place',review_status:'verified'};
 const story=(id,extra={})=>({id,original_url:fixtureURL+'/'+id,outlet:'Fixture outlet A',headline_original:'Synthetic water story '+id,language:'en',publisher_country:'Fixture country',attribution_url:'https://rights.documentation.public-source.example.invalid/terms?ref=fixture#rights',publication_status:'published',editorial_status:'cleared_for_public_index',published_at:date,tone:'positive',tone_rationale:'Synthetic only',coverage_group:'water',publisher_location:location,...extra});
 const feed={schema_version:1,kind:'public_media_reports',checked_at:date,coverage_note:'Synthetic browser fixture, not live data. '.repeat(8)+'<img src=x>',reports:[story('a',{author:'Synthetic <author> & credit',correction_url:fixtureURL+'/correction?edition=local#notice',publication_time_source_url:fixtureURL+'/rss?edition=local#entry'}),story('b',{tone:'negative',outlet:'Fixture outlet B',language:'es',headline_original:'Agua',headline_translated:'Water',translation_attribution:'Synthetic translation'}),story('c',{tone:'neutral',publisher_location:null}),story('old',{published_at:null,published_date_reported:'2000-01-01',tone:'uncertain',publisher_location:null})]};
@@ -39,7 +39,9 @@ const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use
 try{
  for(const mobile of [false,true]){
   const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1}:{viewport:{width:1360,height:900}});
-  const page=await context.newPage();let unavailable=false,invalid=false,stale=false,older=false,empty=false,replacementFeed=false,bidiFixture=false,fallbackLanguage='',feedRequests=0;
+  const page=await context.newPage();
+  await page.clock.setFixedTime(new Date(date)); // Keep native timers running across both viewport passes.
+  let unavailable=false,invalid=false,stale=false,older=false,empty=false,replacementFeed=false,bidiFixture=false,fallbackLanguage='',feedRequests=0;
   let holdSearchModule=true,releaseSearchModule;
   const searchModuleGate=new Promise(resolve=>{releaseSearchModule=resolve;});
   // Observe the real request signals to check deadline cleanup after a successful retry.
@@ -771,6 +773,13 @@ try{
     await closePreview();
   }
   console.log((mobile?'Mobile touch viewport':'Desktop keyboard')+' original/translated mixed-direction headlines, exact text, isolated original and preview interaction passed.');
+  fallbackLanguage='';bidiFixture=false;older=false;stale=false;invalid=false;empty=false;replacementFeed=false;
+  await page.clock.setFixedTime(new Date('2026-12-03T08:00:00.000Z')); // Pacific midnight after the fixture publication day.
+  await page.locator('#media-clear').click();await refresh();
+  await page.locator('#media-status').filter({hasText:'Today: 2026-12-03 (Pacific) · 0 indexed reports'}).waitFor();
+  await page.locator('#media-query').fill('2026-12-02');await page.locator('#media-query').press('Enter');
+  await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
+  console.log((mobile?'Mobile viewport':'Desktop')+' controlled Pacific midnight advances Today, excludes prior-day stories and keeps them searchable by date while native timers run.');
   // Use the real board header route; board data loading is outside this navigation check.
   await page.goto(base+'/evidence-board.html');
   const boardMagazineLink=page.getByRole('link',{name:'Magazine',exact:true});
