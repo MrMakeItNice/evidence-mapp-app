@@ -569,6 +569,35 @@ try {
     await context.close();
     console.log('PASS: '+(mobile?'320px mobile tap':'Desktop Enter/Space and native Tab')+' Paper Trails Browse all cases clears search/topic, announces restored count, returns search focus and preserves selected reader/URL without overflow.');
   }
+  for(const mobile of [false,true]){
+    for(const hash of ['', '#case-1']){
+      rejectCaseRequest=true;
+      const context=await browser.newContext({viewport:mobile?{width:320,height:700}:{width:1280,height:800},hasTouch:mobile,isMobile:mobile});
+      const retryPage=await context.newPage();retryPage.on('pageerror',e=>errors.push(e.message));await retryPage.route('**/*',fixtureRoute);
+      await retryPage.goto('https://board.example/paper-trails.html'+hash);
+      const retry=retryPage.getByRole('button',{name:'Retry archive',exact:true});await retry.waitFor();
+      assert.equal(await retryPage.locator('#summary').getAttribute('role'),'status');
+      assert.equal(await retryPage.getByRole('heading',{name:'Case not found',exact:true}).count(),0,'request failure is not a missing-case claim');
+      assert.ok(await retry.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width<=innerWidth;}));
+      await retryPage.getByRole('searchbox',{name:'Search cases',exact:true}).fill('Recovery');
+      const before=failedCaseRequests;
+      if(mobile)await retry.tap();else await retry.press('Enter');
+      await retryPage.waitForFunction(()=>document.querySelector('[data-retry-archive]')===document.activeElement);
+      assert.equal(failedCaseRequests,before+1,'one failed retry issues one case request');
+      rejectCaseRequest=false;
+      if(mobile)await retry.tap();else await retry.press('Enter');
+      await retryPage.waitForFunction(()=>document.getElementById('summary').textContent.includes('case files'));
+      assert.equal(await retry.count(),0);
+      assert.equal(await retryPage.locator('#caseList [data-case]').count(),2);
+      assert.equal(await retryPage.getByRole('searchbox',{name:'Search cases',exact:true}).inputValue(),'Recovery');
+      assert.equal(retryPage.url(),'https://board.example/paper-trails.html'+hash);
+      assert.equal(await retryPage.evaluate(()=>document.activeElement.id),hash?'detail':'search');
+      if(hash)assert.equal(await retryPage.locator('#detail .source a').first().getAttribute('href'),references[0].url);
+      assert.equal(await retryPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+      await context.close();
+    }
+    console.log('PASS: '+(mobile?'320px mobile tap':'Desktop Enter')+' archive Retry recovers after HTTP 503, retains query/route, restores search or linked-reader focus, and keeps repeated failures retryable without a missing-case claim.');
+  }
   assert.deepEqual(errors, [], 'no uncaught frontend exceptions');
   assert.deepEqual(unexpected, [], 'all requests use fixtures; no production data or outgoing source requests');
   console.log('PASS: no uncaught page errors or unexpected requests.');
