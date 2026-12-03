@@ -374,6 +374,22 @@ try {
     assert.match(manualText,/not independently verified/);
     assert.equal(await manual.evaluate(el=>el===document.activeElement&&el.selectionStart===0&&el.selectionEnd===el.value.length),true);
     assert.ok(await manual.evaluate(el=>el.getBoundingClientRect().width<=innerWidth));
+    if(mobile){
+      for(const width of [320,390,650]){
+        await browse.setViewportSize({width,height:844});
+        assert.deepEqual(await manual.evaluate(el=>{const s=getComputedStyle(el);return [s.fontSize,s.lineHeight];}),['16px','24px']);
+        const enlarged=await browse.addStyleTag({content:'html{font-size:20px}'});
+        assert.deepEqual(await manual.evaluate(el=>{const s=getComputedStyle(el);return [s.fontSize,s.lineHeight];}),['20px','30px']);
+        assert.equal(await manual.inputValue(),manualText);
+        assert.equal(await manual.evaluate(el=>el===document.activeElement&&el.selectionEnd===el.value.length),true);
+        assert.equal(await browse.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+        await enlarged.evaluate(el=>el.remove());
+      }
+      await browse.setViewportSize({width:651,height:844});
+      assert.equal(await manual.evaluate(el=>getComputedStyle(el).fontSize),'14px','larger layout retains compact type');
+      await browse.setViewportSize({width:390,height:844});
+      console.log('PASS: manual citation uses 16px/24px and scales to 20px/30px root text at 320/390/650px, preserves payload/selection and page fit; larger layout stays compact.');
+    }else assert.equal(await manual.evaluate(el=>getComputedStyle(el).fontSize),'14px');
     await copy.press('Enter');assert.equal(await browse.locator('.manual-citation').count(),1);
     await manual.press('Escape');assert.equal(await browse.locator('.tile').nth(1).evaluate(el=>el===document.activeElement),true);
     await browse.locator('.tile').first().press('Enter');assert.equal(await browse.locator('.manual-citation').count(),0);
