@@ -384,6 +384,32 @@ try {
     await browseContext.close();
     console.log('PASS: '+(mobile?'Mobile tap':'Desktop Enter')+' Show more cases reveals 18/36/40, focuses first new result, preserves board/URL and resets on search.');
   }
+  for(const width of [1280,390]){
+    const directionPage=await browser.newPage({viewport:{width,height:844}});
+    directionPage.on('pageerror',e=>errors.push(e.message));
+    await directionPage.route('**/*',fixtureRoute);
+    for(const [title,direction] of [['وثيقة الأرشيف — Archive 2026','rtl'],['מסמך ארכיון (2026)','rtl'],['Archive — وثيقة 2026','ltr']]){
+      const prior=references[0].title;references[0].title=title;
+      try{
+        await directionPage.goto('https://board.example/evidence-board.html#case=1');
+        await directionPage.waitForFunction(()=>!document.getElementById('search').disabled);
+        const card=directionPage.locator('.tile').nth(1);
+        assert.equal(await card.locator('strong').textContent(),title);
+        assert.equal(await card.locator('strong').evaluate(el=>getComputedStyle(el).direction),direction);
+        await card.press('Enter');
+        const heading=directionPage.locator('#details h2');
+        assert.equal(await heading.textContent(),title);
+        assert.equal(await heading.evaluate(el=>getComputedStyle(el).direction),direction);
+        assert.equal(await heading.evaluate(el=>el===document.activeElement),true);
+        assert.equal(await directionPage.locator('#details a').first().getAttribute('href'),references[0].url);
+        assert.equal(await directionPage.locator('#details .source-trace').evaluate(el=>getComputedStyle(el).direction),'ltr');
+        assert.equal(await directionPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+        await heading.press('Escape');assert.equal(await card.evaluate(el=>el===document.activeElement),true);
+      }finally{references[0].title=prior;}
+    }
+    await directionPage.close();
+    console.log('PASS: '+width+'px Arabic, Hebrew and Latin-first citation titles choose their own direction, preserve exact text/URL, leave provenance LTR and retain Enter/Escape navigation without page overflow.');
+  }
   assert.deepEqual(errors, [], 'no uncaught frontend exceptions');
   assert.deepEqual(unexpected, [], 'all requests use fixtures; no production data or outgoing source requests');
   console.log('PASS: no uncaught page errors or unexpected requests.');
