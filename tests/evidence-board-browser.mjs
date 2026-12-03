@@ -477,8 +477,9 @@ try {
     for(const [title,direction] of [['وثيقة الأرشيف — Archive 2026','rtl'],['מסמך ארכיון (2026)','rtl'],['Archive — وثيقة 2026','ltr']]){
       const prior=references[0].title;references[0].title=title;
       try{
-        await page.goto('https://board.example/paper-trails.html#case-1');
-        const source=page.locator('#detail .source a').first();await source.waitFor();
+        const readerUrl='https://board.example/paper-trails.html?direction-fixture='+encodeURIComponent(title)+'#case-1';
+        await page.goto(readerUrl);
+        const source=page.locator('#detail .source a').first();await source.filter({hasText:title}).waitFor();
         assert.equal(await source.textContent(),title+' ↗');
         assert.equal(await source.evaluate(el=>getComputedStyle(el).direction),direction);
         assert.equal(await page.locator('#detail .source p').first().evaluate(el=>getComputedStyle(el).direction),'ltr');
@@ -496,7 +497,7 @@ try {
         if(!mobile){await summary.press('Tab');assert.equal(await record.evaluate(el=>el===document.activeElement),true);}
         const recordOpened=page.waitForEvent('popup');if(mobile)await record.tap();else await record.press('Enter');
         const recordPopup=await recordOpened;await recordPopup.waitForLoadState();assert.equal(recordPopup.url(),references[0].url);await recordPopup.close();
-        assert.equal(page.url(),'https://board.example/paper-trails.html#case-1');
+        assert.equal(page.url(),readerUrl);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
       }finally{references[0].title=prior;}
     }
