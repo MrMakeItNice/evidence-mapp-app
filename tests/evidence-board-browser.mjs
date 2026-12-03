@@ -563,6 +563,12 @@ try {
     assert.equal(await source.getAttribute('target'),'_blank');
     assert.equal(await source.getAttribute('rel'),'noopener noreferrer');
     assert.ok(await source.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width>=44&&r.width<=innerWidth;}),'short citation has a full 44px source target');
+    const tabHint=recovery.locator('#source-tab-hint');
+    assert.equal(await tabHint.count(),1);assert.equal(await tabHint.isVisible(),true);
+    assert.equal(await tabHint.textContent(),'Source links open in a new tab.');
+    const readerAX=await context.newCDPSession(recovery);
+    const sourceAX=(await readerAX.send('Accessibility.getFullAXTree')).nodes.find(n=>n.role?.value==='link'&&n.name?.value==='Different case citation ↗');
+    assert.equal(sourceAX?.description?.value,'Source links open in a new tab.','source warning reaches Chromium accessibility tree without changing its name');
     const currentReader=await recovery.locator('#detail').innerHTML(), currentUrl=recovery.url();
     await context.route('https://records.example/**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Isolated source target fixture</title>'}));
     // Follow the native reader Tab order: board link, list return, then first citation.
@@ -595,6 +601,12 @@ try {
     assert.ok(await timelineLink.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width>=44&&r.width<=innerWidth;}));
     assert.equal(await timelineLink.getAttribute('href'),references[0].url);
     assert.equal(await timelineLink.getAttribute('rel'),'noopener noreferrer');
+    assert.equal(await tabHint.count(),1,'case switches replace the shared warning without duplicate IDs');
+    const timelineAX=(await readerAX.send('Accessibility.getFullAXTree')).nodes.find(n=>n.role?.value==='link'&&n.name?.value==='Read record Browser fixture citation Fixture archive');
+    assert.equal(timelineAX?.description?.value,'Source links open in a new tab.','timeline warning reaches Chromium accessibility tree while retaining title/publisher name');
+    await readerAX.detach();
+    console.log('PASS: '+(mobile?'320px mobile':'Desktop')+' reader and timeline links expose a visible new-tab warning and computed accessibility description without changing names or exact destinations.');
+
     if(!mobile){await timelineSummary.press('Tab');assert.equal(await timelineLink.evaluate(el=>el===document.activeElement),true);}
     const timelineOpened=recovery.waitForEvent('popup');
     if(mobile)await timelineLink.tap();else await timelineLink.press('Enter');
