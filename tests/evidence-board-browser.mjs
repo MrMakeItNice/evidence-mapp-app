@@ -482,6 +482,27 @@ try {
     await recovery.locator('#detail h2').filter({hasText:'Recovery Alpha'}).waitFor();
     const search=recovery.getByRole('searchbox',{name:'Search cases',exact:true});
     const topic=recovery.getByRole('combobox',{name:'Filter topic',exact:true});
+    const backToList=recovery.getByRole('button',{name:'Back to case list',exact:true});
+    assert.ok(await backToList.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width<=innerWidth;}));
+    await recovery.keyboard.press('Tab');await recovery.keyboard.press('Tab');
+    assert.equal(await backToList.evaluate(el=>el===document.activeElement),true,'reader Tab sequence reaches Back to case list');
+    if(mobile)await backToList.tap();else await backToList.press('Enter');
+    assert.equal(await recovery.locator('#caseList [data-case="1"]').evaluate(el=>el===document.activeElement),true);
+    assert.ok(await recovery.locator('#caseList [data-case="1"]').evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}),'selected card scrolls into view');
+    // Preserve filters when returning; hidden selected cards fall back to editable search.
+    await topic.selectOption('Second topic');await search.fill('Recovery Beta');
+    if(mobile)await backToList.tap();else await backToList.press('Space');
+    assert.equal(await search.evaluate(el=>el===document.activeElement),true);
+    assert.equal(await search.inputValue(),'Recovery Beta');assert.equal(await topic.inputValue(),'Second topic');
+    assert.equal(await recovery.locator('#detail h2').textContent(),'Recovery Alpha');
+    assert.equal(recovery.url(),'https://board.example/paper-trails.html#case-1');
+    await topic.selectOption('');await search.fill('');
+    // Opening a different card updates the return destination to that selected case.
+    await recovery.locator('#caseList [data-case="2"]').press('Enter');
+    if(mobile)await backToList.tap();else await backToList.press('Enter');
+    assert.equal(await recovery.locator('#caseList [data-case="2"]').evaluate(el=>el===document.activeElement),true);
+    await recovery.locator('#caseList [data-case="1"]').press('Enter');
+    console.log('PASS: '+(mobile?'320px mobile tap':'Desktop Enter/Space and native Tab')+' Paper Trails Back to case list restores selected card focus/visibility, follows changed selection and falls back to search without clearing filters or the reader.');
     const reader=await recovery.locator('#detail').innerHTML(), url=recovery.url();
     assert.equal(await recovery.getByRole('button',{name:'Browse all cases',exact:true}).count(),0);
     for(const action of (mobile?['tap']:['Enter','Space'])){
