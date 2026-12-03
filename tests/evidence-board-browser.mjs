@@ -632,7 +632,8 @@ try {
     for(const kind of ['headers','body']){
       archiveStall=kind;
       const arrived=once(archiveServer,'stall',{signal:AbortSignal.timeout(10000)});
-      await nativePage.goto(archiveOrigin+'/paper-trails.html#case-1');
+      if(nativePage.url()===archiveOrigin+'/paper-trails.html#case-1')await nativePage.reload();
+      else await nativePage.goto(archiveOrigin+'/paper-trails.html#case-1');
       const [stalled]=await arrived;
       assert.equal(stalled.response.headersSent,kind==='body','native server reached the intended response phase');
       await nativePage.locator('#summary').filter({hasText:'Loading archive…'}).waitFor();
