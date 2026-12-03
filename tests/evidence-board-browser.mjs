@@ -351,6 +351,20 @@ try {
     assert.equal(browse.url(),caseUrl);assert.deepEqual(await browse.locator('.tile').allTextContents(),caseCards);
     console.log('PASS: '+(mobile?'Mobile viewport':'Desktop')+' heading Escape restores case/search focus, preserves query/board/URL and ignores modified or outside Escape.');
     console.log('PASS: '+(mobile?'Mobile tap':'Desktop Enter')+' case selection focuses visible investigation heading, preserves results and continues to Zoom with Tab.');
+    if(mobile){
+      await browse.getByRole('button',{name:'Fit all cards',exact:true}).tap();
+      const tappedCard=browse.locator('.tile').nth(1);
+      await tappedCard.tap();
+      const sourceHeading=browse.locator('#details h2');
+      assert.equal(await sourceHeading.textContent(),'Different case citation');
+      assert.equal(await sourceHeading.evaluate(el=>el===document.activeElement),true);
+      assert.ok(await sourceHeading.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}),'touch selection scrolls the inspector heading into view');
+      assert.equal(await tappedCard.getAttribute('aria-pressed'),'true');
+      await browse.keyboard.press('Tab');
+      assert.equal(await browse.evaluate(()=>document.activeElement.href),'https://records.example/other');
+      await browse.keyboard.press('Escape');assert.equal(await tappedCard.evaluate(el=>el===document.activeElement),true);
+      console.log('PASS: native mobile card tap focuses and reveals its inspector heading, next Tab reaches the exact source link and Escape returns to the selected card.');
+    }
     await browse.locator('.tile').nth(1).press('Enter');
     const copy=browse.getByRole('button',{name:'Copy citation details',exact:true});
     if(mobile)await copy.tap();else await copy.press('Enter');

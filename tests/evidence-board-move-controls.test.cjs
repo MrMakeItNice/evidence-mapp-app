@@ -1513,3 +1513,25 @@ test('stalled citation copying offers manual recovery without stealing moved foc
     assert.equal(document.activeElement,moveFocus?get('search'):field);
   }
 });
+
+
+test('touch tap opens inspector focus while touch drag and cancellation preserve focus', async () => {
+  for(const mode of ['tap','drag','cancel']){
+    const {get,document,getOpened}=await createBoard();const card=get('cards').children[1];
+    const original=get('details').children[0],marker={};document.activeElement=marker;
+    const event={clientX:0,clientY:0,pointerId:41,button:0,isPrimary:true,pointerType:'touch',stopPropagation(){}};
+    card.listeners.pointerdown(event);
+    if(mode==='drag')card.listeners.pointermove({...event,clientX:20});
+    if(mode==='cancel')card.listeners.pointercancel(event);
+    card.listeners.pointerup(event);
+    if(mode==='tap'){
+      assert.equal(document.activeElement,get('details').children[0]);
+      assert.equal(document.activeElement.textContent,'Original document');
+      assert.equal(card.attributes['aria-pressed'],'true');
+      get('selected-record').listeners.keydown({key:'Escape',preventDefault(){}});assert.equal(document.activeElement,card);
+    }else{
+      assert.equal(document.activeElement,marker);assert.equal(get('details').children[0],original);
+    }
+    assert.equal(getOpened(),0,'touch inspection never opens the source');
+  }
+});
