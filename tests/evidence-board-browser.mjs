@@ -289,6 +289,7 @@ try {
   caseBatch=Array.from({length:40},(_,i)=>({id:String(i+1),title:'Browse fixture '+String(i+1).padStart(2,'0')}));
   for(const mobile of [false,true]){
     const browseContext=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1280,height:800},hasTouch:mobile,isMobile:mobile});
+    await browseContext.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw new DOMException('Denied fixture','NotAllowedError')}}}));
     const browse=await browseContext.newPage();await browse.route('**/*',fixtureRoute);
     browse.on('pageerror',e=>errors.push(e.message));
     await browse.goto('https://board.example/evidence-board.html#case=1');
@@ -350,6 +351,19 @@ try {
     assert.equal(browse.url(),caseUrl);assert.deepEqual(await browse.locator('.tile').allTextContents(),caseCards);
     console.log('PASS: '+(mobile?'Mobile viewport':'Desktop')+' heading Escape restores case/search focus, preserves query/board/URL and ignores modified or outside Escape.');
     console.log('PASS: '+(mobile?'Mobile tap':'Desktop Enter')+' case selection focuses visible investigation heading, preserves results and continues to Zoom with Tab.');
+    await browse.locator('.tile').nth(1).press('Enter');
+    const copy=browse.getByRole('button',{name:'Copy citation details',exact:true});
+    if(mobile)await copy.tap();else await copy.press('Enter');
+    const manual=browse.getByRole('textbox',{name:'Citation details for manual copying',exact:true});
+    await manual.waitFor();assert.equal(await manual.getAttribute('readonly'),'');
+    const manualText=await manual.inputValue();assert.match(manualText,/Different case citation/);assert.match(manualText,/https:\/\/records.example\/other/);
+    assert.match(manualText,/not independently verified/);
+    assert.equal(await manual.evaluate(el=>el===document.activeElement&&el.selectionStart===0&&el.selectionEnd===el.value.length),true);
+    assert.ok(await manual.evaluate(el=>el.getBoundingClientRect().width<=innerWidth));
+    await copy.press('Enter');assert.equal(await browse.locator('.manual-citation').count(),1);
+    await manual.press('Escape');assert.equal(await browse.locator('.tile').nth(1).evaluate(el=>el===document.activeElement),true);
+    await browse.locator('.tile').first().press('Enter');assert.equal(await browse.locator('.manual-citation').count(),0);
+    console.log('PASS: '+(mobile?'Mobile tap':'Desktop Enter')+' denied clipboard exposes one readonly selected citation with exact URL, Escape return and no stale field after case inspection.');
     const connections=browse.getByRole('link',{name:'Explore connections for Browse fixture 02 ↗',exact:true});
     assert.equal(await connections.getAttribute('href'),'./connection-explorer.html#case=2');
     assert.ok(await connections.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width<=innerWidth;}));

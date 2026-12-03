@@ -96,7 +96,7 @@ async function createBoard(publishedCases = [{ id: '1', title: 'Published case' 
   if (savedLayout !== undefined) stored.set('atlas-evidence-board-layout-v2-1', savedLayout);
   const make = tag => ({
     tag, children: [], style: {}, attributes: {}, dataset: {}, listeners: {}, textContent: '', className: '',
-    focus() { document.activeElement = this; }, blur() { if (document.activeElement === this) document.activeElement = undefined; },
+    select() { this.selectionStart=0; this.selectionEnd=this.value.length; }, focus() { document.activeElement = this; }, blur() { if (document.activeElement === this) document.activeElement = undefined; },
     captures: new Set(), setPointerCapture(id) { this.captures.add(id); }, hasPointerCapture(id) { return this.captures.has(id); },
     releasePointerCapture(id) { this.captures.delete(id); this.listeners.lostpointercapture?.({ pointerId: id }); },
     append(...items) { this.children.push(...items); },
@@ -667,11 +667,15 @@ test('copy citation preserves indexed provenance and full URL without opening a 
 
 test('copy citation reports unavailable or denied clipboard access without claiming success', async () => {
   for (const clipboard of [undefined, { writeText: async () => { throw Error('denied'); } }]) {
-    const { get } = await createBoard(undefined, undefined, false, undefined, clipboard);
+    const { get, document } = await createBoard(undefined, undefined, false, undefined, clipboard);
     get('cards').children[1].listeners.keydown({ key: 'Enter', preventDefault() {} });
     const children = get('details').children;
-    await children.find(n => n.className === 'copy-citation').listeners.click();
+    const button=children.find(n=>n.className==='copy-citation');button.focus();await button.listeners.click();
     assert.match(children.find(n => n.attributes.role === 'status').textContent, /Could not copy citation/);
+    const field=children.find(n=>n.className==='manual-citation');assert.equal(field.readOnly,true);
+    assert.match(field.value,/Indexed source citation — not independently verified/);assert.match(field.value,/Indexed URL: /);
+    assert.equal(document.activeElement,field);assert.equal(field.selectionEnd,field.value.length);
+    button.focus();await button.listeners.click();assert.equal(children.filter(n=>n.className==='manual-citation').length,1);
   }
 });
 
@@ -1466,4 +1470,12 @@ test('shared citation inspector caps other published cases and discloses the tot
   get('search').value='First';get('search').listeners.input({target:get('search')});heading.focus();
   heading.listeners.keydown(event());assert.equal(document.activeElement,get('search'));assert.equal(get('search').value,'First');
   assert.equal(get('cards').children[0],card);assert.equal(get('heading').textContent,'Second case');
+});
+
+test('late denied copy cannot insert an old manual citation or take focus from a new record', async()=>{
+ let reject;const {get,document}=await createBoard(undefined,undefined,false,undefined,{writeText:()=>new Promise((_,r)=>{reject=r})});
+ get('cards').children[1].listeners.keydown({key:'Enter',preventDefault(){}});
+ const button=get('details').children.find(n=>n.className==='copy-citation');button.focus();const pending=button.listeners.click();
+ get('cards').children[0].listeners.keydown({key:'Enter',preventDefault(){}});const heading=document.activeElement;
+ reject(Error('denied'));await pending;assert.equal(document.activeElement,heading);assert.ok(!get('details').children.some(n=>n.className==='manual-citation'));
 });
