@@ -488,7 +488,7 @@ try {
     assert.equal(await backToList.evaluate(el=>el===document.activeElement),true,'reader Tab sequence reaches Back to case list');
     if(mobile)await backToList.tap();else await backToList.press('Enter');
     assert.equal(await recovery.locator('#caseList [data-case="1"]').evaluate(el=>el===document.activeElement),true);
-    assert.ok(await recovery.locator('#caseList [data-case="1"]').evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}),'selected card scrolls into view');
+    await recovery.waitForFunction(()=>{const el=document.querySelector('#caseList [data-case="1"]');const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;});
     // Preserve filters when returning; hidden selected cards fall back to editable search.
     await topic.selectOption('Second topic');await search.fill('Recovery Beta');
     if(mobile)await backToList.tap();else await backToList.press('Space');
