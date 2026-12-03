@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "public_media_reports",
-  "checked_at": "2026-12-03T02:02:06.770Z",
-  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear.",
+  "checked_at": "2026-12-03T14:05:24Z",
+  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim.",
   "reports": [
     {
       "id": "malabon-mangroves-20261130",
@@ -830,6 +830,131 @@
         "community assistance"
       ],
       "coverage_group": "chesapeake-noreaster-recovery-20261126",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "buvuma-water-project-20261203",
+      "original_url": "https://www.monitor.co.ug/uganda/news/national/shs1-1b-project-launched-to-tackle-water-crisis-poverty-on-buvuma-islands-11236674",
+      "outlet": "Monitor",
+      "headline_original": "Shs1.1b project launched to tackle water crisis, poverty on Buvuma islands",
+      "language": "en",
+      "attribution_url": "https://www.monitor.co.ug/uganda/news/national/shs1-1b-project-launched-to-tackle-water-crisis-poverty-on-buvuma-islands-11236674",
+      "author": "Daniel M Ssenfuma and Denis Ssebwami",
+      "publisher_country": "Uganda",
+      "published_date_reported": "2026-12-03",
+      "publication_time_source_url": "https://www.monitor.co.ug/uganda/news/national/shs1-1b-project-launched-to-tackle-water-crisis-poverty-on-buvuma-islands-11236674",
+      "tone": "positive",
+      "tone_rationale": "Monitor reports a three-year water and livelihood project launched December 1; facilities and projected beneficiaries are not yet completed outcomes.",
+      "topics": [
+        "water",
+        "sanitation",
+        "Uganda"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "bangladesh-flood-water-agreement-20261203",
+      "original_url": "https://publisher.tbsnews.net/bangladesh/govt-undp-sign-deal-improve-water-sanitation-six-flood-hit-districts-1622451",
+      "outlet": "The Business Standard",
+      "headline_original": "Govt, UNDP sign deal to improve water, sanitation in six flood-hit districts",
+      "language": "en",
+      "attribution_url": "https://publisher.tbsnews.net/bangladesh/govt-undp-sign-deal-improve-water-sanitation-six-flood-hit-districts-1622451",
+      "author": "TBS Report",
+      "publisher_country": "Bangladesh",
+      "published_date_reported": "2026-12-03",
+      "publication_time_source_url": "https://publisher.tbsnews.net/bangladesh/govt-undp-sign-deal-improve-water-sanitation-six-flood-hit-districts-1622451",
+      "tone": "positive",
+      "tone_rationale": "The newspaper reports a signed water and sanitation rehabilitation agreement; service improvements are planned rather than independently measured.",
+      "topics": [
+        "water",
+        "flood recovery",
+        "Bangladesh"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "laksam-water-hubs-20261203",
+      "original_url": "https://www.bangladeshmonitor.com.bd/en/mtb-foundation-launches-safe-water-project-in-laksam",
+      "outlet": "The Bangladesh Monitor",
+      "headline_original": "MTB Foundation launches safe water project in Laksam",
+      "language": "en",
+      "attribution_url": "https://www.bangladeshmonitor.com.bd/en/mtb-foundation-launches-safe-water-project-in-laksam",
+      "author": "Monitor Desk Report",
+      "publisher_country": "Bangladesh",
+      "published_date_reported": "2026-12-03",
+      "publication_time_source_url": "https://www.bangladeshmonitor.com.bd/en/mtb-foundation-launches-safe-water-project-in-laksam",
+      "tone": "positive",
+      "tone_rationale": "The outlet attributes three inaugurated water hubs to the foundation; independent water quality and operational capacity are not established.",
+      "topics": [
+        "water",
+        "community",
+        "Bangladesh"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "hamilton-water-heater-20261203",
+      "original_url": "https://readthereporter.com/local-plumber-asks-hamilton-county-readers-to-nominate-a-family-for-a-free-water-heater/",
+      "outlet": "Hamilton County Reporter",
+      "headline_original": "Local plumber asks Hamilton County readers to nominate a family for a free water heater",
+      "language": "en",
+      "attribution_url": "https://readthereporter.com/local-plumber-asks-hamilton-county-readers-to-nominate-a-family-for-a-free-water-heater/",
+      "author": "The Reporter",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-03",
+      "publication_time_source_url": "https://readthereporter.com/local-plumber-asks-hamilton-county-readers-to-nominate-a-family-for-a-free-water-heater/",
+      "tone": "positive",
+      "tone_rationale": "Submitted local report describes a business offering one household a free replacement heater; selection and installation remain pending.",
+      "topics": [
+        "kindness",
+        "household assistance",
+        "Indiana"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "nepal-flood-recovery-20261203",
+      "original_url": "https://nepalitimes.com/100-days-after-nepals-deadly-deluge",
+      "outlet": "Nepali Times",
+      "headline_original": "100 days after Nepal’s deadly deluge",
+      "language": "en",
+      "attribution_url": "https://nepalitimes.com/100-days-after-nepals-deadly-deluge",
+      "author": "Sonia Awale",
+      "publisher_country": "Nepal",
+      "published_date_reported": "2026-12-03",
+      "publication_time_source_url": "https://nepalitimes.com/100-days-after-nepals-deadly-deluge",
+      "tone": "negative",
+      "tone_rationale": "Local reporting describes persistent displacement and difficult recovery after the August 26 flood; updated missing-person totals are attributed to authorities.",
+      "topics": [
+        "flood recovery",
+        "displacement",
+        "Nepal"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "osce-lugano-opening-20261203",
+      "original_url": "https://www.osce.org/chairpersonship/670176",
+      "outlet": "OSCE",
+      "headline_original": "33rd OSCE Ministerial Council opens in Lugano with call for renewed commitment to dialogue and co-operative security",
+      "language": "en",
+      "attribution_url": "https://www.osce.org/chairpersonship/670176",
+      "author": "OSCE Chairpersonship",
+      "published_date_reported": "2026-12-03",
+      "publication_time_source_url": "https://www.osce.org/chairpersonship/670176",
+      "tone": "neutral",
+      "tone_rationale": "Official opening statement confirms the ministerial meeting and calls for dialogue; future chairmanship and peace outcomes remain unresolved.",
+      "topics": [
+        "diplomacy",
+        "OSCE",
+        "Ukraine"
+      ],
       "publication_status": "published",
       "editorial_status": "cleared_for_public_index"
     }
