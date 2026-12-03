@@ -364,6 +364,16 @@ try {
     await manual.press('Escape');assert.equal(await browse.locator('.tile').nth(1).evaluate(el=>el===document.activeElement),true);
     await browse.locator('.tile').first().press('Enter');assert.equal(await browse.locator('.manual-citation').count(),0);
     console.log('PASS: '+(mobile?'Mobile tap':'Desktop Enter')+' denied clipboard exposes one readonly selected citation with exact URL, Escape return and no stale field after case inspection.');
+    await browse.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>new Promise(()=>{})}}));
+    await browse.locator('.tile').nth(1).press('Enter');
+    if(mobile)await copy.tap();else await copy.press('Enter');
+    await manual.waitFor({timeout:8000});
+    assert.match(await browse.locator('#details [role="status"]').textContent(),/Could not confirm citation copying/);
+    assert.equal(await manual.inputValue(),manualText,'stalled recovery preserves the exact citation payload');
+    assert.equal(await manual.evaluate(el=>el===document.activeElement&&el.selectionEnd===el.value.length),true);
+    await manual.press('Escape');assert.equal(await browse.locator('.tile').nth(1).evaluate(el=>el===document.activeElement),true);
+    await browse.locator('.tile').first().press('Enter');
+    console.log('PASS: '+(mobile?'Mobile tap':'Desktop Enter')+' stalled clipboard offers selected manual citation after five seconds, reports unconfirmed copying and preserves Escape return.');
     const connections=browse.getByRole('link',{name:'Explore connections for Browse fixture 02 ↗',exact:true});
     assert.equal(await connections.getAttribute('href'),'./connection-explorer.html#case=2');
     assert.ok(await connections.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width<=innerWidth;}));

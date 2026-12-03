@@ -671,7 +671,7 @@ test('copy citation reports unavailable or denied clipboard access without claim
     get('cards').children[1].listeners.keydown({ key: 'Enter', preventDefault() {} });
     const children = get('details').children;
     const button=children.find(n=>n.className==='copy-citation');button.focus();await button.listeners.click();
-    assert.match(children.find(n => n.attributes.role === 'status').textContent, /Could not copy citation/);
+    assert.match(children.find(n => n.attributes.role === 'status').textContent, /Could not confirm citation copying/);
     const field=children.find(n=>n.className==='manual-citation');assert.equal(field.readOnly,true);
     assert.match(field.value,/Indexed source citation — not independently verified/);assert.match(field.value,/Indexed URL: /);
     assert.equal(document.activeElement,field);assert.equal(field.selectionEnd,field.value.length);
@@ -1486,4 +1486,30 @@ test('late denied copy after reopening the same source cannot append a detached 
  const pending=get('details').children.find(n=>n.className==='copy-citation').listeners.click();
  card.listeners.keydown({key:'Enter',preventDefault(){}});reject(Error('denied'));await pending;
  assert.ok(!get('details').children.some(n=>n.className==='manual-citation'));
+});
+
+
+test('stalled citation copying offers manual recovery without stealing moved focus or accepting late completion', async () => {
+  for (const moveFocus of [false, true]) {
+    let nextId=0, complete;
+    const timers=new Map();
+    const clock={setTimeout(fn,ms){const id=++nextId;timers.set(id,{fn,ms});return id;},clearTimeout(id){timers.delete(id);}};
+    const {get,document}=await createBoard(undefined,undefined,false,undefined,{writeText:()=>new Promise(resolve=>{complete=resolve;})},undefined,clock);
+    assert.equal(timers.size,0,'record loading timer was cleared');
+    get('cards').children[1].listeners.keydown({key:'Enter',preventDefault(){}});
+    const children=get('details').children,button=children.find(n=>n.className==='copy-citation');
+    button.focus();const pending=button.listeners.click();
+    assert.match(children.find(n=>n.attributes.role==='status').textContent,/Copying indexed citation/);
+    if(moveFocus)get('search').focus();
+    const timer=[...timers.values()].find(t=>t.ms===5000);assert.ok(timer);timer.fn();await pending;
+    assert.equal(timers.size,0);
+    const field=children.find(n=>n.className==='manual-citation'),feedback=children.find(n=>n.attributes.role==='status');
+    assert.equal(field.readOnly,true);assert.match(field.value,/Indexed URL: https:\/\/records.example.org\/archive\?id=1/);
+    assert.match(feedback.textContent,/Could not confirm citation copying/);
+    assert.equal(document.activeElement,moveFocus?get('search'):field);
+    if(!moveFocus)assert.equal(field.selectionEnd,field.value.length);
+    const message=feedback.textContent;complete();await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(feedback.textContent,message,'late completion does not replace recovery feedback');
+    assert.equal(document.activeElement,moveFocus?get('search'):field);
+  }
 });
