@@ -473,7 +473,7 @@ try {
   for(const mobile of [false,true]){
     const context=await browser.newContext({viewport:{width:mobile?320:1280,height:844},hasTouch:mobile,isMobile:mobile});
     const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',fixtureRoute);
-    await page.route('https://records.example/**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Isolated direction fixture</title>'}));
+    await context.route('https://records.example/**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Isolated direction fixture</title>'}));
     for(const [title,direction] of [['وثيقة الأرشيف — Archive 2026','rtl'],['מסמך ארכיון (2026)','rtl'],['Archive — وثيقة 2026','ltr']]){
       const prior=references[0].title;references[0].title=title;
       try{
