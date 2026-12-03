@@ -58,11 +58,14 @@ try {
     assert.equal(await skip.evaluate(el=>el===document.activeElement),true,'first Tab reaches shortcut');
     assert.ok(await skip.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&r.height>=44;}));
     await skipPage.keyboard.press('Enter');
-    await skipPage.waitForURL('**/paper-trails.html#case-search-title');
-    await skipPage.waitForFunction(()=>document.activeElement===document.getElementById('case-search-title'));
-    assert.equal(await skipPage.locator('#case-search-title').evaluate(el=>el===document.activeElement),true,'native anchor transfers focus to archive heading');
-    assert.ok(await skipPage.locator('#case-search-title').evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}));
+    await skipPage.waitForURL('**/paper-trails.html#archive-search-title');
+    await skipPage.waitForFunction(()=>document.activeElement===document.getElementById('archive-search-title'));
+    assert.equal(await skipPage.locator('#archive-search-title').evaluate(el=>el===document.activeElement),true,'native anchor transfers focus to archive heading');
+    assert.ok(await skipPage.locator('#archive-search-title').evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}));
     await skipPage.keyboard.press('Tab');
+    await skipPage.waitForFunction(()=>document.activeElement===document.getElementById('search'));
+    assert.equal(await skipPage.getByRole('heading',{name:'Case not found',exact:true}).count(),0,'archive shortcut must not enter case routing');
+    assert.equal(await skipPage.locator('#detail h2').textContent(),'Choose an investigation','shortcut preserves the initial reader');
     assert.equal(await skipPage.locator('#search').evaluate(el=>el===document.activeElement),true,'next Tab continues to search rather than header links');
     assert.equal(await skipPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     console.log('PASS: '+(mobile?'320px mobile viewport':'Desktop')+' first-Tab search skip reveals a 44px link, focuses visible archive heading and continues to search with JavaScript '+(javaScriptEnabled?'enabled':'disabled')+'.');
