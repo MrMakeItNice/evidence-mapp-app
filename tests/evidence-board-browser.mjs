@@ -47,6 +47,25 @@ try {
     unexpected.push(route.request().url());
     return route.abort();
   };
+  for(const mobile of [false,true])for(const javaScriptEnabled of [true,false]){
+    const context=await browser.newContext({viewport:mobile?{width:320,height:700}:{width:1280,height:800},isMobile:mobile,hasTouch:mobile,javaScriptEnabled});
+    const skipPage=await context.newPage();skipPage.on('pageerror',e=>errors.push(e.message));await skipPage.route('**/*',fixtureRoute);
+    await skipPage.goto('https://board.example/paper-trails.html');
+    if(javaScriptEnabled)await skipPage.locator('#summary').filter({hasText:'case files'}).waitFor();
+    const skip=skipPage.getByRole('link',{name:'Skip to case search',exact:true});
+    assert.equal(await skip.evaluate(el=>el.getBoundingClientRect().bottom<0),true,'shortcut is offscreen until focused');
+    await skipPage.keyboard.press('Tab');
+    assert.equal(await skip.evaluate(el=>el===document.activeElement),true,'first Tab reaches shortcut');
+    assert.ok(await skip.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&r.height>=44;}));
+    await skipPage.keyboard.press('Enter');
+    assert.equal(await skipPage.locator('#case-search-title').evaluate(el=>el===document.activeElement),true,'native anchor transfers focus to archive heading');
+    assert.ok(await skipPage.locator('#case-search-title').evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}));
+    await skipPage.keyboard.press('Tab');
+    assert.equal(await skipPage.locator('#search').evaluate(el=>el===document.activeElement),true,'next Tab continues to search rather than header links');
+    assert.equal(await skipPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    console.log('PASS: '+(mobile?'320px mobile viewport':'Desktop')+' first-Tab search skip reveals a 44px link, focuses visible archive heading and continues to search with JavaScript '+(javaScriptEnabled?'enabled':'disabled')+'.');
+    await context.close();
+  }
   await page.route('**/*',fixtureRoute);
   await page.goto('https://board.example/evidence-board.html#case=1');
   await page.waitForFunction(() => !document.getElementById('save').disabled);
