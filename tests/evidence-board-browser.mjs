@@ -528,13 +528,13 @@ try {
       await topic.selectOption('Second topic');await search.fill('Recovery Alpha');
       assert.equal(await search.evaluate(el=>el===document.activeElement),true,'filtering does not steal typing focus');
       assert.equal(await recovery.locator('#caseList [data-case]').count(),0);
-      assert.equal(await recovery.getByRole('status').textContent(),'0 matches');
+      assert.equal(await recovery.locator('#resultCount').textContent(),'0 matches');
       const reset=recovery.getByRole('button',{name:'Browse all cases',exact:true});
       assert.ok(await reset.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width<=innerWidth;}));
       if(action==='tap')await reset.tap();else{await search.press('Tab');await recovery.keyboard.press('Tab');assert.equal(await reset.evaluate(el=>el===document.activeElement),true);await recovery.keyboard.press(action);}
       assert.equal(await search.inputValue(),'');assert.equal(await topic.inputValue(),'');
       assert.equal(await recovery.locator('#caseList [data-case]').count(),2);
-      assert.equal(await recovery.getByRole('status').textContent(),'2 matches');
+      assert.equal(await recovery.locator('#resultCount').textContent(),'2 matches');
       assert.equal(await search.evaluate(el=>el===document.activeElement),true,'removed button transfers focus to search');
       assert.equal(await recovery.locator('#detail').innerHTML(),reader,'recovery retains selected reader and exact source links');
       assert.equal(recovery.url(),url,'recovery preserves selected case URL');
