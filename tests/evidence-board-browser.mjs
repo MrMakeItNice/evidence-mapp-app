@@ -511,6 +511,35 @@ try {
     const topic=recovery.getByRole('combobox',{name:'Filter topic',exact:true});
     const backToList=recovery.getByRole('button',{name:'Back to case list',exact:true});
     assert.ok(await backToList.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width<=innerWidth;}));
+    assert.equal(await backToList.getAttribute('aria-keyshortcuts'),'Escape');
+    assert.equal(await backToList.locator('kbd').textContent(),'Esc');
+    const initialReader=await recovery.locator('#detail').innerHTML(), initialRoute=recovery.url();
+    for(const origin of ['#detail','#detail .source a']){
+      await recovery.locator('#caseList [data-case="1"]').press('Enter');
+      await recovery.locator(origin).first().press('Escape');
+      assert.equal(await recovery.locator('#caseList [data-case="1"]').evaluate(el=>el===document.activeElement),true);
+      await recovery.waitForFunction(()=>{const r=document.activeElement.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;});
+      assert.equal(await recovery.locator('#detail').innerHTML(),initialReader);assert.equal(recovery.url(),initialRoute);
+    }
+    await recovery.locator('#caseList [data-case="1"]').press('Enter');
+    for(const key of ['Shift+Escape','Control+Escape','Alt+Escape','Meta+Escape']){
+      await recovery.locator('#detail').press(key);
+      assert.equal(await recovery.locator('#detail').evaluate(el=>el===document.activeElement),true,'modified Escape remains untouched');
+    }
+    const disclosure=recovery.locator('#documentTimeline summary').first();
+    await disclosure.press('Enter');await disclosure.press('Escape');
+    assert.equal(await disclosure.evaluate(el=>el===document.activeElement),true,'nested native disclosure keeps focus');
+    await disclosure.press('Enter');
+    await topic.selectOption('Second topic');await search.fill('Recovery Beta');
+    await recovery.locator('#detail').press('Escape');
+    assert.equal(await search.evaluate(el=>el===document.activeElement),true,'filtered selected case falls back to search');
+    assert.equal(await search.inputValue(),'Recovery Beta');assert.equal(await topic.inputValue(),'Second topic');
+    assert.equal(await recovery.locator('#detail').innerHTML(),initialReader);assert.equal(recovery.url(),initialRoute);
+    await topic.press('Escape');assert.equal(await topic.evaluate(el=>el===document.activeElement),true,'Escape outside reader remains native');
+    await topic.selectOption('');await search.fill('');
+    await recovery.locator('#caseList [data-case="1"]').press('Enter');
+    console.log('PASS: '+(mobile?'320px mobile keyboard viewport':'Desktop')+' scoped reader Escape returns visible selected-case focus or filtered-case search, preserves reader/query/topic/URL, and ignores modifiers, native disclosures and outside events.');
+
     await recovery.keyboard.press('Tab');await recovery.keyboard.press('Tab');
     assert.equal(await backToList.evaluate(el=>el===document.activeElement),true,'reader Tab sequence reaches Back to case list');
     if(mobile)await backToList.tap();else await backToList.press('Enter');
