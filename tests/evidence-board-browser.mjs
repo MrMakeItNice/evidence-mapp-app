@@ -473,6 +473,42 @@ try {
     await trailContext.close();
     console.log('PASS: '+(mobile?'Mobile tap':'Desktop Enter')+' case-named Paper Trails link reaches the real matching case reader and all 13 fixture records beyond the board display cap.');
   }
+  // Recovery must clear both controls, retain the reader and restore a useful Tab path.
+  caseBatch=[{id:'1',title:'Recovery Alpha',category:'First topic'},{id:'2',title:'Recovery Beta',category:'Second topic'}];
+  for(const mobile of [false,true]){
+    const context=await browser.newContext({viewport:mobile?{width:320,height:700}:{width:1280,height:800},hasTouch:mobile,isMobile:mobile});
+    const recovery=await context.newPage();recovery.on('pageerror',e=>errors.push(e.message));await recovery.route('**/*',fixtureRoute);
+    await recovery.goto('https://board.example/paper-trails.html#case-1');
+    await recovery.locator('#detail h2').filter({hasText:'Recovery Alpha'}).waitFor();
+    const search=recovery.getByRole('searchbox',{name:'Search cases',exact:true});
+    const topic=recovery.getByRole('combobox',{name:'Filter topic',exact:true});
+    const reader=await recovery.locator('#detail').innerHTML(), url=recovery.url();
+    assert.equal(await recovery.getByRole('button',{name:'Browse all cases',exact:true}).count(),0);
+    for(const action of (mobile?['tap']:['Enter','Space'])){
+      await topic.selectOption('Second topic');await search.fill('Recovery Alpha');
+      assert.equal(await search.evaluate(el=>el===document.activeElement),true,'filtering does not steal typing focus');
+      assert.equal(await recovery.locator('#caseList [data-case]').count(),0);
+      assert.equal(await recovery.getByRole('status').textContent(),'0 matches');
+      const reset=recovery.getByRole('button',{name:'Browse all cases',exact:true});
+      assert.ok(await reset.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width<=innerWidth;}));
+      if(action==='tap')await reset.tap();else{await search.press('Tab');await recovery.keyboard.press('Tab');assert.equal(await reset.evaluate(el=>el===document.activeElement),true);await recovery.keyboard.press(action);}
+      assert.equal(await search.inputValue(),'');assert.equal(await topic.inputValue(),'');
+      assert.equal(await recovery.locator('#caseList [data-case]').count(),2);
+      assert.equal(await recovery.getByRole('status').textContent(),'2 matches');
+      assert.equal(await search.evaluate(el=>el===document.activeElement),true,'removed button transfers focus to search');
+      assert.equal(await recovery.locator('#detail').innerHTML(),reader,'recovery retains selected reader and exact source links');
+      assert.equal(recovery.url(),url,'recovery preserves selected case URL');
+      assert.equal(await reset.count(),0,'recovery action disappears when cases return');
+      await search.press('Tab');await recovery.keyboard.press('Tab');assert.equal(await recovery.locator('#caseList [data-case]').first().evaluate(el=>el===document.activeElement),true);
+      assert.equal(await recovery.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    }
+    await search.fill('no-match-query');
+    const reset=recovery.getByRole('button',{name:'Browse all cases',exact:true});
+    if(mobile)await reset.tap();else await reset.press('Enter');
+    assert.equal(await recovery.locator('#caseList [data-case]').count(),2,'query-only empty results also recover');
+    await context.close();
+    console.log('PASS: '+(mobile?'320px mobile tap':'Desktop Enter/Space and native Tab')+' Paper Trails Browse all cases clears search/topic, announces restored count, returns search focus and preserves selected reader/URL without overflow.');
+  }
   assert.deepEqual(errors, [], 'no uncaught frontend exceptions');
   assert.deepEqual(unexpected, [], 'all requests use fixtures; no production data or outgoing source requests');
   console.log('PASS: no uncaught page errors or unexpected requests.');
