@@ -1537,3 +1537,17 @@ test('touch tap opens inspector focus while touch drag and cancellation preserve
     assert.equal(getOpened(),0,'touch inspection never opens the source');
   }
 });
+
+
+test('board citation summary links to its exact Paper Trails case and clears stale destinations', async () => {
+  const references=Array.from({length:13},(_,i)=>({case_id:'1',title:'Record '+i,url:'https://records.example/'+i}));
+  const {get,getOpened}=await createBoard([{id:'1',title:'Case <one>'},{id:'2',title:'Second case'}],references);
+  const box=get('citation-count');assert.match(box.textContent,/Showing 12 of 13/);
+  assert.equal(box.children.length,1);assert.equal(box.children[0].href,'./paper-trails.html#case-1');
+  assert.equal(box.children[0].textContent,'Read Case <one> in Paper Trails →');
+  get('cases').children[1].listeners.click();assert.equal(box.children.length,1);
+  assert.equal(box.children[0].href,'./paper-trails.html#case-2');
+  assert.match(box.textContent,/No eligible indexed citation URLs/);assert.equal(getOpened(),0);
+  const unsupported=await createBoard([{id:'case/name',title:'Non-numeric case'}],[]);
+  assert.equal(unsupported.get('citation-count').children.length,0,'do not offer a hash the existing destination cannot resolve');
+});

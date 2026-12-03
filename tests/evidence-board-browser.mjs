@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 const { chromium } = await import(process.env.EVIDENCE_BOARD_PLAYWRIGHT_MODULE
   ? pathToFileURL(process.env.EVIDENCE_BOARD_PLAYWRIGHT_MODULE).href : 'playwright');
 const html = await readFile(new URL('../evidence-board.html', import.meta.url), 'utf8');
+const paperTrailsHtml = await readFile(new URL('../paper-trails.html', import.meta.url), 'utf8');
 const cases = [{ id: '1', title: 'Investigation ' + 'UnbrokenTitle'.repeat(25) }];
 const references = [
   { case_id: '1', title: 'Browser fixture citation', url: 'https://records.example/document?id=42#page=2', publisher: 'Fixture archive', publication_date: '1977-08-03', reference_code: 'S1', source_id: 204, source_role: 'Annotated research reference' },
@@ -26,6 +27,8 @@ try {
     const url = new URL(route.request().url());
     if (url.origin === 'https://board.example' && url.pathname === '/evidence-board.html')
       return route.fulfill({ contentType: 'text/html', body: html });
+    if(url.origin==='https://board.example'&&url.pathname==='/paper-trails.html')return route.fulfill({contentType:'text/html',body:paperTrailsHtml});
+    if(url.hostname==='fonts.googleapis.com')return route.fulfill({contentType:'text/css',body:''});
     if (url.origin === 'https://board.example' && url.pathname === '/connection-explorer.html')
       return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Connection explorer fixture</title><h1>Connection explorer fixture</h1>'});
     if (url.origin === 'https://board.example' && url.pathname === '/paper-trails-data.json')
@@ -439,6 +442,25 @@ try {
     }
     await directionPage.close();
     console.log('PASS: '+width+'px Arabic, Hebrew and Latin-first citation titles choose their own direction, preserve exact text/URL, leave provenance LTR and retain Enter/Escape navigation without page overflow.');
+  }
+  references.push(...Array.from({length:13},(_,i)=>({case_id:'3',title:'Overflow record '+i,url:'https://records.example/overflow/'+i})));
+  for(const mobile of [false,true]){
+    const trailContext=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1280,height:800},hasTouch:mobile,isMobile:mobile});
+    const trailPage=await trailContext.newPage();trailPage.on('pageerror',e=>errors.push(e.message));await trailPage.route('**/*',fixtureRoute);
+    await trailPage.goto('https://board.example/evidence-board.html#case=3');
+    await trailPage.waitForFunction(()=>!document.getElementById('search').disabled);
+    assert.match(await trailPage.locator('#citation-count').textContent(),/Showing 12 of 13/);
+    const archive=trailPage.getByRole('link',{name:'Read Browse fixture 03 in Paper Trails →',exact:true});
+    assert.equal(await archive.getAttribute('href'),'./paper-trails.html#case-3');
+    assert.ok(await archive.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width<=innerWidth;}));
+    if(mobile)await archive.tap();else await archive.press('Enter');
+    await trailPage.waitForURL('https://board.example/paper-trails.html#case-3');
+    await trailPage.locator('#detail h2').filter({hasText:'Browse fixture 03'}).waitFor();
+    assert.equal(await trailPage.locator('#detail .source').count(),13,'real Paper Trails renderer exposes the record beyond the board cap');
+    assert.equal(await trailPage.locator('#detail .source a').last().getAttribute('href'),'https://records.example/overflow/12');
+    assert.equal(await trailPage.locator('#detail').evaluate(el=>el===document.activeElement),true);
+    await trailContext.close();
+    console.log('PASS: '+(mobile?'Mobile tap':'Desktop Enter')+' case-named Paper Trails link reaches the real matching case reader and all 13 fixture records beyond the board display cap.');
   }
   assert.deepEqual(errors, [], 'no uncaught frontend exceptions');
   assert.deepEqual(unexpected, [], 'all requests use fixtures; no production data or outgoing source requests');
