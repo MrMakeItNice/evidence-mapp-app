@@ -459,6 +459,17 @@ try {
     assert.equal(await trailPage.locator('#detail .source').count(),13,'real Paper Trails renderer exposes the record beyond the board cap');
     assert.equal(await trailPage.locator('#detail .source a').last().getAttribute('href'),'https://records.example/overflow/12');
     assert.equal(await trailPage.locator('#detail').evaluate(el=>el===document.activeElement),true);
+    const boardReturn=trailPage.getByRole('link',{name:'Open Browse fixture 03 on the evidence board →',exact:true});
+    assert.equal(await boardReturn.getAttribute('href'),'./evidence-board.html#case=3');
+    assert.ok(await boardReturn.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width<=innerWidth;}));
+    await trailPage.keyboard.press('Tab');assert.equal(await boardReturn.evaluate(el=>el===document.activeElement),true,'first Tab from reader reaches contextual board link');
+    if(mobile)await boardReturn.tap();else await boardReturn.press('Enter');
+    await trailPage.waitForURL('https://board.example/evidence-board.html#case=3');
+    await trailPage.waitForFunction(()=>!document.getElementById('search').disabled);
+    assert.equal(await trailPage.locator('#heading').textContent(),'Browse fixture 03');
+    assert.equal(await trailPage.locator('#cases button[aria-pressed="true"]').textContent(),'Browse fixture 03');
+    assert.match(await trailPage.locator('#citation-count').textContent(),/Showing 12 of 13/);
+    console.log('PASS: '+(mobile?'Mobile tap':'Desktop Enter')+' Paper Trails return link is first in reader Tab order, meets 44px target and reopens the exact selected board case.');
     await trailContext.close();
     console.log('PASS: '+(mobile?'Mobile tap':'Desktop Enter')+' case-named Paper Trails link reaches the real matching case reader and all 13 fixture records beyond the board display cap.');
   }
