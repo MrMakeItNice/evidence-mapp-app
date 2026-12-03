@@ -58,6 +58,8 @@ try {
     assert.equal(await skip.evaluate(el=>el===document.activeElement),true,'first Tab reaches shortcut');
     assert.ok(await skip.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&r.height>=44;}));
     await skipPage.keyboard.press('Enter');
+    await skipPage.waitForURL('**/paper-trails.html#case-search-title');
+    await skipPage.waitForFunction(()=>document.activeElement===document.getElementById('case-search-title'));
     assert.equal(await skipPage.locator('#case-search-title').evaluate(el=>el===document.activeElement),true,'native anchor transfers focus to archive heading');
     assert.ok(await skipPage.locator('#case-search-title').evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}));
     await skipPage.keyboard.press('Tab');
