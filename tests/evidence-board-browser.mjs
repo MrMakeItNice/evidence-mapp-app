@@ -501,6 +501,25 @@ try {
     await recovery.locator('#caseList [data-case="2"]').press('Enter');
     if(mobile)await backToList.tap();else await backToList.press('Enter');
     assert.equal(await recovery.locator('#caseList [data-case="2"]').evaluate(el=>el===document.activeElement),true);
+    const source=recovery.locator('#detail .source a').first();
+    assert.equal(await source.textContent(),'Different case citation ↗');
+    assert.equal(await source.getAttribute('href'),'https://records.example/other');
+    assert.equal(await source.getAttribute('target'),'_blank');
+    assert.equal(await source.getAttribute('rel'),'noopener noreferrer');
+    assert.ok(await source.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width>=44&&r.width<=innerWidth;}),'short citation has a full 44px source target');
+    const currentReader=await recovery.locator('#detail').innerHTML(), currentUrl=recovery.url();
+    await context.route('https://records.example/**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Isolated source target fixture</title>'}));
+    // Follow the native reader Tab order: board link, list return, then first citation.
+    await recovery.locator('#caseList [data-case="2"]').press('Enter');
+    await recovery.keyboard.press('Tab');await recovery.keyboard.press('Tab');await recovery.keyboard.press('Tab');
+    assert.equal(await source.evaluate(el=>el===document.activeElement),true);
+    const popupOpened=recovery.waitForEvent('popup');
+    if(mobile)await source.tap();else await source.press('Enter');
+    const popup=await popupOpened;await popup.waitForLoadState();
+    assert.equal(popup.url(),'https://records.example/other');await popup.close();
+    assert.equal(recovery.url(),currentUrl);assert.equal(await recovery.locator('#detail').innerHTML(),currentReader);
+    assert.equal(await recovery.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    console.log('PASS: '+(mobile?'320px mobile tap':'Desktop Enter and native Tab')+' Paper Trails 44px source target opens the exact isolated URL in a new tab and preserves the selected reader.');
     await recovery.locator('#caseList [data-case="1"]').press('Enter');
     console.log('PASS: '+(mobile?'320px mobile tap':'Desktop Enter/Space and native Tab')+' Paper Trails Back to case list restores selected card focus/visibility, follows changed selection and falls back to search without clearing filters or the reader.');
     const reader=await recovery.locator('#detail').innerHTML(), url=recovery.url();
