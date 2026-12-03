@@ -1479,3 +1479,11 @@ test('late denied copy cannot insert an old manual citation or take focus from a
  get('cards').children[0].listeners.keydown({key:'Enter',preventDefault(){}});const heading=document.activeElement;
  reject(Error('denied'));await pending;assert.equal(document.activeElement,heading);assert.ok(!get('details').children.some(n=>n.className==='manual-citation'));
 });
+
+test('late denied copy after reopening the same source cannot append a detached handler field',async()=>{
+ let reject;const {get}=await createBoard(undefined,undefined,false,undefined,{writeText:()=>new Promise((_,r)=>{reject=r})});
+ const card=get('cards').children[1];card.listeners.keydown({key:'Enter',preventDefault(){}});
+ const pending=get('details').children.find(n=>n.className==='copy-citation').listeners.click();
+ card.listeners.keydown({key:'Enter',preventDefault(){}});reject(Error('denied'));await pending;
+ assert.ok(!get('details').children.some(n=>n.className==='manual-citation'));
+});
