@@ -416,7 +416,7 @@ test('case identity stays aligned in the tab and named board group without follo
   assert.equal(document.title, title + ' · Evidence Board | Evidence Atlas');
   assert.equal(get('heading').textContent, title);
   assert.equal([...html.matchAll(/id="heading"/g)].length, 1);
-  assert.match(html, /<h1 id="heading" tabindex="-1">/);
+  assert.match(html, /<h1 id="heading" tabindex="-1" aria-describedby="case-return-instructions">/);
   const viewport = html.match(/<div class="viewport"[^>]+>/)[0];
   assert.match(viewport, /role="group"/); assert.match(viewport, /aria-labelledby="heading"/);
   assert.match(viewport, /aria-describedby="board-instructions"/);
@@ -1454,4 +1454,16 @@ test('shared citation inspector caps other published cases and discloses the tot
   const group=get('details').children.find(n=>n.className==='shared-citations');
   assert.equal(group.children[2].children.length,8);
   assert.equal(group.children[3].textContent,'Showing 8 of 10 other published cases.');
+});
+
+ test('investigation heading Escape returns to visible case or search without changing the board', async () => {
+  const {get,document}=await createBoard([{id:'1',title:'First case'},{id:'2',title:'Second case'}]);
+  const second=get('cases').children[1];second.listeners.click();
+  const heading=get('heading'),card=get('cards').children[0];let prevented=0;
+  const event=(extra={})=>({key:'Escape',target:heading,preventDefault(){prevented++},...extra});
+  heading.listeners.keydown(event({altKey:true}));assert.equal(document.activeElement,heading);assert.equal(prevented,0);
+  heading.listeners.keydown(event());assert.equal(document.activeElement,second);assert.equal(prevented,1);
+  get('search').value='First';get('search').listeners.input({target:get('search')});heading.focus();
+  heading.listeners.keydown(event());assert.equal(document.activeElement,get('search'));assert.equal(get('search').value,'First');
+  assert.equal(get('cards').children[0],card);assert.equal(get('heading').textContent,'Second case');
 });
