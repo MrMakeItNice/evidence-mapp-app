@@ -231,6 +231,7 @@ try {
     assert.equal(searchSizing.font, width <= 650 ? searchSizing.root : '14px');
     if (width <= 650) {
       assert.ok(searchSizing.height >= 44 && searchSizing.left >= 0 && searchSizing.right <= width + 1);
+      assert.ok(await page.locator('#cases button').first().evaluate(el=>el.getBoundingClientRect().height>=44),'wrapped long-title case retains minimum touch height');
       const currentBoard = await page.locator('.tile').allTextContents();
       await page.locator('#search').fill('No matching phone case');
       assert.equal(await page.locator('#cases button').count(), 0);
@@ -292,6 +293,17 @@ try {
     await browse.waitForFunction(()=>!document.getElementById('search').disabled);
     const more=browse.getByRole('button',{name:'Show more cases',exact:true});
     assert.equal(await browse.locator('#cases button').count(),18);
+    if(mobile){
+      for(const width of [320,390,650]){
+        await browse.setViewportSize({width,height:844});
+        const targets=await browse.locator('#cases button').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,height:r.height}}));
+        assert.equal(targets.length,18);
+        for(const target of targets){assert.ok(target.height>=44&&target.width>=44,'case touch target at '+width+'px');assert.ok(target.left>=0&&target.right<=width+1,'case target stays within viewport');}
+        assert.equal(await browse.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+      }
+      await browse.setViewportSize({width:390,height:844});
+      console.log('PASS: all 18 short-title case buttons meet 44px target size and fit at 320/390/650px.');
+    }else assert.ok(await browse.locator('#cases button').first().evaluate(e=>e.getBoundingClientRect().height<44),'desktop retains compact case list');
     const originalBoard=await browse.locator('.tile').allTextContents(),originalUrl=browse.url();
     for(const [count,newId] of [[36,'19'],[40,'37']]){
       if(mobile)await more.tap();else await more.press('Enter');
