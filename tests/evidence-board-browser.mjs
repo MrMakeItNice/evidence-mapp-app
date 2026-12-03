@@ -69,6 +69,26 @@ try {
     assert.equal(await skipPage.locator('#search').evaluate(el=>el===document.activeElement),true,'next Tab continues to search rather than header links');
     assert.equal(await skipPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     console.log('PASS: '+(mobile?'320px mobile viewport':'Desktop')+' first-Tab search skip reveals a 44px link, focuses visible archive heading and continues to search with JavaScript '+(javaScriptEnabled?'enabled':'disabled')+'.');
+    // Header anchors keep native navigation and generous hit areas, including without scripts.
+    await skipPage.goto('about:blank');await skipPage.goto('https://board.example/paper-trails.html');
+    const nav=skipPage.getByRole('navigation',{name:'Main navigation',exact:true});
+    const navLinks=nav.getByRole('link');assert.equal(await navLinks.count(),5);
+    for(const link of await navLinks.all())assert.ok(await link.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width>=44&&r.left>=0&&r.right<=innerWidth;}),'header links fit and meet 44px targets');
+    const financial=nav.getByRole('link',{name:'Financial trails',exact:true});
+    const library=nav.getByRole('link',{name:'Case library',exact:true});
+    if(mobile)await financial.tap();else{
+      for(let i=0;i<4;i++)await skipPage.keyboard.press('Tab');
+      assert.equal(await financial.evaluate(el=>el===document.activeElement),true,'normal Tab sequence reaches financial link');
+      assert.equal(await financial.evaluate(el=>{const s=getComputedStyle(el);return s.outlineStyle==='solid'&&parseFloat(s.outlineWidth)>=3;}),true);
+      await skipPage.keyboard.press('Enter');
+    }
+    await skipPage.waitForURL('**/paper-trails.html#financial-trails');
+    assert.ok(await skipPage.locator('#moneyTitle').evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}));
+    if(mobile)await library.tap();else await library.press('Enter');
+    await skipPage.waitForURL('**/paper-trails.html#explore');
+    assert.ok(await skipPage.locator('#archive-search-title').evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}));
+    assert.equal(await skipPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    console.log('PASS: '+(mobile?'320px touch':'Desktop native Tab/Enter')+' Paper Trails header links meet 44px targets and navigate to visible financial/archive sections with JavaScript '+(javaScriptEnabled?'enabled':'disabled')+'.');
     await context.close();
   }
   await page.route('**/*',fixtureRoute);
