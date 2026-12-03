@@ -578,7 +578,18 @@ try {
     console.log('PASS: '+(mobile?'320px mobile tap':'Desktop Enter and native Tab')+' Paper Trails 44px source target opens the exact isolated URL in a new tab and preserves the selected reader.');
     await recovery.locator('#caseList [data-case="1"]').press('Enter');
     const timelineSummary=recovery.locator('#documentTimeline summary').first();
+    assert.ok(await timelineSummary.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width>=44&&r.width<=innerWidth;}),'timeline disclosure has a full 44px target');
+    for(const action of (mobile?['tap']:['Enter','Space'])){
+      if(action==='tap')await timelineSummary.tap();else await timelineSummary.press(action);
+      assert.equal(await timelineSummary.evaluate(el=>el.parentElement.open),true,'native disclosure opens');
+      assert.equal(await timelineSummary.evaluate(el=>el===document.activeElement),true,'disclosure retains focus');
+      if(!mobile)assert.equal(await timelineSummary.evaluate(el=>{const s=getComputedStyle(el);return el.matches(':focus-visible')&&s.outlineStyle==='solid'&&parseFloat(s.outlineWidth)>=3;}),true,'keyboard disclosure focus is clearly outlined');
+      if(action==='tap')await timelineSummary.tap();else await timelineSummary.press(action);
+      assert.equal(await timelineSummary.evaluate(el=>el.parentElement.open),false,'same native action closes disclosure');
+      assert.equal(recovery.url(),'https://board.example/paper-trails.html#case-1');
+    }
     if(mobile)await timelineSummary.tap();else await timelineSummary.press('Enter');
+    console.log('PASS: '+(mobile?'320px mobile tap':'Desktop Enter/Space')+' timeline disclosure has a 44px target, toggles natively with retained focus/route and clear keyboard outline.');
     const timelineLink=recovery.getByRole('link',{name:'Read record Browser fixture citation Fixture archive',exact:true});
     assert.equal(await timelineLink.count(),1,'record title and publisher distinguish timeline links');
     assert.ok(await timelineLink.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width>=44&&r.width<=innerWidth;}));
