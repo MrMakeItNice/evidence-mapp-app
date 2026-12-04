@@ -64,7 +64,7 @@ try{
     if(url===base+'/public-media-reports.json'){
       feedRequests++;
       if(stallMode)return route.continue();
-      const exported=bidiFixture?{...feed,reports:[story('bidi',{language:'ar',headline_original:'(2026) عنوان تجريبي C++',headline_translated:'(2026) Synthetic C++ headline',translation_attribution:'Synthetic test translation'})]}:replacementFeed?{...feed,reports:[story('replacement',{language:'pt',publisher_country:'Other country',outlet:'Other outlet'})]}:fallbackLanguage?{...feed,reports:[story('language-fixture',{language:fallbackLanguage})]}:empty?{...feed,reports:[]}:older?{...feed,reports:feed.reports.map(r=>({...r,published_at:r.published_at?'2000-01-01T12:00:00Z':null}))}:invalid?{...feed,reports:[...feed.reports,story('d',{editorial_status:'pending',headline_original:'Private fixture never visible'})]}:stale?{...feed,checked_at:'2000-01-01T00:00:00Z'}:feed;
+      const exported=bidiFixture?{...feed,reports:[story('bidi',{language:'ar',headline_original:'(2026) عنوان تجريبي C++',headline_translated:'(2026) Synthetic C++ headline',translation_attribution:'Synthetic test translation'})]}:replacementFeed?{...feed,reports:[story('replacement',{language:'pt',publisher_country:'Other country',outlet:'Other outlet'})]}:fallbackLanguage?{...feed,reports:[story('language-fixture',{language:fallbackLanguage})]}:empty?{...feed,reports:[]}:older?{...feed,reports:feed.reports.map(r=>({...r,published_at:r.published_at?'2000-01-01T12:00:00Z':null,published_date_reported:r.published_at?null:'2026-12-02'}))}:invalid?{...feed,reports:[...feed.reports,story('d',{editorial_status:'pending',headline_original:'Private fixture never visible'})]}:stale?{...feed,checked_at:'2000-01-01T00:00:00Z'}:feed;
       return route.fulfill({status:unavailable?503:200,contentType:'application/json',body:JSON.stringify(exported)});
     }
     if(url.includes('cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js'))return route.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:readFileSync('node_modules/three/build/three.module.js','utf8')});
@@ -691,6 +691,17 @@ try{
   assert.equal(await page.locator('#media-coverage').textContent(),'');
   unavailable=false;older=true;await page.locator('#media-refresh').click();
   await page.locator('#media-status').filter({hasText:'0 indexed reports'}).waitFor();
+  const daySearch=page.getByRole('button',{name:'Search reports dated 2026-12-02'});
+  const beforeDaySearch=feedRequests;
+  if(mobile)await daySearch.tap();else await daySearch.press('Enter');
+  await page.locator('#media-status').filter({hasText:'1 publisher-date-only'}).waitFor();
+  assert.equal(await page.locator('#media-query').inputValue(),'2026-12-02');
+  assert.equal(await page.locator('#media-results article').count(),1);
+  assert.equal(await page.locator('#media-results-panel summary').evaluate(el=>el===document.activeElement),true);
+  assert.equal(feedRequests,beforeDaySearch);
+  await page.locator('#media-clear').click();
+  await daySearch.waitFor();
+  console.log((mobile?'Mobile touch':'Desktop keyboard')+' publisher-date search from an empty Pacific day passed.');
   const recover=page.getByRole('button',{name:'Browse all indexed stories',exact:true});
   assert.equal(await recover.isVisible(),true);const requestsBefore=feedRequests;
   if(mobile)await recover.tap();else{await recover.focus();await page.keyboard.press('Enter');}
@@ -706,6 +717,7 @@ try{
   await page.locator('#media-clear').click();await page.locator('#media-status').filter({hasText:'Today:'}).waitFor();
   assert.match(await page.locator('#media-status').textContent(),/0 indexed reports/);assert.equal(await recover.isVisible(),true);
   empty=true;await page.locator('#media-refresh').click();await page.locator('#media-status').filter({hasText:'0 indexed reports'}).waitFor();
+  assert.equal(await daySearch.count(),0,'empty feed hides publisher-date search');
   assert.equal(await recover.count(),0,'no recovery promise for a genuinely empty index');
   empty=older=false;
   await page.locator('#media-query').fill('Agua');await page.locator('#media-query').press('Enter');

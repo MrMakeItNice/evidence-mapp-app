@@ -11,6 +11,7 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
   const $=id=>document.getElementById(id);
   const form=$('media-search'),query=$('media-query'),country=$('media-country'),language=$('media-language'),outlet=$('media-outlet'),mapMode=$('media-map-mode'),headlines=$('media-headline-mode');
   const status=$('media-status'),detail=$('media-detail'),results=$('media-results'),clusters=$('media-clusters'),outlets=$('media-outlet-list');
+  const daySearch=$('media-day-search');
   let previewReturnTo=query;
   let feed=null,view=null,submitted='',browseAll=false,generation=0,focusHandler=()=>{},viewHandler=()=>{};
   const mode=()=>mapMode.value;
@@ -100,8 +101,13 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     closeDetail();results.replaceChildren();clusters.replaceChildren();outlets.replaceChildren();
     document.querySelector('.globe-area').dataset.mapMode=mode()==='reviewed'?'reviewed':'media';
     const tallies=[...document.querySelectorAll('.media-tallies [data-tone]')];
+    daySearch.hidden=true;
     if(!feed){coverage.textContent='';coverageDetails.hidden=true;view=null;for(const row of tallies)row.querySelector('strong').textContent='—';$('media-result-total').textContent='';viewHandler(null,mode());return;}
     view=selectMedia(feed,{query:submitted,country:country.value,language:language.value,outlet:outlet.value,mode:mode()==='event'?'event':'publisher',allDates:browseAll,now:now()});
+    if(!view.searching && !view.reports.length && feed.reports.some(r=>!r.published_at && r.published_date_reported===view.day)){
+      daySearch.textContent='Search reports dated '+view.day;
+      daySearch.hidden=false;
+    }
     for(const row of tallies)row.querySelector('strong').textContent=String(view.counts[row.dataset.tone]);
     const freshness=mediaFeedFreshness(feed.checked_at,now());
     const freshnessText=freshness.state==='checked'?'Checked in latest briefing window':freshness.state==='stale'?'Not checked since latest briefing window':'Feed check time unconfirmed';
@@ -150,6 +156,11 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     }catch(error){if(request!==generation)return;feed=null;render();status.textContent=controller.signal.aborted?'Public reporting feed timed out. Use Refresh feed to try again; counts unavailable.':'Public reporting feed unavailable. Use Refresh feed to try again; counts unavailable.';}
     finally{clearTimeout(deadline);}
   }
+  daySearch.addEventListener('click',()=>{
+    query.value=view.day;
+    form.requestSubmit();
+    $('media-results-panel').querySelector('summary').focus();
+  });
   form.addEventListener('submit',e=>{e.preventDefault();browseAll=false;submitted=query.value;render();$('media-results-panel').open=true;});
   for(const control of [country,language,outlet])control.addEventListener('change',()=>{render();$('media-results-panel').open=true;});
   for(const control of [mapMode,headlines])control.addEventListener('change',render);
