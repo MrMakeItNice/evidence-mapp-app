@@ -708,6 +708,13 @@ try{
   await page.locator('#media-clear').click();
   await daySearch.waitFor();
   console.log((mobile?'Mobile touch':'Desktop keyboard')+' publisher-date search from an empty Pacific day passed.');
+  await daySearch.focus();
+  const requestsBeforeReturn=feedRequests;
+  await returnToVisiblePage();
+  await page.locator('#media-status').filter({hasText:'0 indexed reports'}).waitFor();
+  assert.equal(feedRequests,requestsBeforeReturn+1);
+  assert.equal(await searchHasFocus(),true,'background refresh moves focus from the hidden date shortcut to story search');
+  console.log((mobile?'Mobile viewport':'Desktop')+' date shortcut focus recovery after a visibility-return refresh passed.');
   const recover=page.getByRole('button',{name:'Browse all indexed stories',exact:true});
   assert.equal(await recover.isVisible(),true);const requestsBefore=feedRequests;
   if(mobile)await recover.tap();else{await recover.focus();await page.keyboard.press('Enter');}
