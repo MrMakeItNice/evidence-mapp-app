@@ -12,10 +12,16 @@
 .magazine{margin-top:84px;padding:27px clamp(18px,3.6vw,45px) 35px;background:#e9e1ce;color:#1d2222;border:1px solid #c6b99e;box-shadow:9px 10px 0 #17232c;position:relative;isolation:isolate}
 .magazine:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.28;pointer-events:none;background-image:repeating-linear-gradient(0deg,transparent 0 3px,#756a5411 4px 4.5px)}
 .magazine a{color:inherit}.magazine-masthead{border-top:5px double #272b2b;border-bottom:5px double #272b2b;text-align:center;padding:12px 0 9px}.magazine-topline{display:flex;justify-content:space-between;gap:12px;font:700 10px/1.5 Georgia,serif;text-transform:uppercase;letter-spacing:.12em}.magazine-name{font:900 clamp(43px,7.4vw,91px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.085em;margin:10px 0 6px}.magazine-deck{font:italic 15px Georgia,serif;margin:8px 0 4px}.magazine-ticker{display:flex;gap:12px;align-items:center;margin:18px 0 22px;border-top:1px solid #37332c;border-bottom:1px solid #37332c;padding:9px 0;font:700 12px Georgia,serif;letter-spacing:.03em}.magazine-ticker strong{background:#9c302c;color:#fff;padding:5px 9px;transform:rotate(-2deg);white-space:nowrap}.magazine-ticker span{flex:1}.magazine-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:0}.magazine-story{min-height:410px;padding:16px 22px 20px;border-left:1px solid #a79b84;display:flex;flex-direction:column;position:relative;transition:background .2s}.magazine-story:first-child{border-left:0;padding-left:0}.magazine-story:hover{background:#d9cfb9}.magazine-story .tag{font:800 11px Georgia,serif;text-transform:uppercase;letter-spacing:.12em;color:#92352d}.magazine-story h3{font:900 clamp(25px,2.8vw,41px)/1.06 Georgia,"Times New Roman",serif;letter-spacing:-.05em;margin:13px 0}.magazine-story:first-child h3{font-size:clamp(38px,4vw,60px)}.magazine-story p{font:15px/1.48 Georgia,serif;color:#3b3b35;margin:12px 0}.magazine-story .read{display:inline-block;margin-top:auto;border-top:1px solid #4d4b40;padding-top:12px;font:800 11px Georgia,serif;text-transform:uppercase;letter-spacing:.07em}.magazine-story .read:after{content:"  ↗";color:#9c302c}.magazine-art{height:145px;position:relative;overflow:hidden;border:1px solid #928772;margin:14px 0;background:#b6ab91}.magazine-story:first-child .magazine-art{height:200px}.magazine-art:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 2px,#2e30272b 2px 3px);mix-blend-mode:multiply;pointer-events:none}.magazine-art svg{display:block;width:100%;height:100%}.magazine-caption{font:italic 11px Georgia,serif;color:#635c4c;margin:-7px 0 9px}.magazine-foot{display:flex;justify-content:space-between;gap:12px;border-top:4px double #252b2b;padding-top:12px;margin-top:18px;font:12px/1.5 Georgia,serif;color:#4c4b43}.magazine-foot a{text-decoration:underline;text-underline-offset:3px}.magazine .section-kicker{color:#92352d}.magazine-note{font:italic 12px Georgia,serif;color:#5b5549;margin:14px 0 0}@media(max-width:1000px){.magazine-grid{grid-template-columns:1fr 1fr}.magazine-story:first-child{grid-column:1/-1;border-bottom:1px solid #a79b84;min-height:0;padding-bottom:23px}.magazine-story:nth-child(2){border-left:0;padding-left:0}.magazine-story{min-height:350px}}@media(max-width:640px){.magazine{padding:20px 17px}.magazine-topline{font-size:9px}.magazine-name{font-size:clamp(38px,11vw,64px)}.magazine-grid{grid-template-columns:1fr}.magazine-story,.magazine-story:first-child,.magazine-story:nth-child(2){grid-column:auto;border-left:0;border-bottom:1px solid #a79b84;padding:17px 0;min-height:0}.magazine-story:last-child{border-bottom:0}.magazine-story:first-child h3{font-size:42px}.magazine-art,.magazine-story:first-child .magazine-art{height:170px}.magazine-foot{display:block}}.pulse{position:absolute;z-index:6;top:20px;right:clamp(12px,3vw,45px);width:min(255px,60%);background:#0b1a27ed;border:1px solid #52717c;padding:8px;box-shadow:0 12px 35px #0009}.pulse h2{font:800 16px Georgia,serif;margin:0 0 4px}.pulse p{font-size:11px;color:#b6c9cd;line-height:1.3;margin:4px 0}.pulse-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.pulse-grid button{background:#18303d;border:1px solid #486673;color:#e6f3f1;padding:4px 2px;font-size:11px;min-width:0;min-height:44px}.pulse-grid button[aria-pressed=true]{outline:2px solid #a8e6cb}.pulse-grid strong{display:block;font-size:17px}.pulse-panel{font-size:11px;line-height:1.35;padding:4px 0}.geo-panel{position:absolute;z-index:6;left:clamp(12px,3vw,45px);top:20px;background:#0b1a27e8;border:1px solid #52717c;padding:5px 6px;max-width:min(138px,29%);font-size:11px;line-height:1.25;overflow-wrap:anywhere}.geo-panel a{text-decoration:underline}.globe-canvas{cursor:crosshair}@media(max-width:650px){.globe-area{height:760px}.pulse{top:10px;right:10px}.geo-panel{top:10px;left:10px}.globe-hint{bottom:130px}.globe-cta{top:72%}}
+/* Bypass the repeated header without adding clutter to the resting page. */
+.skip-link{position:fixed;z-index:100;top:12px;left:12px;min-height:44px;padding:12px 16px;max-width:calc(100vw - 24px);background:var(--accent);color:var(--bg);font-weight:700;transform:translateY(calc(-100% - 20px))}
+.skip-link:focus{transform:translateY(0)}
+.daily-media .skip-link{color:var(--bg);min-height:44px}
+#explore:focus-visible,#mystery-atlas-title:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
 /* Vertical swipes scroll the page; horizontal swipes can rotate the globe. */
 .globe-viewport{position:relative;width:100%;height:100%}
 .globe-viewport .fallback{inset:50% auto auto 50%;width:70%;max-width:470px;aspect-ratio:1;transform:translate(-50%,-50%)}
 .globe-canvas{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.globe-unavailable .globe-canvas,.globe-unavailable .globe-tools,.globe-unavailable .globe-hint,.globe-unavailable .geo-panel:empty{display:none}
 .globe-tools button{min-width:44px;min-height:44px;touch-action:manipulation}
 .globe-hint-touch{display:none}
 @media(pointer:coarse){.globe-hint-mouse{display:none}.globe-hint-touch{display:inline}}
@@ -63,9 +69,10 @@
 /* The Evidence issue layout */
 .magazine [hidden]{display:none}
 .magazine .edition-nav{margin:16px 0}
+.magazine h2[tabindex="-1"]:focus-visible,.magazine h3[tabindex="-1"]:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 .magazine .edition-links{display:flex;flex-wrap:wrap;gap:8px 20px}
 .magazine .edition-links a{text-decoration:underline;text-underline-offset:3px;font-weight:700}
-.magazine a:focus-visible,.magazine input:focus-visible{outline:3px solid #92352d;outline-offset:3px}
+.magazine a:focus-visible,.magazine input:focus-visible,.magazine button:focus-visible{outline:3px solid #92352d;outline-offset:3px}
 .edition-cover{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center;padding:22px 0;border-top:1px solid #37332c;border-bottom:4px double #37332c}
 .edition-cover h3{font:900 clamp(34px,5.6vw,76px)/.99 Georgia,serif;letter-spacing:-.055em;margin:10px 0 14px}
 .edition-cover p,.edition-item p{font:16px/1.45 Georgia,serif;margin:8px 0}
@@ -76,6 +83,7 @@
 .edition-search{margin:22px 0 12px}
 .edition-search label{display:block;font:700 15px Georgia,serif;margin-bottom:8px}
 .edition-search input{width:min(100%,420px);padding:10px 12px;border:1px solid #6a654f;background:#f6f0e0;color:#1d2222;font:16px Georgia,serif}
+.edition-search button{min-height:44px;padding:10px 12px;border:1px solid #6a654f;background:#f6f0e0;color:#1d2222;font:700 16px Georgia,serif}
 .edition-section{border-top:1px solid #6a654f;margin-top:22px;padding-top:14px}
 .edition-section>h3{font:900 clamp(26px,3.5vw,43px)/1 Georgia,serif;margin:0 0 10px}
 .edition-news{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
@@ -167,8 +175,14 @@
 .daily-media details{border-top:1px solid #34585e;padding:8px 0}.daily-media summary{min-height:36px;cursor:pointer;font-weight:700}
 .daily-media article{border-top:1px solid #34585e;padding:10px 0}.daily-media article h4{margin:6px 0;font-size:16px}.daily-media article p{margin:5px 0}
 #media-detail{border:1px solid #80aaab;border-radius:5px;padding:12px;margin-top:12px}#media-detail[hidden]{display:none}
-.globe-area[data-map-mode="media"] .pulse{display:none}.globe-area[data-map-mode="media"] .globe-cta{top:auto;bottom:20px;left:20px;transform:none}.globe-area[data-map-mode="media"] .globe-cta:hover{transform:none}
-@media(max-width:800px){.globe-area[data-map-mode="media"] .globe-cta{position:static;transform:none}.daily-media{padding:12px}}
+.globe-area[data-map-mode="media"] .pulse{display:none}
+.globe-navigation{display:contents}
+@media(width > 800px){
+ .globe-area[data-map-mode="media"] .globe-navigation{position:absolute;bottom:20px;left:20px;right:20px;display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;z-index:5;pointer-events:none}
+ .globe-area[data-map-mode="media"] .globe-cta{position:static;transform:none;pointer-events:auto}
+ .globe-area[data-map-mode="media"] .globe-status{position:static;max-width:100%;overflow-wrap:anywhere;pointer-events:auto}
+}
+@media(max-width:800px){.globe-area[data-map-mode="media"] .globe-cta{position:static;transform:none}.daily-media{padding:12px}.daily-media summary{min-height:44px;padding:8px 0}.daily-media article a{min-height:44px;min-width:44px;padding:8px 4px}}
 
 
 .top{height:auto;min-height:73px;gap:8px 24px}
@@ -207,6 +221,7 @@
   </div>
 </dialog>
 
+<a class="skip-link" href="#top">Skip to main content</a>
 <header class="top">
   <a class="brand" href="#top">EVIDENCE <b>◇</b> ATLAS</a>
   <nav class="nav" aria-label="Main navigation">
@@ -218,19 +233,20 @@
       <summary>More</summary>
       <div class="nav-secondary">
         <a href="./global-search.html">Global Search</a>
+        <a href="#daily-media-title">News Pulse</a>
         <a href="./discover.html#ask-evidence" data-ea-open>Ask Evidence</a>
         <a href="./shared-future.html">Our Shared Future</a>
         <a href="./religion-accountability.html">Religions &amp; Accountability</a>
-        <a href="#mystery-atlas">Mystery Atlas</a>
+        <a href="#mystery-atlas-title">Mystery Atlas</a>
         <a href="#explore">Explore</a>
         <a class="workspace" href="./workspace.html?workspace=1">Agent Control Center</a>
       </div>
     </details>
   </nav>
 </header>
-<main id="top">
+<main id="top" tabindex="-1">
 <section class="hero" aria-label="Evidence Atlas introduction"><div class="hero-text"><div class="kicker">People · Power · Patterns · Solutions</div><h1><span>The world is connected.</span><span>Follow the evidence.</span></h1><p class="intro">Discover the people, institutions, financial trails, and events shaping our shared world.<br><strong>One Planet. One Humanity. One Future.</strong></p></div>
-<div class="globe-area" data-map-mode="media"><section class="pulse" aria-labelledby="pulse-title"><h2 id="pulse-title">Global Evidence Pulse</h2><p>Counts cover unique, verified events.</p><div class="pulse-grid"><button type="button" data-pulse="negative" aria-pressed="false">Negative<strong>—</strong></button><button type="button" data-pulse="neutral" aria-pressed="false">Neutral<strong>—</strong></button><button type="button" data-pulse="positive" aria-pressed="true">Positive<strong>—</strong></button></div><div id="pulse-panel" class="pulse-panel" role="status">Select a category for criteria.</div><p>Verified feed pending. Global coverage unmeasured.</p></section><section id="globe-explore-panel" class="globe-explore-panel" tabindex="-1" aria-labelledby="globe-explore-title" hidden><h2 id="globe-explore-title"></h2><p id="globe-explore-summary"></p><nav id="globe-explore-links" aria-label="Research destinations"></nav><p class="location-caveat">Topic links do not imply geographic evidence. Globe pins require reviewed records and sourced locations.</p><button id="globe-explore-close" class="globe-explore-close" type="button">Close research lens</button></section><div class="geo-panel" id="geo-panel" role="status" aria-atomic="true">Tap to inspect. Drag to rotate. Pinch or scroll to zoom.</div><div class="globe-viewport"><div id="fallback" class="fallback" aria-hidden="true"></div><canvas id="earth" class="globe-canvas" tabindex="0" role="application" aria-label="Interactive Earth. Arrow keys rotate; plus and minus zoom; Home resets. Swipe sideways to rotate; vertical swipes scroll the page; pinch zooms." aria-describedby="reviewed-globe-description"></canvas><div class="globe-overlay"></div></div><a class="globe-cta" href="#explore">Ready to explore? ◇</a><div class="globe-tools"><button type="button" id="globe-out" aria-label="Zoom out">−</button><button type="button" id="globe-reset">Reset view</button><button type="button" id="globe-in" aria-label="Zoom in">+</button></div><div class="globe-hint"><span class="globe-hint-mouse">Click to inspect · Drag to rotate · Scroll to zoom</span><span class="globe-hint-touch">Swipe sideways to rotate · Swipe vertically to scroll · Pinch to zoom · Tap to inspect</span></div><div id="globe-status" class="globe-status" role="status">Loading interactive Earth…</div></div></section>
+<div class="globe-area" data-map-mode="media"><section class="pulse" aria-labelledby="pulse-title"><h2 id="pulse-title">Global Evidence Pulse</h2><p>Counts cover unique, verified events.</p><div class="pulse-grid"><button type="button" data-pulse="negative" aria-pressed="false">Negative<strong>—</strong></button><button type="button" data-pulse="neutral" aria-pressed="false">Neutral<strong>—</strong></button><button type="button" data-pulse="positive" aria-pressed="true">Positive<strong>—</strong></button></div><div id="pulse-panel" class="pulse-panel" role="status">Select a category for criteria.</div><p>Verified feed pending. Global coverage unmeasured.</p></section><section id="globe-explore-panel" class="globe-explore-panel" tabindex="-1" aria-labelledby="globe-explore-title" hidden><h2 id="globe-explore-title"></h2><p id="globe-explore-summary"></p><nav id="globe-explore-links" aria-label="Research destinations"></nav><p class="location-caveat">Topic links do not imply geographic evidence. Globe pins require reviewed records and sourced locations.</p><button id="globe-explore-close" class="globe-explore-close" type="button">Close research lens</button></section><div class="geo-panel" id="geo-panel" role="status" aria-atomic="true">Tap to inspect. Drag to rotate. Pinch or scroll to zoom.</div><div class="globe-viewport"><div id="fallback" class="fallback" aria-hidden="true"></div><canvas id="earth" class="globe-canvas" tabindex="0" role="application" aria-label="Interactive Earth. Arrow keys rotate; plus and minus zoom; Home resets. Swipe sideways to rotate; vertical swipes scroll the page; pinch zooms." aria-describedby="reviewed-globe-description"></canvas><div class="globe-overlay"></div></div><div class="globe-navigation"><a class="globe-cta" href="#explore">Ready to explore? ◇</a><div id="globe-status" class="globe-status" role="status">Loading interactive Earth…</div></div><div class="globe-tools"><button type="button" id="globe-out" aria-label="Zoom out">−</button><button type="button" id="globe-reset">Reset view</button><button type="button" id="globe-in" aria-label="Zoom in">+</button></div><div class="globe-hint"><span class="globe-hint-mouse">Click to inspect · Drag to rotate · Scroll to zoom</span><span class="globe-hint-touch">Swipe sideways to rotate · Swipe vertically to scroll · Pinch to zoom · Tap to inspect</span></div></div></section>
 
 <form id="globe-explore-form" class="globe-explore-form" role="search" aria-label="Explore Evidence Atlas by globe topic">
   <label for="globe-explore-query">Find a topic or research section</label>
@@ -241,20 +257,22 @@
 </form>
 
 <section class="daily-media" id="daily-media" aria-labelledby="daily-media-title">
-  <h2 id="daily-media-title">Global News Pulse · Daily News Tracker</h2>
-  <p>Attributed published reporting · Pacific calendar day · Publication location is not the event location. Search a date (YYYY-MM-DD) to include publisher-date-only records and earlier days.</p>
+  <h2 id="daily-media-title" tabindex="-1">Global News Pulse · Daily News Tracker</h2>
+  <p>Attributed published reporting · Pacific calendar day · Publication location is not the event location. <span id="media-date-search-help">Search a date (YYYY-MM-DD) to include publisher-date-only records and earlier days.</span></p>
   <form id="media-search" role="search" aria-label="Search indexed news stories">
     <label for="media-query">Search stories, topics, outlets, dates or locations</label>
-    <div class="media-controls"><input id="media-query" type="search" autocomplete="off"><button type="submit">Search stories</button><button type="button" id="media-clear">Clear to today</button></div>
+    <div class="media-controls"><input id="media-query" type="search" autocomplete="off" aria-describedby="media-date-search-help"><button type="submit">Search stories</button><button type="button" id="media-clear">Clear to today</button></div>
+    <a id="media-results-jump" class="skip-link" href="#media-results-title">Jump to news results</a>
     <div class="media-controls"><label>Country <select id="media-country"><option value="">All countries</option></select></label><label>Language <select id="media-language"><option value="">All languages</option></select></label><label>Outlet <select id="media-outlet"><option value="">All outlets</option></select></label></div>
     <div class="media-controls"><label>Map location <select id="media-map-mode"><option value="publisher">Publisher / publication</option><option value="event">Documented event</option><option value="reviewed">Reviewed investigation events</option></select></label><label>Headlines <select id="media-headline-mode"><option value="original">Original language</option><option value="translated">Attributed translation</option></select></label><button type="button" id="media-refresh">Refresh feed</button></div>
   </form>
+  <button type="button" id="media-day-search" aria-controls="media-results-panel" hidden></button>
   <p id="media-status" role="status" aria-atomic="true">Public reporting feed has not loaded. Counts unavailable.</p>
   <ul class="media-tallies" aria-label="Reporting tone counts"><li data-tone="positive">+ Positive <strong>—</strong></li><li data-tone="negative">− Negative <strong>—</strong></li><li data-tone="neutral">= Neutral <strong>—</strong></li><li data-tone="mixed">± Mixed <strong>—</strong></li><li data-tone="uncertain">? Uncertain <strong>—</strong></li></ul>
   <p>These are provisional story-level labels, not ratings of outlets, measures of global harm, or independent verification. Mixed-location clusters use a gray marker with all categories listed below.</p>
   <details id="media-outlet-samples"><summary>Outlet sample counts</summary><ul id="media-outlet-list"></ul></details>
   <details id="media-location-list"><summary>Publication / event map clusters</summary><ul id="media-clusters"></ul></details>
-  <details id="media-results-panel"><summary>Search and Compare coverage <span id="media-result-total"></span></summary><p>Related coverage is grouped by the supplied topic identifier, not assumed to prove a connection. Different tones do not establish conflicting claims. Independently supported evidence and missing perspectives require a separate, sourced editorial comparison; none is inferred here.</p><div id="media-results"></div></details>
+  <details id="media-results-panel"><summary id="media-results-title">Search and Compare coverage <span id="media-result-total"></span></summary><p>Related coverage is grouped by the supplied topic identifier, not assumed to prove a connection. Different tones do not establish conflicting claims. Independently supported evidence and missing perspectives require a separate, sourced editorial comparison; none is inferred here.</p><div id="media-results"></div></details>
   <section id="media-detail" tabindex="-1" aria-label="Selected reporting and location provenance" hidden></section>
 </section>
 
@@ -266,11 +284,11 @@
   <div id="reviewed-globe-detail" class="reviewed-globe-detail" role="region" aria-label="Selected map event source and location evidence" tabindex="-1" hidden></div>
 </section>
 <div class="intro-footer"><figure class="quote"><blockquote>“The accumulation of all powers, legislative, executive, and judiciary, in the same hands … may justly be pronounced the very definition of tyranny.”</blockquote><figcaption>James Madison · <a href="https://avalon.law.yale.edu/18th_century/fed47.asp" target="_blank" rel="noopener noreferrer">The Federalist No. 47 (1788)</a> · Abridged excerpt</figcaption></figure></div>
-<section class="content" id="explore"><div class="section-kicker">Choose a path into the evidence</div><h2>Every connection has a story.<br>Every story needs a source.</h2><div class="pathways"><a class="path" href="./discover.html"><span class="number">01 / INVESTIGATE</span><h3>Case Files</h3><p>Explore documented events, competing explanations and original source records.</p><span class="go">Explore investigations ↗</span></a><a class="path" href="./paper-trails.html"><span class="number">02 / TRACE</span><h3>Paper Trails</h3><p>Follow the records behind claims, financial trails and institutional relationships.</p><span class="go">Follow the paper trail ↗</span></a><a class="path" href="./connection-explorer.html"><span class="number">03 / CONNECT</span><h3>Connection Explorer</h3><p>Navigate evidence-backed links across people, organizations and investigations.</p><span class="go">Explore connections ↗</span></a></div>
+<section class="content"><div class="section-kicker">Choose a path into the evidence</div><h2 id="explore" tabindex="-1">Every connection has a story.<br>Every story needs a source.</h2><div class="pathways"><a class="path" href="./discover.html"><span class="number">01 / INVESTIGATE</span><h3>Case Files</h3><p>Explore documented events, competing explanations and original source records.</p><span class="go">Explore investigations ↗</span></a><a class="path" href="./paper-trails.html"><span class="number">02 / TRACE</span><h3>Paper Trails</h3><p>Follow the records behind claims, financial trails and institutional relationships.</p><span class="go">Follow the paper trail ↗</span></a><a class="path" href="./connection-explorer.html"><span class="number">03 / CONNECT</span><h3>Connection Explorer</h3><p>Navigate evidence-backed links across people, organizations and investigations.</p><span class="go">Explore connections ↗</span></a></div>
 <section id="mystery-atlas" aria-labelledby="mystery-atlas-title">
   <div class="editorial">
     <div>
-      <h2 id="mystery-atlas-title">Mystery Atlas</h2>
+      <h2 id="mystery-atlas-title" tabindex="-1">Mystery Atlas</h2>
       <!-- Photo by Walkerssk, CC0. https://commons.wikimedia.org/wiki/File:Pyramids_in_Giza_-_Egypt.jpg -->
       <img class="mystery-atlas-pyramids" src="data:image/webp;base64,UklGRo4NAABXRUJQVlA4IIINAABQPgCdASrYAGcAPnk4l0ikoyIsKNe5IYAPCU13Cui7XOZ+T52dx/2fq8YtvfWaH8d3VvVLuOee39Mv9933feqp/F09RI3JuAFh7352ZvQGmXyluS96P0PefB6+9gzpN/u17ERPgQ6ROeIrg5OXDiSuvR86yQUgQe80Shos/I65qPHUw6cQ1GlSFV2ozqXUcdgaRcvashPDb0WYfYtRKO3DVo3Ne8xKxV5YqQ7ba/3j+6nnfZcna4v/LBJ4DmKu4Sc8qIWQ5Pc3yvjFngZPYhA8nsdMO/MSZSbxthZge8xbQ+FEbYD8K0jYvBpD1InOnbjnu7p3q4JoHC13MaVDbwKmkjlYSw6y36pwFZNtBCYJW+ccta7FD+7haBvwxktUraehgErmDPPv31tSPZc10iic8JDC1otypu/Neaw2g1CS6Qz5f961yDEGuPJdIC7Imvz9ZkrndxpaXLayFKsaOKGx9el/Md1Gp24dcWMIjhU7gMVlnaDGnWT7mSHgdcwMcV3jILIP8OKWThJw8a0JXXuAIwFR1KfEqBzjF6cYIqYWd587L5mEtIKkIU2rv1CJkct1Myr63i+PyIJK/LiUK24dXkdpGRe2wj2cM9LbRVqtkfCPupMHjGEUpPkSCet98xlWvhM8Mjvz8e9+6W2pghfhaKEm1TqB1GQljAAA/vhdDxxE0mioTTP/4EPnn5O2m/+wfKLZZUj8B2rrL99WWKASTb1QdRqT9xpWX1OWn2+OAoifZWlPo3uAUL0LIcxR5UPAJZkMyAMCgc9dYZYGDOJPrGpNIc1FpYDK/utyJJdFxMBoiVMKmcbU5H118vP667SPsPo4YSdTXMgsLHiRnUnWOyCbnzD43WXvM2e6TR99G40c0M/2j17Al1yznQg0Da0XSSs13tmA2PagRQHtqg8OPFiLVxbd/CodWKmstneeiiI3/LDVGJ1l07v8owBSmVZc0niIl0l/y/yEU/wQILu5bqWRpHFaLUaIAuKmEejh/XnHhoUi8nzenjuaukkqTAqQjcTXzDYSctL3j/BE6NcEs3O64OuvxPuLBSwoyiHcvI6HeMeuiK0awOTZEBAK1wgPiRxCHVxGchCLxvGc79RFMUgOb2B7inRdKryfWbzfiau1S1EsapzFC/vbs8/uLw7+2gQUfZK3MPNqCOydoxmbYjQoimDEHjMPVbgrB3LhMvtm8RclPcd3tDt2tPWywpUhsE9iTQnxwPcOcrnTgRBnY0pTVDhp5kxJ47Rq71vNq5U6rlGZ6F//aaI4eObjZLtc0pQX4zeM6yb0rYclmGvA83eE0h6MUOH/DecM2psVdhs402i6m5lGHJ8zVFegAW5pkyqgt5bj5Iej4uACYQxx9TCCwpuRHgAmKLLqWB8tlE7qJ2OtQgDdQXCU5w1pup4B5PvJ/eYRRtOTz41DGgEKMcW/DdXRpGznf18Pi1dwI2olcQi0mn6eDsWQ25Ca5eQsJ94Yi+Y4DjPzsDpIP4JdC3AWXeuNbCBlhKgxTcS1WyB57wb6kuXmr4m0E8dsZEipbP+xW8+gw+pmIsobHHTp9mc0tIGEtm+MXoyO4LeB2kZwmjev+rLyMPYhBSPF0/HoqwhW/j6cE7m8N4MoNDHJ5YQ7rjLbSofVyeAoYEyjMRqn+yVvcVfjpmWeL6oMbhYDezafS44PE93XP9/Af8z26BtsVEmzs/TQZ3xcozSM6fLxvlvZMaH+xJehxjF51uM7Mzrf/gqF5KZ0+KRAURrmLEf9ObwUDdk4r0gdyWKJxPDQ4ElOU5F7T/PL+Q5sh0Wf9lJKPL+VtTCi/09qiAgqkHOLKijJs7uSagQYjICKh5ghMVjuSrmuXRVEiuxlP3ViXXIBv3LTV1wZbjuE+oFe4U98XNIBSbDuubYUrjoE5ccwE9JFWhxHNQRtxRcHSsiHiI4V7kDQVNs5bIpVnjnDwt5PmGdh7H+9wFB6AW687DSFPSsrgWlkpWDTh/ySK3Z7wQw9KRXC6a0FxbeIbYU8dwExkV6f2iG75rl2uR4bMKpUZKF4UKm2rFv3A1tx7/sjMGeWPjw+paaPmuk6ojEl7BkmMo3Ybg8SWXRAsTvTgI3aBmd075zhmh+pWxv13l90LTiFCwyQjQCHezTBRQY0zNFAiatR7YJPLufPnBcbGlbrzPDhD0ijI7JObInX58SyNd6vWC+qutkcPEe3zjx0ivNKPe4GZUgROox6TdYy5TuX0y3MkZ3jrlsltzBlGCl1JSuboKD7Rf1p2FzpCokOoLHN6e23lLfo8hp4bdse5e6UIDI9t28eUBQwYkBjoKZKOqB3iyhSyRcT9BGl8ipHYdFPMabBkeKCYDnfHDPDRx8rxknwvJvseE3xQmzOaQUigP6Gq6FlpG5lR86CXbdVh/TzhbpQIz9QSotSX5dHul6eqYyFNlWSaoriT2xdpjawZCIEmDDl2kGaWAjZIYMmyWe1eurShkVRTZ+8225fG0mSJjrB7uC1YMoTgtbwXtEWhsjq+Q1NKGJ77ExYhs5BtBngS5fClI0YRs0IzBEX6NpFR0ViDnyNaIz58jJxUg9R94Xf6r97oX4fgKkMX8szgVU7v0j10yQOJAnkHeKeM2UKz1sRdrGkbQA/mj6Dhj1fvfIovzx6wYU0M0WdRrgTsw7C8t+A5OCvbk9BkJ3xhYwqrPXl8tb27yT64OAvwYIec9w6QGvRbdcAPPG49V6/hg1TeH37HpJpkx3buYzsZq41RdpyGPiLRhYCso2Tc5AwQLRt6/58I5G/GNpzsUO6Ryu0WBDmhkEgmtBZziMTN8tynXd89vAZM6+v7j0cfddL7LnYIRHXtc+SSVNAqE72Kk+lS6jL241g+mMLXfTpSglgcKQU+9AaqZHLeJtH4VSxzvB63xveZ4O4zD3j7tOdYcNcrBiMb/abw7y2+4oUcwu/YjdR15ftmDSW8Un6y/SqCRcJfRPbu8lAQg5KaQuULwi/rllHENa4xj1SbfbMEP/MpPCceBeAwg99xrvV7Awh9LwPFO88pHSxbfjVew2iwe1r/VvkbPF+JPwCf++GUBnK9X3bSuGPfX8VmIc3eQ2PuO46olx2qzZNphU/KSTKflze1lDyTmFDNGb2uL6l/CWkAh+edOxyu7rRcUo1IcP3pLVcS/tF8Cor5KuMkLqvdOy1WraGLZIDrA4aUJ7iND703z/Kjelk0zorRKo8dbvBWl7UYDcKkqk3hnoJrpwf96k48h+1SSYBWX3op+aYB8bz6QbGfiPGs/+SZRFDtGDKED1BkCBiK4eyqGPZ0N2O1pgzdoxkhF+hM+wJbBpOIuNa4apj/81JY7y6bzXYx+zPwLUC+pQpJ530ALZ7Wlx9BYpSA2OSt2tTlnBmelWHMtR6bw5k71j/hO7/+/WGtEhXc64jvwyoO6ipwyU9USoTAPvq9UryMVD58b68Uc4vYP9nkb8IfwiuKw77N9pW++lT7w7eP1PJPE+emOJgVxAPtbfhWf823s5hIX3ucqUkJal+d59On5CW2zDoByVCvYzRBHwuDcyUbjfKUrkAoPqyfMl14wN61paFz/2MGGJqZCocratd3YxTE8Z/trtiB4y+cQBKWgYP/Uz+C9mIllJXyfT2BVPZ1y43Q9a1CyEm4MTM6d0JMnS4ngZhx//lk7uIUeOwdXrsVNsDtPDT4RZbpjzZQ8VZvHuWQKp0Rc9MulnGn4lqnNvpmX3V1N9c+pfHfwSA8E2I6rA0hLorKsn40JH29S2mKk4OhGQg6iyGakxdg4yIr7kG0DHOv26VRzqEoqfBNXl/vYR8jbyC3MKJYV4YUsC/uzJgSIjvXVqF20G7bu0wOaKIRtoIGcOiuhcxErCE11EB+DkwhrsEsAaQaXyZMC3k5ubRXafngWzdmD6uaSmvwDV5q92Bl2k/l3w4YxnRE18dKlTzVJXa852h5pQ3UqsdSqu0PJJVPNT/Vy8OrIu43yap4G1Ur4zNSPURNPXrdLXOT3X3XsZB8Z1HWg6O9yv7Vth03CJ4wW8wjP+kIbAXM+q+TLkpaXDwB6mxuFv+Sby4+qYfwhmvYm79EM+ZmoeuOvW77U97ir+0FDiBO5hbdKm8vM+UKsAcJ3afC6Af4HSilTfL/jFLbIe078kq1xXt6K2fP1P3FTtwwO6rmURiZ64qHRm+70buAdeP68L70NI7GjwjP8Vkwlk5hEb6aBVAZkKjVpeCl4GLE5cwB4gDMfnIgA8/x1rOgVPWZ6Y5hajRYfy5sc00lZBwXPba8vrsUZlMKzMJDzkXmv+aLye4hMDvUH/9ZXvsaXNzEfBSvx2VrnGSMnptvrDT8tj24x80rW7R1SZXZZAMUohcRz48B2LcUFzoFIk2/6LnHbbAVlXr1UjrFApVrH6L5xaBsTicCh5o7Fg+HqnbYtRTQqNa3kGjYi81ik/HU3eREj1/SBuvmbkrmdvYEB4yAA8suJzB13ere7l5ia8JqB26z9YzGxKBNqvmrSXxzwme2AMWPD8VFI8M+YCinbxmhO0BslwujtksociJp6u8mgw1+kM+SAzdW72m4V68sH4JQs3Is2we6onuPAkv0QDk+KwFf2YbqQhyTIMLk2Jzx83xvzWUktgopplBl/9YGDasAA==" width="216" height="103" alt="The pyramids of Giza">
       <p>Explore ancient history and follow the evidence behind open questions.</p>
@@ -313,17 +331,17 @@
   <p class="atlas-pulse-status" id="atlas-pulse-status" role="status" aria-live="polite">Loading reviewed feed…</p>
   <p><a href="./global-evidence-pulse.json">Inspect the source feed and methodology</a></p>
 </section>
-<section class="magazine" aria-labelledby="magazine-title"><div class="magazine-masthead"><div class="magazine-topline"><span>Independent Inquiry · Global Edition</span><span>Vol. 01 · November 13, 2026</span></div><h2 id="magazine-title" class="magazine-name">THE EVIDENCE</h2><p class="magazine-deck">An Atlas of People, Power, Patterns & Possibilities</p></div>
+<section class="magazine" aria-labelledby="magazine-title"><div class="magazine-masthead"><div class="magazine-topline"><span>Independent Inquiry · Global Edition</span><span>Vol. 01 · November 13, 2026</span></div><h2 id="magazine-title" class="magazine-name" tabindex="-1">THE EVIDENCE</h2><p class="magazine-deck">An Atlas of People, Power, Patterns & Possibilities</p></div>
       <nav class="edition-links edition-nav" aria-label="Magazine sections">
         <a href="#magazine-cover">Cover story</a>
         <a href="#magazine-news">Top stories</a>
         <a href="#magazine-investigations">Investigations</a>
         <a href="#magazine-corrections">Corrections</a>
       </nav>
-      <article class="edition-cover" id="magazine-cover">
+      <article class="edition-cover">
         <div>
           <p class="edition-label">Cover story · Global health</p>
-          <h3>Tuberculosis deaths are falling worldwide</h3>
+          <h3 id="magazine-cover" tabindex="-1">Tuberculosis deaths are falling worldwide</h3>
           <p>WHO’s 2026 report finds that global deaths from tuberculosis continued to decline in 2025. The global incidence rate also fell 14% from 2015 to 2025, though progress varied widely by region.</p>
           <p class="edition-meta">Report released <time datetime="2026-11-12">November 12, 2026</time> · WHO global estimates</p>
           <p class="edition-meta"><strong>Why it leads.</strong> Fewer people dying from TB is measurable progress. WHO estimates that about 10.6 million people still developed TB in 2025.</p>
@@ -337,10 +355,11 @@
       <div class="edition-search" hidden>
         <label for="edition-query">Search this issue’s news and investigations</label>
         <input id="edition-query" type="search" placeholder="Try housing, climate, or history" autocomplete="off">
-        <p id="edition-results" class="edition-meta" role="status"></p>
+        <p id="edition-results" class="edition-meta" role="status" aria-atomic="true"></p>
+        <button id="edition-reset" type="button" hidden>Show all issue stories</button>
       </div>
       <section class="edition-section" aria-labelledby="magazine-news">
-        <h3 id="magazine-news">Top stories</h3>
+        <h3 id="magazine-news" tabindex="-1">Top stories</h3>
         <p class="edition-meta">Ordered by editors using timeliness, public impact and scope. Audience popularity is unmeasured. Each story identifies the reporting or original record it relies on.</p>
         <ol class="edition-news">
           <li class="edition-item" data-edition-story>
@@ -386,7 +405,7 @@
         </ol>
       </section>
       <section class="edition-section" aria-labelledby="magazine-investigations">
-        <h3 id="magazine-investigations">Investigations &amp; ideas</h3>
+        <h3 id="magazine-investigations" tabindex="-1">Investigations &amp; ideas</h3>
         <article class="edition-item" data-edition-story>
           <p class="edition-label">Religion &amp; institutional accountability · New investigation</p>
           <h4>Who chooses the leaders? Russell to 1938</h4>
@@ -397,7 +416,7 @@
         <div class="magazine-grid"><a class="magazine-story" data-edition-story href="./investigation-reader.html?story=history"><span class="tag">History & Power</span><div><h3>EMPIRES RISE.<br>EMPIRES FALL.<br>WHAT REPEATS?</h3><div class="magazine-art"><svg viewBox="0 0 460 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="460" height="200" fill="#b1a58a"/><circle cx="352" cy="58" r="75" fill="#d4c8aa"/><path d="M0 185L0 145 60 145 60 80 92 80 92 145 124 145 124 55 155 55 155 145 186 145 186 96 216 96 216 145 250 145 250 65 285 65 285 145 320 145 320 110 350 110 350 145 460 145 460 200H0" fill="#5c625b"/><path d="M0 185L460 185" stroke="#353b38" stroke-width="6"/><path d="M73 78V27M138 54V17M267 64V18" stroke="#474f4b" stroke-width="8"/><path d="M60 27H90M125 17H155M252 18H283" stroke="#474f4b" stroke-width="8"/></svg></div><div class="magazine-caption">Illustration · Historical comparison, not a depiction of a specific event</div><p>Behind every turning point: choices, pressures, institutions and people. Compare the patterns—and the exceptions.</p></div><span class="read">Open the historical patterns engine</span></a><a class="magazine-story" data-edition-story href="./investigation-reader.html?story=money"><span class="tag">The Money Desk · Accountability</span><div><h3>WHO FUNDS<br>WHAT?</h3><div class="magazine-art"><svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="160" fill="#b6ad96"/><g fill="none" stroke="#5c655e" stroke-width="2"><path d="M15 133L90 30 151 105 240 35 290 73"/><path d="M15 60L90 30 151 105 240 35"/><circle cx="90" cy="30" r="17"/><circle cx="151" cy="105" r="17"/><circle cx="240" cy="35" r="17"/></g><g fill="#59685e"><circle cx="90" cy="30" r="8"/><circle cx="151" cy="105" r="8"/><circle cx="240" cy="35" r="8"/></g><g stroke="#77705f"><path d="M0 130H300M0 90H300M0 50H300M50 0V160M130 0V160M210 0V160"/></g></svg></div><div class="magazine-caption">Illustration · Relationship mapping</div><p>Documents, financial records, institutional ties. Trace the evidence before drawing conclusions.</p></div><span class="read">Follow the paper trail</span></a><a class="magazine-story" data-edition-story href="./investigation-reader.html?story=mind"><span class="tag">Ideas & Inquiry · Consciousness</span><div><h3>MIND, MATTER<br>& MEANING.</h3><div class="magazine-art"><svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="160" fill="#b7ae98"/><circle cx="150" cy="82" r="60" fill="none" stroke="#4c625c" stroke-width="4"/><circle cx="150" cy="82" r="35" fill="none" stroke="#4c625c" stroke-width="2"/><circle cx="150" cy="82" r="9" fill="#4c625c"/><path d="M150 2V162M70 82H230M92 24L208 140M92 140L208 24" stroke="#67766b" stroke-width="2"/><g fill="#4c625c"><circle cx="150" cy="22" r="6"/><circle cx="210" cy="82" r="6"/><circle cx="90" cy="82" r="6"/><circle cx="150" cy="142" r="6"/></g></svg></div><div class="magazine-caption">Illustration · Consciousness and perception</div><p>Where science meets spirituality—and where evidence, experience and interpretation differ.</p></div><span class="read">Explore the research principles</span></a></div>
       </section>
       <section class="edition-section" aria-labelledby="magazine-corrections">
-        <h3 id="magazine-corrections">Updates &amp; corrections</h3>
+        <h3 id="magazine-corrections" tabindex="-1">Updates &amp; corrections</h3>
         <p class="edition-meta"><time datetime="2026-11-13">November 13, 2026</time> · First current-news edition published.</p>
       </section>
       <div class="magazine-foot"><span>THE EVIDENCE · Question Power · Follow the Evidence · Connect Humanity</span><a href="./shared-future.html">Explore Our Shared Future ↗</a></div>
@@ -407,6 +426,31 @@
 
 <script>
 (function(){
+  // Keep early submissions on-page while the deferred search module is loading.
+  const mediaForm=document.getElementById('media-search');
+  document.getElementById('media-results-jump').addEventListener('click',()=>{document.getElementById('media-results-panel').open=true;});
+  mediaForm.addEventListener('submit',event=>{
+    if(mediaForm.dataset.mediaReady==='1')return;
+    event.preventDefault();
+    mediaForm.dataset.pendingQuery=document.getElementById('media-query').value;
+    document.getElementById('media-status').textContent='Loading search tools; your search will run when ready.';
+  });
+  document.getElementById('media-clear').addEventListener('click',()=>{
+    if(mediaForm.dataset.mediaReady==='1')return;
+    delete mediaForm.dataset.pendingQuery;
+    document.getElementById('media-query').value='';
+    document.getElementById('media-map-mode').value='publisher';
+    document.getElementById('media-status').textContent='Search cleared; loading search tools.';
+  });
+  const more=document.querySelector('.nav-more');
+  more.addEventListener('focusout',event=>{
+    if(!more.contains(event.relatedTarget))more.open=false;
+  });
+  more.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||!more.open)return;
+    event.preventDefault();event.stopPropagation();
+    more.open=false;more.querySelector('summary').focus();
+  });
   const intro=document.getElementById('ea-opening');
   const scenes=[...intro.querySelectorAll('[data-ea-opening-step]')];
   const next=document.getElementById('ea-opening-next');
@@ -424,7 +468,7 @@
   }
   next.addEventListener('click',()=>{if(step===0){step=1;render()}else{closeIntro()}});
   skip.addEventListener('click',closeIntro);
-  intro.addEventListener('cancel',markSeen);
+  intro.addEventListener('cancel',event=>{event.preventDefault();closeIntro()});
   let alreadySeen=false;
   try{alreadySeen=sessionStorage.getItem(seenKey)==='1'}catch(_){}
   const force=new URLSearchParams(location.search).get('intro')==='1';
@@ -631,6 +675,7 @@ try{
   zoomBy:factor=>changeZoom(zoom*factor),inspect:inspectLocation,interact
  });
  canvas.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.defaultPrevented)return;
   const key=e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','_','Home'].includes(key))return;
   e.preventDefault();interact();
   if(key==='ArrowLeft')targetY-=.18;else if(key==='ArrowRight')targetY+=.18;
@@ -640,8 +685,8 @@ try{
  document.getElementById('globe-out').addEventListener('click',()=>changeZoom(zoom+.65));
  document.getElementById('globe-in').addEventListener('click',()=>changeZoom(zoom-.65));
  document.getElementById('globe-reset').addEventListener('click',resetView);
- canvas.addEventListener('wheel',e=>{if(document.activeElement!==canvas)return;e.preventDefault();changeZoom(zoom+Math.sign(e.deltaY)*.32)},{passive:false});
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ canvas.addEventListener('wheel',e=>{if(document.activeElement!==canvas||e.ctrlKey||e.metaKey||e.defaultPrevented)return;e.preventDefault();changeZoom(zoom+Math.sign(e.deltaY)*.32)},{passive:false});
+ const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
  let sized=false;
  function resize(){
   const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
@@ -650,32 +695,64 @@ try{
   if(!sized){camera.position.z=zoom;sized=true}
  }
  new ResizeObserver(resize).observe(canvas);resize();
+ let animationFrame;
  function animate(){
-  requestAnimationFrame(animate);
-  const active=gestures.isInteracting(),smoothing=active?1:.2;
+  animationFrame=requestAnimationFrame(animate);
+  const active=gestures.isInteracting(),reduced=motionPreference.matches,smoothing=active||reduced?1:.2;
   if(!userInteracted&&!active&&!reduced)targetY+=.0003;
   globe.rotation.x+=(targetX-globe.rotation.x)*smoothing;globe.rotation.y+=(targetY-globe.rotation.y)*smoothing;
-  camera.position.z+=(zoom-camera.position.z)*(active?1:.16);renderer.render(scene,camera);
- }animate();
-}catch(e){console.warn('Globe initialization failed',e);status.textContent='3D globe unavailable on this connection. Investigation links remain accessible.';fallback.style.display='block'}
+  camera.position.z+=(zoom-camera.position.z)*(active||reduced?1:.16);renderer.render(scene,camera);
+ }
+ animate();
+ if(typeof IntersectionObserver==='function'){
+  new IntersectionObserver(entries=>{
+   const visible=entries[entries.length-1].isIntersecting;
+   if(!visible){
+    cancelAnimationFrame(animationFrame);
+    animationFrame=null;
+   }else if(animationFrame===null){
+    animate();
+   }
+  }).observe(canvas);
+ }
+}catch(e){
+ console.warn('Globe initialization failed',e);
+ const area=fallback.closest('.globe-area');
+ const lostControl=area.querySelector('.globe-canvas:focus,.globe-tools :focus');
+ area.classList.add('globe-unavailable');
+ const geoPanel=document.getElementById('geo-panel');
+ if(geoPanel.textContent==='Tap to inspect. Drag to rotate. Pinch or scroll to zoom.')geoPanel.textContent='';
+ document.getElementById('globe-explore-help').textContent='Enter up to 160 characters to find research links.';
+ status.textContent='3D globe unavailable. Use the topic search below to explore investigations.';
+ fallback.style.display='block';
+ if(lostControl)area.querySelector('.globe-cta').focus();
+}
 </script><script>
   {
     const magazine = document.querySelector(".magazine");
     const search = magazine.querySelector(".edition-search");
     const input = search.querySelector("input");
     const results = search.querySelector("[role=status]");
+    const reset = search.querySelector("button");
     const stories = Array.from(magazine.querySelectorAll("[data-edition-story]"));
     const indexedStories = stories.map(story => story.textContent.toLowerCase());
     search.hidden = false;
 
-    input.addEventListener("input", () => {
+    function filterStories() {
       const terms = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
       let visible = 0;
       stories.forEach((story, index) => {
         story.hidden = !terms.every(term => indexedStories[index].includes(term));
         if (!story.hidden) visible += 1;
       });
-      results.textContent = terms.length ? `${visible} matching ${visible === 1 ? "story" : "stories"}` : "";
+      results.textContent = terms.length ? visible ? `${visible} matching ${visible === 1 ? "story" : "stories"}` : "0 matching stories in this issue. Try fewer words or show all issue stories." : `Showing all ${visible} issue stories.`;
+      reset.hidden = !terms.length || visible !== 0;
+    }
+    input.addEventListener("input", filterStories);
+    reset.addEventListener("click", () => {
+      input.value = "";
+      input.focus();
+      filterStories();
     });
   }
 </script>
