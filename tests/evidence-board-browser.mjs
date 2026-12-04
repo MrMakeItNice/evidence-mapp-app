@@ -100,6 +100,30 @@ try {
       assert.equal(skipPage.url(),'https://board.example/paper-trails.html#case-1');
       console.log('PASS: '+(mobile?'320px tap':'Desktop Enter')+' full unbroken case title wraps within both list card and reader, preserves exact source/route/selection and Escape return focus.');
     }
+    if(javaScriptEnabled){
+      const originalBatch=caseBatch;
+      try{
+        for(const [title,direction] of [['(2026) تحقيق تجريبي C++','rtl'],['(2026) Investigation العربية','ltr']]){
+          caseBatch=[{...cases[0],title}];
+          await skipPage.goto('https://board.example/paper-trails.html');
+          const titleCard=skipPage.locator('#caseList [data-case="1"]'),cardTitle=titleCard.locator('strong');
+          await cardTitle.waitFor();
+          assert.equal(await cardTitle.textContent(),title);
+          assert.equal(await cardTitle.evaluate(el=>getComputedStyle(el).direction),direction);
+          if(mobile)await titleCard.tap();else await titleCard.press('Enter');
+          const heading=skipPage.locator('#detail h2');
+          assert.equal(await heading.textContent(),title);
+          assert.equal(await heading.evaluate(el=>getComputedStyle(el).direction),direction);
+          assert.equal(await skipPage.locator('#detail .meta').evaluate(el=>getComputedStyle(el).direction),'ltr','case metadata retains interface direction');
+          assert.equal(await skipPage.locator('#detail .source a').first().getAttribute('href'),references[0].url);
+          assert.equal(skipPage.url(),'https://board.example/paper-trails.html#case-1');
+          assert.equal(await skipPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+          await skipPage.keyboard.press('Escape');
+          assert.equal(await titleCard.evaluate(el=>el===document.activeElement),true);
+        }
+      }finally{caseBatch=originalBatch;}
+      console.log('PASS: '+(mobile?'320px tap':'Desktop Enter')+' mixed-direction case titles use first-strong direction in list and reader, preserve exact text/source/route, English metadata and Escape return focus.');
+    }
     // Header anchors keep native navigation and generous hit areas, including without scripts.
     await skipPage.goto('about:blank');await skipPage.goto('https://board.example/paper-trails.html');
     const nav=skipPage.getByRole('navigation',{name:'Main navigation',exact:true});
