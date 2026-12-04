@@ -50,7 +50,13 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     node.append(metadata);
     const originalLink=link(r.original_url,'Original article — '+r.outlet+' (new tab)');
     originalLink.setAttribute('aria-label',originalLink.textContent+' — '+heading.textContent);
-    node.append(originalLink,make('p',r.verification_label));
+    node.append(originalLink);
+    if(r.correction_url){
+      const correction=link(r.correction_url,'Correction source — '+r.outlet+' (new tab)');
+      correction.setAttribute('aria-label',correction.textContent+' — '+heading.textContent);
+      node.append(correction);
+    }
+    node.append(make('p',r.verification_label));
     node.append(link(r.attribution_url,'Attribution / content-use source (new tab)'));
     node.append(make('p','Reporting tone: '+r.tone+' — '+r.tone_rationale));
     if(headlines.value==='translated'&&r.headline_translated){
@@ -61,7 +67,6 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     const loc=locFor(r);
     node.append(make('p',loc?((mode()==='event'?'Event':'Publication')+' location: '+loc.label+' — '+loc.basis):'No sourced location in this map mode; no pin.'));
     if(full&&loc)node.append(link(loc.source_url,'Inspect location evidence (new tab)'),make('p','Displayed point: '+loc.lat+', '+loc.lon));
-    if(r.correction_url)node.append(link(r.correction_url,'Correction source — '+r.outlet+' (new tab)'));
     if(full){if(r.publication_time_source_url)node.append(link(r.publication_time_source_url,'Inspect publication date/time source (new tab)'));else node.append(make('p','Separate publication date/time citation not supplied.'));}
     else {
       const inspect=button('Read story details',()=>togglePreview(inspect,()=>showStories([r],'Selected story',loc,inspect)));

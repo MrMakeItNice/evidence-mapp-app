@@ -464,11 +464,14 @@ try{
     const storyLink=sourceResults.getByRole('link',{name,exact:true});
     assert.equal(await storyLink.getAttribute('href'),fixtureURL+'/'+id,'same-outlet sources can be selected by story headline');
   }
-  const correctionURL=fixtureURL+'/correction?edition=local#notice',correctionName='Correction source — Fixture outlet A · example.invalid (new tab)';
+  const correctionURL=fixtureURL+'/correction?edition=local#notice',correctionName='Correction source — Fixture outlet A · example.invalid (new tab) — Synthetic water story a';
   for(const target of ['#media-results','#media-detail']){
     const corrections=page.locator(target).getByRole('link',{name:correctionName,exact:true});
     assert.equal(await corrections.count(),1,'only the indexed correction is exposed in results and preview');
     assert.equal(await corrections.getAttribute('href'),correctionURL,'correction query and fragment remain intact');
+    await page.locator(target).getByRole('link',{name:articleName,exact:true}).focus();
+    await page.keyboard.press('Tab');
+    assert.equal(await corrections.evaluate(el=>el===document.activeElement),true,'Tab from the corrected original reaches its named correction');
   }
   await context.route(fixtureURL+'/correction?edition=local',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Test correction</title><h1>Synthetic correction destination</h1>'}));
   const correctionPagePromise=context.waitForEvent('page');
