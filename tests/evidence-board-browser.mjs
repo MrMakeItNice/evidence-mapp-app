@@ -30,6 +30,7 @@ try {
     const url = new URL(route.request().url());
     if (url.origin === 'https://board.example' && url.pathname === '/evidence-board.html')
       return route.fulfill({ contentType: 'text/html', body: html });
+    if(url.origin==='https://board.example'&&url.pathname==='/index.html')return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Homepage destination fixture</title><h1>Homepage destination fixture</h1>'});
     if(url.origin==='https://board.example'&&url.pathname==='/paper-trails.html')return route.fulfill({contentType:'text/html',body:paperTrailsHtml});
     if(url.hostname==='fonts.googleapis.com')return route.fulfill({contentType:'text/css',body:''});
     if (url.origin === 'https://board.example' && url.pathname === '/connection-explorer.html')
@@ -169,6 +170,16 @@ try {
     assert.ok(await skipPage.locator('#archive-search-title').evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}));
     assert.equal(await skipPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     console.log('PASS: '+(mobile?'320px touch':'Desktop native Tab/Enter')+' Paper Trails header links meet 44px targets and navigate to visible financial/archive sections with JavaScript '+(javaScriptEnabled?'enabled':'disabled')+'.');
+    for(const selector of ['.brand','nav a[href="./index.html"]']){
+      await skipPage.goto('about:blank');await skipPage.goto('https://board.example/paper-trails.html');
+      const homeLink=skipPage.locator(selector);
+      assert.equal(await homeLink.getAttribute('href'),'./index.html','Home and brand point directly to the main homepage');
+      if(mobile)await homeLink.tap();else await homeLink.press('Enter');
+      await skipPage.waitForURL('https://board.example/index.html');
+      await skipPage.getByRole('heading',{name:'Homepage destination fixture',exact:true}).waitFor();
+      assert.equal(skipPage.url(),'https://board.example/index.html','navigation does not pass through the discover page');
+    }
+    console.log('PASS: '+(mobile?'320px tap':'Desktop Enter')+' Paper Trails Home and brand links navigate directly to index.html with JavaScript '+(javaScriptEnabled?'enabled':'disabled')+'.');
     await context.close();
   }
   await page.route('**/*',fixtureRoute);
