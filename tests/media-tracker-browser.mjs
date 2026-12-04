@@ -300,7 +300,7 @@ try{
   await page.waitForFunction(()=>document.activeElement?.id==='media-results-title');
   assert.equal(await page.locator('#media-results-panel').evaluate(el=>el.open),true,'shortcut opens a collapsed results disclosure');
   await page.keyboard.press('Tab');
-  assert.equal(await page.locator('#media-results article a').first().evaluate(el=>el===document.activeElement),true,'next Tab reaches the first result source');
+  assert.equal(await page.locator('#media-results article').first().getByRole('link',{name:/^Original article/}).evaluate(el=>el===document.activeElement),true,'next Tab reaches the original publication for the first result');
   assert.equal(await newsQuery.inputValue(),'');
   console.log((mobile?'Mobile viewport':'Desktop keyboard')+' focused results shortcut, native destination focus and next-source continuation passed.');
   const filterResults=page.locator('#media-results-panel');
@@ -512,6 +512,12 @@ try{
   await preview.focus();await page.keyboard.press('Tab');
   assert.equal(await topClose.evaluate(el=>el===document.activeElement),true,'first Tab reaches the preview exit before source links');
   if(!mobile)assert.equal(await topClose.evaluate(el=>el.matches(':focus-visible')),true);
+  await page.keyboard.press('Tab');
+  const firstOriginal=preview.locator('article').first().getByRole('link',{name:/^Original article/});
+  assert.equal(await firstOriginal.evaluate(el=>el===document.activeElement),true,'first source after Close is the original publication');
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await topClose.evaluate(el=>el===document.activeElement),true,'reverse navigation returns to Close');
+  console.log((mobile?'Mobile viewport':'Desktop')+' original publication first in results and preview keyboard order passed.');
   if(mobile)await topClose.tap();else await page.keyboard.press('Enter');
   assert.equal(await preview.isVisible(),false);
   assert.equal(await cluster.evaluate(el=>el===document.activeElement),true,'top close returns to cluster trigger');
