@@ -174,12 +174,14 @@ try {
       await skipPage.goto('about:blank');await skipPage.goto('https://board.example/paper-trails.html');
       const homeLink=skipPage.locator(selector);
       assert.equal(await homeLink.getAttribute('href'),'./index.html','Home and brand point directly to the main homepage');
+      assert.ok(await homeLink.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=0;}),'Home and brand have visible 44px targets within the viewport');
+      if(selector==='.brand')assert.equal(await homeLink.evaluate(el=>getComputedStyle(el).fontSize),'17px','target enlargement preserves logo typography');
       if(mobile)await homeLink.tap();else await homeLink.press('Enter');
       await skipPage.waitForURL('https://board.example/index.html');
       await skipPage.getByRole('heading',{name:'Homepage destination fixture',exact:true}).waitFor();
       assert.equal(skipPage.url(),'https://board.example/index.html','navigation does not pass through the discover page');
     }
-    console.log('PASS: '+(mobile?'320px tap':'Desktop Enter')+' Paper Trails Home and brand links navigate directly to index.html with JavaScript '+(javaScriptEnabled?'enabled':'disabled')+'.');
+    console.log('PASS: '+(mobile?'320px tap':'Desktop Enter')+' Paper Trails Home and brand links have 44px targets and navigate directly to index.html with JavaScript '+(javaScriptEnabled?'enabled':'disabled')+'.');
     await context.close();
   }
   await page.route('**/*',fixtureRoute);
