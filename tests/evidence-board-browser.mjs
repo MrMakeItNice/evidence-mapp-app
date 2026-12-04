@@ -195,6 +195,26 @@ try {
     }
     await skipPage.waitForURL('**/paper-trails.html#financial-trails');
     assert.ok(await skipPage.locator('#moneyTitle').evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}));
+    const recordLinks = skipPage.locator('#financial-trails a[target="_blank"]');
+    const tabHint = skipPage.getByText('Original records open in a new tab.', { exact: true });
+    assert.ok(await tabHint.isVisible());
+    assert.equal(await recordLinks.count(), 4);
+    for (const link of await recordLinks.all()) {
+      assert.equal(await link.getAttribute('aria-describedby'), await tabHint.getAttribute('id'));
+    }
+    assert.equal(await skipPage.locator('#financial-case-link').getAttribute('aria-describedby'), null);
+    const source = skipPage.getByRole('link', { name: 'Read the World Health Organization record', exact: true });
+    const sourceUrl = await source.getAttribute('href');
+    await context.route(sourceUrl, route => route.fulfill({ contentType: 'text/html', body: '<title>Original record fixture</title>' }));
+    const [recordTab] = await Promise.all([
+      skipPage.waitForEvent('popup'),
+      mobile ? source.tap() : source.press('Enter'),
+    ]);
+    await recordTab.waitForURL(sourceUrl);
+    assert.equal(await recordTab.title(), 'Original record fixture');
+    await recordTab.close();
+    assert.equal(skipPage.url(), 'https://board.example/paper-trails.html#financial-trails');
+    console.log('PASS: Financial source new-tab notice and native opening via ' + (mobile ? '320px tap' : 'desktop Enter') + ', JavaScript ' + (javaScriptEnabled ? 'on' : 'off') + '.');
     if(mobile)await library.tap();else await library.press('Enter');
     await skipPage.waitForURL('**/paper-trails.html#explore');
     assert.ok(await skipPage.locator('#archive-search-title').evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}));
