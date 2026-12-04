@@ -131,6 +131,7 @@ try {
       references[0].title=sharedTitle;
       references.push({case_id:'2',source_id:204,title:sharedTitle,url:references[0].url});
       try{
+        await skipPage.goto('about:blank'); // Reload the archive after changing fixture records.
         await skipPage.goto('https://board.example/paper-trails.html#case-1');
         const related=skipPage.locator('#connectionMap [data-related="2"]');
         await related.waitFor();
