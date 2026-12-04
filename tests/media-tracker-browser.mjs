@@ -33,7 +33,7 @@ try{
     const link = reader.getByRole('banner').getByRole('link', {name, exact: true});
     if (mobile) await link.tap();
     else await link.press('Enter');
-    assert.equal(reader.url(), base + destination, name + ' opens its destination directly');
+    await reader.waitForURL(base + destination);
     assert.equal(await reader.title(), title);
   }
   await readerContext.close();
