@@ -686,7 +686,7 @@ try{
  document.getElementById('globe-in').addEventListener('click',()=>changeZoom(zoom-.65));
  document.getElementById('globe-reset').addEventListener('click',resetView);
  canvas.addEventListener('wheel',e=>{if(document.activeElement!==canvas||e.ctrlKey||e.metaKey||e.defaultPrevented)return;e.preventDefault();changeZoom(zoom+Math.sign(e.deltaY)*.32)},{passive:false});
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
  let sized=false;
  function resize(){
   const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
@@ -698,10 +698,10 @@ try{
  let animationFrame;
  function animate(){
   animationFrame=requestAnimationFrame(animate);
-  const active=gestures.isInteracting(),smoothing=active?1:.2;
+  const active=gestures.isInteracting(),reduced=motionPreference.matches,smoothing=active||reduced?1:.2;
   if(!userInteracted&&!active&&!reduced)targetY+=.0003;
   globe.rotation.x+=(targetX-globe.rotation.x)*smoothing;globe.rotation.y+=(targetY-globe.rotation.y)*smoothing;
-  camera.position.z+=(zoom-camera.position.z)*(active?1:.16);renderer.render(scene,camera);
+  camera.position.z+=(zoom-camera.position.z)*(active||reduced?1:.16);renderer.render(scene,camera);
  }
  animate();
  if(typeof IntersectionObserver==='function'){

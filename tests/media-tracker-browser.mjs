@@ -882,6 +882,29 @@ try{
   await earth.press('=');
   assert.equal(await earth.getAttribute('data-user-zoom'),'1','ordinary globe zoom still works');
   console.log((mobile?'Mobile viewport':'Desktop')+' focused globe browser zoom shortcuts and ordinary globe zoom passed.');
+  // Observe the rendered globe through Three's render callback without altering its animation.
+  await page.evaluate(async()=>{
+    const {Scene}=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
+    const prior=Scene.prototype.onBeforeRender;
+    Scene.prototype.onBeforeRender=function(...args){
+      prior.apply(this,args);
+      window.testGlobe=this.children.find(child=>child.isGroup);
+      Scene.prototype.onBeforeRender=prior;
+    };
+  });
+  await page.waitForFunction(()=>Boolean(window.testGlobe),null,{timeout:10000});
+  const readRotation=()=>page.evaluate(()=>window.testGlobe.rotation.y);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await earth.press('Home');
+  await sampleDraws();const restingRotation=await readRotation();
+  await sampleDraws();assert.equal(await readRotation(),restingRotation,'live reduced-motion preference stops idle rotation');
+  await earth.press('ArrowRight');await sampleDraws();
+  assert.ok(Math.abs(await readRotation()-restingRotation-.18)<1e-8,'intentional rotation settles without easing');
+  await earth.press('Home');await sampleDraws();
+  assert.equal(await readRotation(),restingRotation,'reset settles before regular motion resumes');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.waitForFunction(resting=>window.testGlobe.rotation.y>resting,restingRotation);
+  console.log((mobile?'Mobile viewport':'Desktop')+' live reduced-motion change stops idle Earth, preserves keyboard rotation and resumes after reset.');
   await page.route('**/three.module.js',route=>route.abort());
   await page.reload();
   await page.getByText('3D globe unavailable. Use the topic search below to explore investigations.',{exact:true}).waitFor();
