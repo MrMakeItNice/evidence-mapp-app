@@ -686,13 +686,26 @@ try{
   if(!sized){camera.position.z=zoom;sized=true}
  }
  new ResizeObserver(resize).observe(canvas);resize();
+ let animationFrame;
  function animate(){
-  requestAnimationFrame(animate);
+  animationFrame=requestAnimationFrame(animate);
   const active=gestures.isInteracting(),smoothing=active?1:.2;
   if(!userInteracted&&!active&&!reduced)targetY+=.0003;
   globe.rotation.x+=(targetX-globe.rotation.x)*smoothing;globe.rotation.y+=(targetY-globe.rotation.y)*smoothing;
   camera.position.z+=(zoom-camera.position.z)*(active?1:.16);renderer.render(scene,camera);
- }animate();
+ }
+ animate();
+ if(typeof IntersectionObserver==='function'){
+  new IntersectionObserver(entries=>{
+   const visible=entries[entries.length-1].isIntersecting;
+   if(!visible){
+    cancelAnimationFrame(animationFrame);
+    animationFrame=null;
+   }else if(animationFrame===null){
+    animate();
+   }
+  }).observe(canvas);
+ }
 }catch(e){console.warn('Globe initialization failed',e);status.textContent='3D globe unavailable on this connection. Investigation links remain accessible.';fallback.style.display='block'}
 </script><script>
   {

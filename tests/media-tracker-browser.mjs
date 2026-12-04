@@ -46,6 +46,15 @@ try{
   const searchModuleGate=new Promise(resolve=>{releaseSearchModule=resolve;});
   // Observe the real request signals to check deadline cleanup after a successful retry.
   await page.addInitScript(()=>{
+   window.globeClears=0;
+   for(const gl of [window.WebGLRenderingContext,window.WebGL2RenderingContext]){
+    if(!gl)continue;
+    const clear=gl.prototype.clear;
+    gl.prototype.clear=function(mask){
+     if(this.canvas.id==='earth')window.globeClears++;
+     return clear.call(this,mask);
+    };
+   }
    const nativeFetch=window.fetch;window.mediaRequestSignals=[];
    window.fetch=(input,options)=>{if(input==='./public-media-reports.json')window.mediaRequestSignals.push(options.signal);return nativeFetch(input,options);};
   });
@@ -793,6 +802,19 @@ try{
   assert.equal(await page.getByRole('navigation',{name:'Magazine sections',exact:true}).getByRole('link',{name:'Cover story',exact:true}).evaluate(el=>el===document.activeElement),true,'next Tab enters magazine section navigation');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false,'magazine arrival fits viewport');
   console.log((mobile?'Mobile touch':'Desktop keyboard')+' Evidence Board to Magazine heading arrival, ink focus outline and next-Tab section navigation passed.');
+  const earth=page.locator('#earth');
+  await page.waitForFunction(()=>document.getElementById('earth').getBoundingClientRect().bottom<0);
+  // Allow viewport notifications to settle before sampling actual WebGL clears.
+  const sampleDraws=()=>page.evaluate(async()=>{
+    for(let i=0;i<4;i++)await new Promise(requestAnimationFrame);
+    return window.globeClears;
+  });
+  const offscreenDraws=await sampleDraws();
+  assert.equal(await sampleDraws(),offscreenDraws,'magazine reading pauses offscreen Earth rendering');
+  await earth.scrollIntoViewIfNeeded();
+  await earth.press('ArrowRight');
+  await page.waitForFunction(before=>window.globeClears>before,offscreenDraws);
+  console.log((mobile?'Mobile':'Desktop')+' magazine scroll pauses WebGL drawing and returning to the globe resumes rendering.');
   const staticContext=await browser.newContext({javaScriptEnabled:false,viewport:mobile?{width:390,height:844}:{width:1360,height:900},isMobile:mobile,hasTouch:mobile});
   const staticPage=await staticContext.newPage();
   await staticPage.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort());
