@@ -872,6 +872,16 @@ try{
   await earth.press('ArrowRight');
   await page.waitForFunction(before=>window.globeClears>before,offscreenDraws);
   console.log((mobile?'Mobile':'Desktop')+' magazine scroll pauses WebGL drawing and returning to the globe resumes rendering.');
+  await earth.press('Home');
+  for(const chord of ['Control+=','Meta+-']){
+    await earth.press(chord);
+    assert.equal(await earth.getAttribute('data-user-zoom'),null,'browser shortcut leaves globe zoom alone');
+  }
+  const wheelAllowed=await earth.evaluate(canvas=>canvas.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,ctrlKey:true,deltaY:-100})));
+  assert.equal(wheelAllowed,true,'focused globe leaves browser zoom wheel event uncanceled');
+  await earth.press('=');
+  assert.equal(await earth.getAttribute('data-user-zoom'),'1','ordinary globe zoom still works');
+  console.log((mobile?'Mobile viewport':'Desktop')+' focused globe browser zoom shortcuts and ordinary globe zoom passed.');
   await page.route('**/three.module.js',route=>route.abort());
   await page.reload();
   await page.getByText('3D globe unavailable. Use the topic search below to explore investigations.',{exact:true}).waitFor();
