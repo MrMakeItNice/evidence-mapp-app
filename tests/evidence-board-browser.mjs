@@ -69,6 +69,21 @@ try {
     assert.equal(await skipPage.locator('#search').evaluate(el=>el===document.activeElement),true,'next Tab continues to search rather than header links');
     assert.equal(await skipPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     console.log('PASS: '+(mobile?'320px mobile viewport':'Desktop')+' first-Tab search skip reveals a 44px link, focuses visible archive heading and continues to search with JavaScript '+(javaScriptEnabled?'enabled':'disabled')+'.');
+    const archiveRegion=skipPage.getByRole('search',{name:'Case archive',exact:true});
+    assert.equal(await archiveRegion.count(),1,'native archive search is discoverable as a named landmark');
+    const archiveInput=archiveRegion.getByRole('searchbox',{name:'Search cases',exact:true});
+    assert.equal(await archiveInput.count(),1);assert.equal(await archiveRegion.getByRole('combobox',{name:'Filter topic',exact:true}).count(),1);
+    const archiveUrl=skipPage.url(), readerBeforeSearch=await skipPage.locator('#detail').innerHTML();
+    if(javaScriptEnabled){
+      await archiveInput.fill('no-match-landmark-fixture');
+      assert.equal(await skipPage.locator('#resultCount').textContent(),'0 matches');
+      assert.equal(await archiveInput.evaluate(el=>el===document.activeElement),true);
+    }
+    await archiveInput.press('Enter');assert.equal(skipPage.url(),archiveUrl,'search region does not introduce form submission/navigation');
+    assert.equal(await skipPage.locator('#detail').innerHTML(),readerBeforeSearch,'search retains the reader');
+    if(javaScriptEnabled){await archiveInput.fill('');assert.equal(await skipPage.locator('#caseList [data-case]').count(),cases.length);}
+    assert.equal(await archiveInput.evaluate(el=>el===document.activeElement),true);
+    console.log('PASS: '+(mobile?'320px':'Desktop')+' native Case archive search landmark exposes named search/topic controls, preserves focus/reader/URL on Enter with JavaScript '+(javaScriptEnabled?'enabled (filter/clear verified)':'disabled')+'.');
     // Header anchors keep native navigation and generous hit areas, including without scripts.
     await skipPage.goto('about:blank');await skipPage.goto('https://board.example/paper-trails.html');
     const nav=skipPage.getByRole('navigation',{name:'Main navigation',exact:true});
