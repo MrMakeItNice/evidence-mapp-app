@@ -611,17 +611,15 @@ try{
     // Exercise the real visibility-return handler after a simulated 16-minute absence.
     await page.evaluate(offset=>{const original=Date.now;try{Date.now=()=>original()+offset;document.dispatchEvent(new Event('visibilitychange'));}finally{Date.now=original;}},refreshOffset+=16*60*1000);
   };
-  const coverageSummary=page.locator('#media-coverage-details summary');
-  await coverageSummary.focus();
-  if(!await coverageSummary.evaluate(el=>el.parentElement.open))await coverageSummary.press('Enter');
+  await summary.focus();
+  assert.equal(await disclosure.evaluate(el=>el.open),true,'coverage notes are expanded before refresh');
   const beforeCoverageRefresh=feedRequests;
   await returnToVisiblePage();
   await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
   assert.equal(feedRequests,beforeCoverageRefresh+1);
   assert.equal(await page.evaluate(()=>document.activeElement.id),'media-refresh','refresh retains a nearby keyboard position when coverage notes disappear');
   await page.keyboard.press('Tab');
-  assert.equal(await coverageSummary.evaluate(el=>el===document.activeElement&&el.parentElement.open),true,'one Tab returns to the expanded notes');
-  await coverageSummary.press('Enter');
+  assert.equal(await summary.evaluate(el=>el===document.activeElement&&el.parentElement.open),true,'one Tab returns to the expanded notes');
   console.log((mobile?'Mobile viewport':'Desktop')+' keyboard return to expanded coverage notes after background refresh passed.');
   const searchHasFocus=()=>page.locator('#media-query').evaluate(el=>el===document.activeElement);
   for(const target of [storyActions.nth(0),cluster]){
