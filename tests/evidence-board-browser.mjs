@@ -124,6 +124,30 @@ try {
       }finally{caseBatch=originalBatch;}
       console.log('PASS: '+(mobile?'320px tap':'Desktop Enter')+' mixed-direction case titles use first-strong direction in list and reader, preserve exact text/source/route, English metadata and Escape return focus.');
     }
+    if(javaScriptEnabled){
+      const originalBatch=caseBatch,originalSourceTitle=references[0].title;
+      const connectedTitle='Connected '+ 'UnbrokenCase'.repeat(25),sharedTitle='Shared '+ 'UnbrokenRecord'.repeat(25);
+      caseBatch=[cases[0],{id:'2',title:connectedTitle}];
+      references[0].title=sharedTitle;
+      references.push({case_id:'2',source_id:204,title:sharedTitle,url:references[0].url});
+      try{
+        await skipPage.goto('https://board.example/paper-trails.html#case-1');
+        const related=skipPage.locator('#connectionMap [data-related="2"]');
+        await related.waitFor();
+        assert.equal(await related.locator('strong').textContent(),connectedTitle);
+        assert.equal(await related.locator('small').textContent(),'Shared record: '+sharedTitle);
+        for(const part of ['strong','small'])assert.ok(await related.locator(part).evaluate(el=>el.scrollWidth<=el.clientWidth+1),'related '+part+' wraps without internal overflow');
+        assert.ok(await related.evaluate(el=>{const r=el.getBoundingClientRect(),p=document.getElementById('detail').getBoundingClientRect();return r.left>=p.left&&r.right<=p.right&&r.height>=44;}),'related navigation stays inside reader with a touch target');
+        assert.equal(await skipPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+        if(mobile)await related.tap();else await related.press('Enter');
+        assert.equal(await skipPage.locator('#detail h2').textContent(),connectedTitle);
+        assert.equal(skipPage.url(),'https://board.example/paper-trails.html#case-2');
+        assert.equal(await skipPage.locator('#detail .source a').last().getAttribute('href'),references[0].url);
+        await skipPage.keyboard.press('Escape');
+        assert.equal(await skipPage.locator('#caseList [data-case="2"]').evaluate(el=>el===document.activeElement),true);
+        console.log('PASS: '+(mobile?'320px tap':'Desktop Enter')+' related-case long title and shared-record label wrap inside the reader, preserve exact text/source and navigate to the correct case with Escape return focus.');
+      }finally{caseBatch=originalBatch;references[0].title=originalSourceTitle;references.pop();}
+    }
     // Header anchors keep native navigation and generous hit areas, including without scripts.
     await skipPage.goto('about:blank');await skipPage.goto('https://board.example/paper-trails.html');
     const nav=skipPage.getByRole('navigation',{name:'Main navigation',exact:true});
