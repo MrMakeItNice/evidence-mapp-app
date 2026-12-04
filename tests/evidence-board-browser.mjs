@@ -162,6 +162,24 @@ try {
         console.log('PASS: '+(mobile?'320px tap':'Desktop Enter')+' related-case long title and shared-record label wrap inside the reader, preserve exact text/source and navigate to the correct case with Escape return focus.');
       }finally{caseBatch=originalBatch;references[0].title=originalSourceTitle;references.pop();}
     }
+    const financialCase=skipPage.getByRole('link',{name:'Open the related Epstein case file'});
+    assert.equal(await financialCase.count(),0,'a case outside the loaded archive has no active link');
+    assert.ok(await skipPage.locator('#money-epstein a[href^="https://"]').isVisible());
+    if(javaScriptEnabled){
+      const originalBatch=caseBatch;
+      try{
+        caseBatch=[{id:100,title:'Financial case fixture'}];
+        await skipPage.goto('about:blank');
+        await skipPage.goto('https://board.example/paper-trails.html');
+        await financialCase.waitFor();
+        if(mobile)await financialCase.tap();else await financialCase.press('Enter');
+        await skipPage.waitForURL('**/paper-trails.html#case-100');
+        const reader=skipPage.getByRole('region',{name:'Financial case fixture',exact:true});
+        await reader.waitFor();
+        assert.equal(await reader.evaluate(el=>el===document.activeElement),true);
+        console.log('PASS: '+(mobile?'320px tap':'Desktop Enter')+' opens the published financial case and focuses its reader.');
+      }finally{caseBatch=originalBatch;}
+    }
     // Header anchors keep native navigation and generous hit areas, including without scripts.
     await skipPage.goto('about:blank');await skipPage.goto('https://board.example/paper-trails.html');
     const nav=skipPage.getByRole('navigation',{name:'Main navigation',exact:true});
