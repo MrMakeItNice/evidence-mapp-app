@@ -822,6 +822,13 @@ try{
     assert.equal(await page.locator(selector).isVisible(),false,'unavailable globe hides '+selector);
   }
   const exploreFallback=page.locator('.globe-cta');
+  const statusBox=await page.locator('#globe-status').boundingBox();
+  const exploreBox=await exploreFallback.boundingBox();
+  assert.ok(statusBox.width>0 && statusBox.height>0);
+  const horizontalGap=Math.max(statusBox.x-exploreBox.x-exploreBox.width,exploreBox.x-statusBox.x-statusBox.width);
+  const verticalGap=Math.max(statusBox.y-exploreBox.y-exploreBox.height,exploreBox.y-statusBox.y-statusBox.height);
+  assert.ok(Math.max(horizontalGap,verticalGap)>=7,'globe status and Explore link have readable separation');
+  assert.ok(statusBox.x>=0 && statusBox.x+statusBox.width<=page.viewportSize().width+1);
   await exploreFallback.focus();
   await page.keyboard.press('Tab');
   assert.equal(await page.locator('#globe-explore-query').evaluate(el=>el===document.activeElement),true,'Tab skips unavailable globe controls and reaches topic search');
