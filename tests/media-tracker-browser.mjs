@@ -439,9 +439,10 @@ try{
   assert.equal(await page.locator('#media-results a').filter({hasText:'Attribution / content-use source'}).count(),3);
   assert.equal(await page.locator('#media-detail a').filter({hasText:'Inspect publication date/time source'}).getAttribute('href'),fixtureURL+'/rss?edition=local#entry');
   assert.match(await page.locator('#media-detail').textContent(),/Separate publication date\/time citation not supplied/);
-  const articleName='Original article — Fixture outlet A · example.invalid (new tab)';
+  const articleLabel='Original article — Fixture outlet A · example.invalid (new tab)';
+  const articleName=articleLabel+' — Synthetic water story a';
   assert.equal(await page.locator('#media-detail').getByRole('link',{name:articleName,exact:true}).count(),1,'preview retains purpose/outlet and exposes the destination host');
-  assert.deepEqual(await page.locator('#media-results a').filter({hasText:articleName}).evaluateAll(els=>els.map(el=>el.getAttribute('href'))),['a','c'].map(id=>fixtureURL+'/'+id),'same-outlet results retain their labels and distinct destinations');
+  assert.deepEqual(await page.locator('#media-results a').filter({hasText:articleLabel}).evaluateAll(els=>els.map(el=>el.getAttribute('href'))),['a','c'].map(id=>fixtureURL+'/'+id),'same-outlet results retain their labels and distinct destinations');
   const rightsName='Attribution / content-use source · rights.documentation.public-source.example.invalid (new tab)';
   assert.equal(await page.locator('#media-detail').getByRole('link',{name:rightsName,exact:true}).count(),2,'attribution host comes from its own URL, not article host or outlet');
   assert.equal(await page.locator('#media-detail').getByRole('link',{name:'Inspect publication date/time source · example.invalid (new tab)',exact:true}).getAttribute('href'),fixtureURL+'/rss?edition=local#entry','full query/fragment retained in destination');
@@ -457,6 +458,11 @@ try{
   const sourceResults=page.locator('#media-results-panel');
   const sourceResultsWasOpen=await sourceResults.evaluate(el=>el.open);
   if(!sourceResultsWasOpen)await sourceResults.locator('summary').click();
+  for(const id of ['a','c']){
+    const name=articleLabel+' — Synthetic water story '+id;
+    const storyLink=sourceResults.getByRole('link',{name,exact:true});
+    assert.equal(await storyLink.getAttribute('href'),fixtureURL+'/'+id,'same-outlet sources can be selected by story headline');
+  }
   const correctionURL=fixtureURL+'/correction?edition=local#notice',correctionName='Correction source — Fixture outlet A · example.invalid (new tab)';
   for(const target of ['#media-results','#media-detail']){
     const corrections=page.locator(target).getByRole('link',{name:correctionName,exact:true});

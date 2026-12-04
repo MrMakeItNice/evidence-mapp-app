@@ -58,7 +58,9 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     const loc=locFor(r);
     node.append(make('p',loc?((mode()==='event'?'Event':'Publication')+' location: '+loc.label+' — '+loc.basis):'No sourced location in this map mode; no pin.'));
     if(full&&loc)node.append(link(loc.source_url,'Inspect location evidence (new tab)'),make('p','Displayed point: '+loc.lat+', '+loc.lon));
-    node.append(link(r.original_url,'Original article — '+r.outlet+' (new tab)'),make('p',r.verification_label));
+    const originalLink=link(r.original_url,'Original article — '+r.outlet+' (new tab)');
+    originalLink.setAttribute('aria-label',originalLink.textContent+' — '+heading.textContent);
+    node.append(originalLink,make('p',r.verification_label));
     if(r.correction_url)node.append(link(r.correction_url,'Correction source — '+r.outlet+' (new tab)'));
     if(full){if(r.publication_time_source_url)node.append(link(r.publication_time_source_url,'Inspect publication date/time source (new tab)'));else node.append(make('p','Separate publication date/time citation not supplied.'));}
     else {
