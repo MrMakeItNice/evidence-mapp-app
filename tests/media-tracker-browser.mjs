@@ -16,6 +16,28 @@ for(const invalid of ['http://example.invalid/feed','https://user:pass@example.i
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try{
  for(const mobile of [false,true]){
+  const readerContext = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: mobile ? {width: 390, height: 844} : {width: 1360, height: 900},
+    isMobile: mobile,
+    hasTouch: mobile
+  });
+  const reader = await readerContext.newPage();
+  await reader.route('**/*', route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
+  for (const [name, destination, title] of [
+    ['EVIDENCE ◇ ATLAS', '/index.html', 'Evidence Atlas — Follow the Evidence'],
+    ['Globe', '/index.html', 'Evidence Atlas — Follow the Evidence'],
+    ['Workspace', '/workspace.html?workspace=1', 'Evidence Atlas — Investigation Workspace']
+  ]) {
+    await reader.goto(base + '/investigation-reader.html');
+    const link = reader.getByRole('banner').getByRole('link', {name, exact: true});
+    if (mobile) await link.tap();
+    else await link.press('Enter');
+    assert.equal(reader.url(), base + destination, name + ' opens its destination directly');
+    assert.equal(await reader.title(), title);
+  }
+  await readerContext.close();
+  console.log((mobile ? 'Mobile touch' : 'Desktop keyboard') + ' magazine header navigation passed with JavaScript disabled.');
   const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1}:{viewport:{width:1360,height:900}});
   const page=await context.newPage();let unavailable=false,invalid=false,stale=false;
   await page.route('**/*',async route=>{
