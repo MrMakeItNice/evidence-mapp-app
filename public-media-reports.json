@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "public_media_reports",
-  "checked_at": "2026-12-04T01:59:34Z",
-  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim.",
+  "checked_at": "2026-12-04T13:59:21.957Z",
+  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 morning: six additional individually reviewed original links; Phys.org, Border Lens and UNDP pages retrieved via Exa. All date-only because exact publication hours or timezones were not established on original pages. Some reports describe earlier developments; research and project estimates are attributed, not independently audited. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim.",
   "reports": [
     {
       "id": "malabon-mangroves-20261130",
@@ -1052,6 +1052,126 @@
       "topics": [
         "water reuse",
         "policy"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "nz-hihi-forest-study-20261204",
+      "original_url": "https://phys.org/news/2026-12-endangered-birds-nature-boosts-decades.html",
+      "outlet": "Phys.org",
+      "headline_original": "Endangered birds thrive as nature boosts decades-long New Zealand reforestation project",
+      "language": "en",
+      "attribution_url": "https://phys.org/news/2026-12-endangered-birds-nature-boosts-decades.html",
+      "author": "University of Sheffield",
+      "published_date_reported": "2026-12-04",
+      "publication_time_source_url": "https://phys.org/news/2026-12-endangered-birds-nature-boosts-decades.html",
+      "tone": "positive",
+      "tone_rationale": "University research coverage reports better nesting productivity in taller restored forest; observational association and long-term volunteer planting, not an overnight change.",
+      "topics": [
+        "New Zealand",
+        "restoration",
+        "ecology"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "meghalaya-watershed-restoration-20261204",
+      "original_url": "https://www.borderlens.com/2026/12/04/from-rain-drenched-to-water-smart-how-2500-meghalaya-farmers-built-a-green-shield-against-el-nino/",
+      "outlet": "Border Lens",
+      "headline_original": "From Rain-Drenched to Water-Smart: How 2,500 Meghalaya Farmers Built a Green Shield Against El Niño",
+      "language": "en",
+      "attribution_url": "https://www.borderlens.com/2026/12/04/from-rain-drenched-to-water-smart-how-2500-meghalaya-farmers-built-a-green-shield-against-el-nino/",
+      "author": "Rilinda Manih",
+      "published_date_reported": "2026-12-04",
+      "publication_time_source_url": "https://www.borderlens.com/2026/12/04/from-rain-drenched-to-water-smart-how-2500-meghalaya-farmers-built-a-green-shield-against-el-nino/",
+      "tone": "positive",
+      "tone_rationale": "Local feature attributes tree planting and water conservation structures to a multi-year project; tree survival and water outcomes not independently audited.",
+      "topics": [
+        "India",
+        "water",
+        "agroforestry"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "eswatini-mbuluzi-restoration-20261204",
+      "original_url": "https://www.undp.org/eswatini/news/undp-regional-biofin-team-visits-mbuluzi-river-basin",
+      "outlet": "UNDP Eswatini",
+      "headline_original": "UNDP Regional BIOFIN Team Visits Mbuluzi River Basin",
+      "language": "en",
+      "attribution_url": "https://www.undp.org/eswatini/news/undp-regional-biofin-team-visits-mbuluzi-river-basin",
+      "published_date_reported": "2026-12-04",
+      "publication_time_source_url": "https://www.undp.org/eswatini/news/undp-regional-biofin-team-visits-mbuluzi-river-basin",
+      "tone": "positive",
+      "tone_rationale": "Project partner reports community-led restoration progress at sites visited before December 2; long-term ecological outcomes remain unmeasured.",
+      "topics": [
+        "Eswatini",
+        "restoration",
+        "water"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "tanzania-dawasa-expansion-20261204",
+      "original_url": "https://thechanzo.com/2026/12/04/dawasa-seeks-sh4-2-trillion-for-water-expansion-as-ministers-demand-action-on-losses/",
+      "outlet": "The Chanzo",
+      "headline_original": "DAWASA Seeks Sh4.2 Trillion for Water Expansion as Ministers Demand Action on Losses",
+      "language": "en",
+      "attribution_url": "https://thechanzo.com/2026/12/04/dawasa-seeks-sh4-2-trillion-for-water-expansion-as-ministers-demand-action-on-losses/",
+      "author": "The Chanzo Reporter",
+      "publisher_country": "Tanzania",
+      "published_date_reported": "2026-12-04",
+      "publication_time_source_url": "https://thechanzo.com/2026/12/04/dawasa-seeks-sh4-2-trillion-for-water-expansion-as-ministers-demand-action-on-losses/",
+      "tone": "mixed",
+      "tone_rationale": "Local reporting attributes a water supply shortfall and proposed expansion and loss reduction to utility officials; funding and delivery are not confirmed.",
+      "topics": [
+        "Tanzania",
+        "water",
+        "infrastructure"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "st-lucia-restoration-worker-death-20261204",
+      "original_url": "https://iol.co.za/news/south-africa/kwazulu-natal/2026-12-04-worker-dies-after-dredging-machine-capsizes-at-st-lucia-estuary/",
+      "outlet": "IOL",
+      "headline_original": "Worker dies after dredging machine capsizes at St Lucia Estuary",
+      "language": "en",
+      "attribution_url": "https://iol.co.za/news/south-africa/kwazulu-natal/2026-12-04-worker-dies-after-dredging-machine-capsizes-at-st-lucia-estuary/",
+      "author": "Zainul Dawood",
+      "publisher_country": "South Africa",
+      "published_date_reported": "2026-12-04",
+      "publication_time_source_url": "https://iol.co.za/news/south-africa/kwazulu-natal/2026-12-04-worker-dies-after-dredging-machine-capsizes-at-st-lucia-estuary/",
+      "tone": "negative",
+      "tone_rationale": "Regional reporting cites the wetland park authority on a fatal workplace accident; cause is under investigation.",
+      "topics": [
+        "South Africa",
+        "worker safety",
+        "restoration"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "oecd-economic-outlook-20261204",
+      "original_url": "https://www.oecd.org/en/about/news/press-releases/2026/12/oecd-economic-outlook-growth-holds-but-buffers-are-wearing-thin.html",
+      "outlet": "OECD",
+      "headline_original": "OECD Economic Outlook: Growth holds, but buffers are wearing thin",
+      "language": "en",
+      "attribution_url": "https://www.oecd.org/en/about/news/press-releases/2026/12/oecd-economic-outlook-growth-holds-but-buffers-are-wearing-thin.html",
+      "published_date_reported": "2026-12-04",
+      "publication_time_source_url": "https://www.oecd.org/en/about/news/press-releases/2026/12/oecd-economic-outlook-growth-holds-but-buffers-are-wearing-thin.html",
+      "tone": "mixed",
+      "tone_rationale": "Institutional forecast raises growth expectations while warning about inflation and depleted buffers; forecasts are not realized outcomes.",
+      "topics": [
+        "economy",
+        "inflation",
+        "forecast"
       ],
       "publication_status": "published",
       "editorial_status": "cleared_for_public_index"
