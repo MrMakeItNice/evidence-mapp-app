@@ -840,8 +840,11 @@ try{
     assert.equal(await page.locator(selector).isVisible(),false,'unavailable globe hides '+selector);
   }
   const exploreFallback=page.locator('.globe-cta');
-  const statusBox=await page.locator('#globe-status').boundingBox();
-  const exploreBox=await exploreFallback.boundingBox();
+  // Sample both viewport-relative rectangles together while reload may restore scroll.
+  const [statusBox,exploreBox]=await page.evaluate(()=>[
+    document.getElementById('globe-status').getBoundingClientRect().toJSON(),
+    document.querySelector('.globe-cta').getBoundingClientRect().toJSON()
+  ]);
   assert.ok(statusBox.width>0 && statusBox.height>0);
   const horizontalGap=Math.max(statusBox.x-exploreBox.x-exploreBox.width,exploreBox.x-statusBox.x-statusBox.width);
   const verticalGap=Math.max(statusBox.y-exploreBox.y-exploreBox.height,exploreBox.y-statusBox.y-statusBox.height);
