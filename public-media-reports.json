@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "public_media_reports",
-  "checked_at": "2026-12-03T14:05:24Z",
-  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim.",
+  "checked_at": "2026-12-04T01:59:34Z",
+  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim.",
   "reports": [
     {
       "id": "malabon-mangroves-20261130",
@@ -954,6 +954,104 @@
         "diplomacy",
         "OSCE",
         "Ukraine"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "nfwf-long-island-sound-grants-20261203",
+      "original_url": "https://www.nfwf.org/media-center/press-releases/nfwf-announces-11-8-million-grants-through-long-island-sound-futures",
+      "outlet": "National Fish and Wildlife Foundation",
+      "headline_original": "NFWF Announces $11.8 Million in Grants through Long Island Sound Futures Fund",
+      "language": "en",
+      "attribution_url": "https://www.nfwf.org/media-center/press-releases/nfwf-announces-11-8-million-grants-through-long-island-sound-futures",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-03",
+      "publication_time_source_url": "https://www.nfwf.org/media-center/press-releases/nfwf-announces-11-8-million-grants-through-long-island-sound-futures",
+      "tone": "positive",
+      "tone_rationale": "Foundation announcement reports 28 conservation grants; the intended habitat improvements and cleanup results have not yet been measured.",
+      "topics": [
+        "conservation",
+        "water",
+        "grants"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "bnl-heavy-ion-beams-20261203",
+      "original_url": "https://www.bnl.gov/newsroom/news.php?a=123247",
+      "outlet": "Brookhaven National Laboratory",
+      "headline_original": "Breaking the Intensity Barrier for Heavy-Ion Beams",
+      "language": "en",
+      "attribution_url": "https://www.bnl.gov/newsroom/news.php?a=123247",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-03",
+      "publication_time_source_url": "https://www.bnl.gov/newsroom/news.php?a=123247",
+      "tone": "positive",
+      "tone_rationale": "Laboratory reports experimental improvement in heavy-ion beam currents; future accelerator and medical uses remain prospective.",
+      "topics": [
+        "physics",
+        "research"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "mdanderson-bone-implant-research-20261203",
+      "original_url": "https://www.mdanderson.org/newsroom/bone-forming-cells-may-improve-healing-around-implants-to-repair-bone-defects.h00-159860868.html",
+      "outlet": "UT MD Anderson",
+      "headline_original": "Bone-forming cells may improve healing around implants to repair bone defects",
+      "language": "en",
+      "attribution_url": "https://www.mdanderson.org/newsroom/bone-forming-cells-may-improve-healing-around-implants-to-repair-bone-defects.h00-159860868.html",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-03",
+      "publication_time_source_url": "https://www.mdanderson.org/newsroom/bone-forming-cells-may-improve-healing-around-implants-to-repair-bone-defects.h00-159860868.html",
+      "tone": "positive",
+      "tone_rationale": "Institutional release describes reduced inflammatory response in preclinical implant models; human clinical benefit is not established.",
+      "topics": [
+        "regenerative medicine",
+        "research"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "paho-guatemala-dry-corridor-20261203",
+      "original_url": "https://www.paho.org/es/noticias/3-12-2026-guatemala-presenta-avances-salud-comunitaria-al-cierre-programa-conjunto",
+      "outlet": "PAHO/WHO",
+      "headline_original": "Guatemala presenta los avances en salud comunitaria al cierre del Programa Conjunto del Corredor Seco",
+      "language": "es",
+      "attribution_url": "https://www.paho.org/es/noticias/3-12-2026-guatemala-presenta-avances-salud-comunitaria-al-cierre-programa-conjunto",
+      "published_date_reported": "2026-12-03",
+      "publication_time_source_url": "https://www.paho.org/es/noticias/3-12-2026-guatemala-presenta-avances-salud-comunitaria-al-cierre-programa-conjunto",
+      "tone": "positive",
+      "tone_rationale": "Program partner reports water and health improvements including fog and rainwater collection; results presented December 1 and not independently audited.",
+      "topics": [
+        "water",
+        "community health",
+        "Guatemala"
+      ],
+      "headline_translated": "Guatemala presents community health progress at the conclusion of the Dry Corridor Joint Programme",
+      "translation_attribution": "AI-assisted translation by Evidence Atlas",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "idra-water-reuse-policy-20261203",
+      "original_url": "https://idrawater.org/news/from-12-to-50-global-initiative-calls-on-governments-to-double-down-on-water-reuse-and-make-circular-water-a-national-priority-by-2045/",
+      "outlet": "International Desalination and Reuse Association",
+      "headline_original": "From 12% to 50%: Global Initiative Calls on Governments to Double Down on Water Reuse and Make Circular Water a National Priority by 2045",
+      "language": "en",
+      "attribution_url": "https://idrawater.org/news/from-12-to-50-global-initiative-calls-on-governments-to-double-down-on-water-reuse-and-make-circular-water-a-national-priority-by-2045/",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-03",
+      "publication_time_source_url": "https://idrawater.org/news/from-12-to-50-global-initiative-calls-on-governments-to-double-down-on-water-reuse-and-make-circular-water-a-national-priority-by-2045/",
+      "tone": "neutral",
+      "tone_rationale": "Industry initiative releases a policy brief advocating expansion of water reuse; its target is aspirational, not an achieved outcome.",
+      "topics": [
+        "water reuse",
+        "policy"
       ],
       "publication_status": "published",
       "editorial_status": "cleared_for_public_index"
