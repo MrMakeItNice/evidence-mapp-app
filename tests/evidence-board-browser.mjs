@@ -64,29 +64,39 @@ try {
     assert.equal(await skipPage.locator('#archive-search-title').evaluate(el=>el===document.activeElement),true,'native anchor transfers focus to archive heading');
     assert.ok(await skipPage.locator('#archive-search-title').evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}));
     await skipPage.keyboard.press('Tab');
-    await skipPage.waitForFunction(()=>document.activeElement===document.getElementById('search'));
-    assert.equal(await skipPage.getByRole('heading',{name:'Case not found',exact:true}).count(),0,'archive shortcut must not enter case routing');
-    assert.equal(await skipPage.locator('#detail h2').textContent(),'Choose an investigation','shortcut preserves the initial reader');
-    assert.equal(await skipPage.getByRole('region',{name:'Choose an investigation',exact:true}).count(),1);
-    assert.equal(await skipPage.locator('#search').evaluate(el=>el===document.activeElement),true,'next Tab continues to search rather than header links');
-    assert.equal(await skipPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
-    console.log('PASS: '+(mobile?'320px mobile viewport':'Desktop')+' first-Tab search skip reveals a 44px link, focuses visible archive heading and continues to search with JavaScript '+(javaScriptEnabled?'enabled':'disabled')+'.');
-    const archiveRegion=skipPage.getByRole('search',{name:'Case archive',exact:true});
-    assert.equal(await archiveRegion.count(),1,'native archive search is discoverable as a named landmark');
-    const archiveInput=archiveRegion.getByRole('searchbox',{name:'Search cases',exact:true});
-    assert.equal(await archiveInput.count(),1);assert.equal(await archiveRegion.getByRole('combobox',{name:'Filter topic',exact:true}).count(),1);
-    const archiveUrl=skipPage.url(), readerBeforeSearch=await skipPage.locator('#detail').innerHTML();
-    if(javaScriptEnabled){
+    if(!javaScriptEnabled){
+      const fallback=skipPage.getByRole('link',{name:'Browse financial trails and original records'});
+      assert.equal(await fallback.evaluate(el=>el===document.activeElement),true);
+      assert.equal(await skipPage.getByRole('searchbox').count(),0);
+      assert.equal(await skipPage.locator('#summary').isVisible(),false);
+      assert.equal(await skipPage.locator('#caseList').isVisible(),false);
+      if(mobile)await fallback.tap();else await fallback.press('Enter');
+      await skipPage.waitForURL('**/paper-trails.html#financial-trails');
+      assert.equal(await skipPage.getByRole('heading',{name:'Financial trails',exact:true}).isVisible(),true);
+      assert.ok(await skipPage.locator('#financial-trails a[href^="https://"]').count()>0);
+      console.log('PASS: '+(mobile?'320px tap':'Desktop Enter')+' reaches original financial records with scripting disabled.');
+    }else{
+      await skipPage.waitForFunction(()=>document.activeElement===document.getElementById('search'));
+      assert.equal(await skipPage.getByRole('heading',{name:'Case not found',exact:true}).count(),0,'archive shortcut must not enter case routing');
+      assert.equal(await skipPage.locator('#detail h2').textContent(),'Choose an investigation','shortcut preserves the initial reader');
+      assert.equal(await skipPage.getByRole('region',{name:'Choose an investigation',exact:true}).count(),1);
+      assert.equal(await skipPage.locator('#search').evaluate(el=>el===document.activeElement),true,'next Tab continues to search rather than header links');
+      assert.equal(await skipPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+      console.log('PASS: '+(mobile?'320px mobile viewport':'Desktop')+' first-Tab search skip reveals a 44px link, focuses visible archive heading and continues to search with JavaScript enabled.');
+      const archiveRegion=skipPage.getByRole('search',{name:'Case archive',exact:true});
+      assert.equal(await archiveRegion.count(),1,'native archive search is discoverable as a named landmark');
+      const archiveInput=archiveRegion.getByRole('searchbox',{name:'Search cases',exact:true});
+      assert.equal(await archiveInput.count(),1);assert.equal(await archiveRegion.getByRole('combobox',{name:'Filter topic',exact:true}).count(),1);
+      const archiveUrl=skipPage.url(), readerBeforeSearch=await skipPage.locator('#detail').innerHTML();
       await archiveInput.fill('no-match-landmark-fixture');
       assert.equal(await skipPage.locator('#resultCount').textContent(),'0 matches');
       assert.equal(await archiveInput.evaluate(el=>el===document.activeElement),true);
-    }
-    await archiveInput.press('Enter');assert.equal(skipPage.url(),archiveUrl,'search region does not introduce form submission/navigation');
-    assert.equal(await skipPage.locator('#detail').innerHTML(),readerBeforeSearch,'search retains the reader');
-    if(javaScriptEnabled){await archiveInput.fill('');assert.equal(await skipPage.locator('#caseList [data-case]').count(),cases.length);}
-    assert.equal(await archiveInput.evaluate(el=>el===document.activeElement),true);
-    console.log('PASS: '+(mobile?'320px':'Desktop')+' native Case archive search landmark exposes named search/topic controls, preserves focus/reader/URL on Enter with JavaScript '+(javaScriptEnabled?'enabled (filter/clear verified)':'disabled')+'.');
-    if(javaScriptEnabled){
+      await archiveInput.press('Enter');assert.equal(skipPage.url(),archiveUrl,'search region does not introduce form submission/navigation');
+      assert.equal(await skipPage.locator('#detail').innerHTML(),readerBeforeSearch,'search retains the reader');
+      await archiveInput.fill('');
+      assert.equal(await skipPage.locator('#caseList [data-case]').count(),cases.length);
+      assert.equal(await archiveInput.evaluate(el=>el===document.activeElement),true);
+      console.log('PASS: '+(mobile?'320px':'Desktop')+' native Case archive search landmark exposes named search/topic controls, preserves focus/reader/URL on Enter with JavaScript enabled (filter and clear verified).');
       const longCase=skipPage.locator('#caseList [data-case="1"]'), longTitle=longCase.locator('strong');
       assert.equal(await longTitle.textContent(),cases[0].title);
       assert.ok(await longTitle.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'full unbroken title fits inside case card');
