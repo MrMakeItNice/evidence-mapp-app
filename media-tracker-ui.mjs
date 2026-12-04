@@ -106,7 +106,7 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     daySearch.hidden=true;
     if(!feed){coverage.textContent='';coverageDetails.hidden=true;view=null;for(const row of tallies)row.querySelector('strong').textContent='—';$('media-result-total').textContent='';viewHandler(null,mode());return;}
     view=selectMedia(feed,{query:submitted,country:country.value,language:language.value,outlet:outlet.value,mode:mode()==='event'?'event':'publisher',allDates:browseAll,now:now()});
-    if(!view.searching && !view.reports.length && feed.reports.some(r=>!r.published_at && r.published_date_reported===view.day)){
+    if(!view.searching && feed.reports.some(r=>!r.published_at && r.published_date_reported===view.day)){
       daySearch.textContent='Search reports dated '+view.day;
       daySearch.hidden=false;
     }

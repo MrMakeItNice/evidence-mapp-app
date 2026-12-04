@@ -42,6 +42,7 @@ try{
   const page=await context.newPage();
   await page.clock.setFixedTime(new Date(date)); // Keep native timers running across both viewport passes.
   let unavailable=false,invalid=false,stale=false,older=false,empty=false,replacementFeed=false,bidiFixture=false,fallbackLanguage='',feedRequests=0;
+  let timedPublication='2000-01-01T12:00:00Z';
   let holdSearchModule=true,releaseSearchModule;
   const searchModuleGate=new Promise(resolve=>{releaseSearchModule=resolve;});
   // Observe the real request signals to check deadline cleanup after a successful retry.
@@ -64,7 +65,7 @@ try{
     if(url===base+'/public-media-reports.json'){
       feedRequests++;
       if(stallMode)return route.continue();
-      const exported=bidiFixture?{...feed,reports:[story('bidi',{language:'ar',headline_original:'(2026) عنوان تجريبي C++',headline_translated:'(2026) Synthetic C++ headline',translation_attribution:'Synthetic test translation'})]}:replacementFeed?{...feed,reports:[story('replacement',{language:'pt',publisher_country:'Other country',outlet:'Other outlet'})]}:fallbackLanguage?{...feed,reports:[story('language-fixture',{language:fallbackLanguage})]}:empty?{...feed,reports:[]}:older?{...feed,reports:feed.reports.map(r=>({...r,published_at:r.published_at?'2000-01-01T12:00:00Z':null,published_date_reported:r.published_at?null:'2026-12-02'}))}:invalid?{...feed,reports:[...feed.reports,story('d',{editorial_status:'pending',headline_original:'Private fixture never visible'})]}:stale?{...feed,checked_at:'2000-01-01T00:00:00Z'}:feed;
+      const exported=bidiFixture?{...feed,reports:[story('bidi',{language:'ar',headline_original:'(2026) عنوان تجريبي C++',headline_translated:'(2026) Synthetic C++ headline',translation_attribution:'Synthetic test translation'})]}:replacementFeed?{...feed,reports:[story('replacement',{language:'pt',publisher_country:'Other country',outlet:'Other outlet'})]}:fallbackLanguage?{...feed,reports:[story('language-fixture',{language:fallbackLanguage})]}:empty?{...feed,reports:[]}:older?{...feed,reports:feed.reports.map(r=>({...r,published_at:r.published_at?timedPublication:null,published_date_reported:r.published_at?null:'2026-12-02'}))}:invalid?{...feed,reports:[...feed.reports,story('d',{editorial_status:'pending',headline_original:'Private fixture never visible'})]}:stale?{...feed,checked_at:'2000-01-01T00:00:00Z'}:feed;
       return route.fulfill({status:unavailable?503:200,contentType:'application/json',body:JSON.stringify(exported)});
     }
     if(url.includes('cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js'))return route.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:readFileSync('node_modules/three/build/three.module.js','utf8')});
@@ -729,6 +730,18 @@ try{
   await page.locator('#media-refresh').click();await page.locator('#media-status').filter({hasText:'All indexed dates · 4 indexed reports'}).waitFor();
   await page.locator('#media-clear').click();await page.locator('#media-status').filter({hasText:'Today:'}).waitFor();
   assert.match(await page.locator('#media-status').textContent(),/0 indexed reports/);assert.equal(await recover.isVisible(),true);
+  timedPublication=date;
+  await page.locator('#media-refresh').click();
+  await page.locator('#media-status').filter({hasText:'Today: 2026-12-02 (Pacific) · 3 indexed reports'}).waitFor();
+  assert.equal(await page.locator('#media-results article').count(),3,'Pacific daily totals exclude date-only records');
+  const beforeMixedSearch=feedRequests;
+  if(mobile)await daySearch.tap();else await daySearch.press('Enter');
+  await page.locator('#media-status').filter({hasText:'4 indexed reports'}).waitFor();
+  assert.match(await page.locator('#media-status').textContent(),/1 publisher-date-only/);
+  assert.equal(await page.locator('#media-results article').count(),4);
+  assert.equal(feedRequests,beforeMixedSearch,'the date shortcut uses the loaded index');
+  await page.locator('#media-clear').click();
+  console.log((mobile?'Mobile touch':'Desktop keyboard')+' mixed-date shortcut includes publisher-date-only reports while Today counts only timestamped records.');
   empty=true;await page.locator('#media-refresh').click();await page.locator('#media-status').filter({hasText:'0 indexed reports'}).waitFor();
   assert.equal(await daySearch.count(),0,'empty feed hides publisher-date search');
   assert.equal(await recover.count(),0,'no recovery promise for a genuinely empty index');
