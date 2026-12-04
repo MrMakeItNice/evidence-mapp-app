@@ -815,6 +815,19 @@ try{
   await earth.press('ArrowRight');
   await page.waitForFunction(before=>window.globeClears>before,offscreenDraws);
   console.log((mobile?'Mobile':'Desktop')+' magazine scroll pauses WebGL drawing and returning to the globe resumes rendering.');
+  await page.route('**/three.module.js',route=>route.abort());
+  await page.reload();
+  await page.getByText('3D globe unavailable. Use the topic search below to explore investigations.',{exact:true}).waitFor();
+  for(const selector of ['#earth','.globe-tools','.globe-hint']){
+    assert.equal(await page.locator(selector).isVisible(),false,'unavailable globe hides '+selector);
+  }
+  const exploreFallback=page.locator('.globe-cta');
+  await exploreFallback.focus();
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('#globe-explore-query').evaluate(el=>el===document.activeElement),true,'Tab skips unavailable globe controls and reaches topic search');
+  if(mobile)await exploreFallback.tap();else await exploreFallback.press('Enter');
+  await page.waitForURL(url=>url.hash==='#explore');
+  console.log((mobile?'Mobile':'Desktop')+' globe load failure hides inactive controls and leaves topic search and Explore navigation available.');
   const staticContext=await browser.newContext({javaScriptEnabled:false,viewport:mobile?{width:390,height:844}:{width:1360,height:900},isMobile:mobile,hasTouch:mobile});
   const staticPage=await staticContext.newPage();
   await staticPage.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort());

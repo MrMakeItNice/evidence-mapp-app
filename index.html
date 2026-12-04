@@ -21,6 +21,7 @@
 .globe-viewport{position:relative;width:100%;height:100%}
 .globe-viewport .fallback{inset:50% auto auto 50%;width:70%;max-width:470px;aspect-ratio:1;transform:translate(-50%,-50%)}
 .globe-canvas{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.globe-unavailable .globe-canvas,.globe-unavailable .globe-tools,.globe-unavailable .globe-hint,.globe-unavailable .geo-panel:empty{display:none}
 .globe-tools button{min-width:44px;min-height:44px;touch-action:manipulation}
 .globe-hint-touch{display:none}
 @media(pointer:coarse){.globe-hint-mouse{display:none}.globe-hint-touch{display:inline}}
@@ -706,7 +707,18 @@ try{
    }
   }).observe(canvas);
  }
-}catch(e){console.warn('Globe initialization failed',e);status.textContent='3D globe unavailable on this connection. Investigation links remain accessible.';fallback.style.display='block'}
+}catch(e){
+ console.warn('Globe initialization failed',e);
+ const area=fallback.closest('.globe-area');
+ const lostControl=area.querySelector('.globe-canvas:focus,.globe-tools :focus');
+ area.classList.add('globe-unavailable');
+ const geoPanel=document.getElementById('geo-panel');
+ if(geoPanel.textContent==='Tap to inspect. Drag to rotate. Pinch or scroll to zoom.')geoPanel.textContent='';
+ document.getElementById('globe-explore-help').textContent='Enter up to 160 characters to find research links.';
+ status.textContent='3D globe unavailable. Use the topic search below to explore investigations.';
+ fallback.style.display='block';
+ if(lostControl)area.querySelector('.globe-cta').focus();
+}
 </script><script>
   {
     const magazine = document.querySelector(".magazine");
