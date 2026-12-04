@@ -67,6 +67,7 @@ try {
     await skipPage.waitForFunction(()=>document.activeElement===document.getElementById('search'));
     assert.equal(await skipPage.getByRole('heading',{name:'Case not found',exact:true}).count(),0,'archive shortcut must not enter case routing');
     assert.equal(await skipPage.locator('#detail h2').textContent(),'Choose an investigation','shortcut preserves the initial reader');
+    assert.equal(await skipPage.getByRole('region',{name:'Choose an investigation',exact:true}).count(),1);
     assert.equal(await skipPage.locator('#search').evaluate(el=>el===document.activeElement),true,'next Tab continues to search rather than header links');
     assert.equal(await skipPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     console.log('PASS: '+(mobile?'320px mobile viewport':'Desktop')+' first-Tab search skip reveals a 44px link, focuses visible archive heading and continues to search with JavaScript '+(javaScriptEnabled?'enabled':'disabled')+'.');
@@ -92,6 +93,7 @@ try {
       if(mobile)await longCase.tap();else await longCase.press('Enter');
       const readerTitle=skipPage.locator('#detail h2');
       assert.equal(await readerTitle.textContent(),cases[0].title);
+      assert.equal(await skipPage.getByRole('region',{name:cases[0].title,exact:true}).evaluate(el=>el===document.activeElement),true);
       assert.ok(await readerTitle.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'full unbroken title fits inside reader');
       assert.equal(await skipPage.locator('#detail .source a').first().getAttribute('href'),references[0].url);
       assert.equal(await skipPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
@@ -792,6 +794,7 @@ try {
     for(const hash of ['#case-999999','#case-%E0%A4%A']){
       await recovery.goto('https://board.example/paper-trails.html'+hash);
       await recovery.getByRole('heading',{name:'Case not found',exact:true}).waitFor();
+      assert.equal(await recovery.getByRole('region',{name:'Case not found',exact:true}).evaluate(el=>el===document.activeElement),true);
       assert.equal(await recovery.locator('#detail').evaluate(el=>el===document.activeElement),true);
       assert.equal(await recovery.locator('#caseList [aria-pressed="true"]').count(),0);
       assert.equal(await recovery.locator('#detail .source').count(),0);
