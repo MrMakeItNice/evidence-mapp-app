@@ -104,7 +104,12 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     document.querySelector('.globe-area').dataset.mapMode=mode()==='reviewed'?'reviewed':'media';
     const tallies=[...document.querySelectorAll('.media-tallies [data-tone]')];
     daySearch.hidden=true;
-    if(!feed){coverage.textContent='';coverageDetails.hidden=true;view=null;for(const row of tallies)row.querySelector('strong').textContent='—';$('media-result-total').textContent='';viewHandler(null,mode());return;}
+    if(!feed){
+      if(coverageDetails.contains(document.activeElement))$('media-refresh').focus();
+      coverage.textContent='';coverageDetails.hidden=true;view=null;
+      for(const row of tallies)row.querySelector('strong').textContent='—';
+      $('media-result-total').textContent='';viewHandler(null,mode());return;
+    }
     view=selectMedia(feed,{query:submitted,country:country.value,language:language.value,outlet:outlet.value,mode:mode()==='event'?'event':'publisher',allDates:browseAll,now:now()});
     if(!view.searching && feed.reports.some(r=>!r.published_at && r.published_date_reported===view.day)){
       daySearch.textContent='Search reports dated '+view.day;
