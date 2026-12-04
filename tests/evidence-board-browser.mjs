@@ -84,6 +84,22 @@ try {
     if(javaScriptEnabled){await archiveInput.fill('');assert.equal(await skipPage.locator('#caseList [data-case]').count(),cases.length);}
     assert.equal(await archiveInput.evaluate(el=>el===document.activeElement),true);
     console.log('PASS: '+(mobile?'320px':'Desktop')+' native Case archive search landmark exposes named search/topic controls, preserves focus/reader/URL on Enter with JavaScript '+(javaScriptEnabled?'enabled (filter/clear verified)':'disabled')+'.');
+    if(javaScriptEnabled){
+      const longCase=skipPage.locator('#caseList [data-case="1"]'), longTitle=longCase.locator('strong');
+      assert.equal(await longTitle.textContent(),cases[0].title);
+      assert.ok(await longTitle.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'full unbroken title fits inside case card');
+      if(mobile)await longCase.tap();else await longCase.press('Enter');
+      const readerTitle=skipPage.locator('#detail h2');
+      assert.equal(await readerTitle.textContent(),cases[0].title);
+      assert.ok(await readerTitle.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'full unbroken title fits inside reader');
+      assert.equal(await skipPage.locator('#detail .source a').first().getAttribute('href'),references[0].url);
+      assert.equal(await skipPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+      await skipPage.keyboard.press('Escape');
+      assert.equal(await longCase.evaluate(el=>el===document.activeElement),true);
+      assert.equal(await skipPage.locator('#caseList [aria-pressed="true"]').count(),1);
+      assert.equal(skipPage.url(),'https://board.example/paper-trails.html#case-1');
+      console.log('PASS: '+(mobile?'320px tap':'Desktop Enter')+' full unbroken case title wraps within both list card and reader, preserves exact source/route/selection and Escape return focus.');
+    }
     // Header anchors keep native navigation and generous hit areas, including without scripts.
     await skipPage.goto('about:blank');await skipPage.goto('https://board.example/paper-trails.html');
     const nav=skipPage.getByRole('navigation',{name:'Main navigation',exact:true});
