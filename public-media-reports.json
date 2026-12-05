@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "public_media_reports",
-  "checked_at": "2026-12-04T13:59:21.957Z",
-  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 morning: six additional individually reviewed original links; Phys.org, Border Lens and UNDP pages retrieved via Exa. All date-only because exact publication hours or timezones were not established on original pages. Some reports describe earlier developments; research and project estimates are attributed, not independently audited. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim.",
+  "checked_at": "2026-12-05T01:58:54Z",
+  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 morning: six additional individually reviewed original links; Phys.org, Border Lens and UNDP pages retrieved via Exa. All date-only because exact publication hours or timezones were not established on original pages. Some reports describe earlier developments; research and project estimates are attributed, not independently audited. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 evening: five original-source link-only records; one explicit PT timestamp, four date-only. Caseville displayed time is an update, not confirmed original publication time. JGI original page retrieved via Exa. No new geographic pins; translated headline AI-assisted; awards, projects and research are attributed reports, not independent verification. Sample only; no exact-window or global coverage claim.",
   "reports": [
     {
       "id": "malabon-mangroves-20261130",
@@ -1172,6 +1172,112 @@
         "economy",
         "inflation",
         "forecast"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "vinfuture-ocean-prize-20261204",
+      "original_url": "https://e.vnexpress.net/news/tech/tech-news/six-marine-scientists-awarded-3m-vinfuture-grand-prize-2026-5152542.html",
+      "outlet": "VnExpress International",
+      "headline_original": "Six marine scientists awarded $3M VinFuture Grand Prize 2026",
+      "language": "en",
+      "attribution_url": "https://e.vnexpress.net/news/tech/tech-news/six-marine-scientists-awarded-3m-vinfuture-grand-prize-2026-5152542.html",
+      "author": "Chi Vu, Nguyen Chi",
+      "publisher_country": "Vietnam",
+      "published_at": "2026-12-04T07:37:00-08:00",
+      "published_date_reported": "2026-12-04",
+      "publication_time_source_url": "https://e.vnexpress.net/news/tech/tech-news/six-marine-scientists-awarded-3m-vinfuture-grand-prize-2026-5152542.html",
+      "tone": "positive",
+      "tone_rationale": "Vietnamese reporting describes an award recognizing six researchers' contributions to ocean science; recognition is not a new experimental finding.",
+      "topics": [
+        "ocean science",
+        "conservation",
+        "awards"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "caseville-charity-auction-20261204",
+      "original_url": "https://www.michigansthumb.com/news/article/caseville-community-christmas-fund-auction-to-rais-22562852.php",
+      "outlet": "Huron Daily Tribune",
+      "headline_original": "Caseville Community Christmas Fund auction to raise money for gifts, meals",
+      "language": "en",
+      "attribution_url": "https://www.michigansthumb.com/news/article/caseville-community-christmas-fund-auction-to-rais-22562852.php",
+      "author": "Liam Walsh",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-04",
+      "publication_time_source_url": "https://www.michigansthumb.com/news/article/caseville-community-christmas-fund-auction-to-rais-22562852.php",
+      "tone": "positive",
+      "tone_rationale": "Local reporting describes an upcoming charity auction intended to help about 50 families; fundraising and deliveries have not yet occurred.",
+      "topics": [
+        "volunteering",
+        "food security",
+        "charity"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "san-school-hygiene-20261204",
+      "original_url": "https://www.studiotamani.org/211116-san-cinq-ecoles-recoivent-des-kits-pour-ameliorer-lhygiene-scolaire",
+      "outlet": "Studio Tamani",
+      "headline_original": "San : cinq écoles reçoivent des kits pour améliorer l’hygiène scolaire",
+      "language": "fr",
+      "attribution_url": "https://www.studiotamani.org/211116-san-cinq-ecoles-recoivent-des-kits-pour-ameliorer-lhygiene-scolaire",
+      "publisher_country": "Mali",
+      "published_date_reported": "2026-12-04",
+      "publication_time_source_url": "https://www.studiotamani.org/211116-san-cinq-ecoles-recoivent-des-kits-pour-ameliorer-lhygiene-scolaire",
+      "tone": "positive",
+      "tone_rationale": "Local reporting says five schools received hygiene supplies on December 3; health outcomes have not been independently measured.",
+      "topics": [
+        "sanitation",
+        "schools",
+        "community"
+      ],
+      "headline_translated": "San: five schools receive kits to improve school hygiene",
+      "translation_attribution": "AI-assisted English translation",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "uganda-jgi-forest-20261204",
+      "original_url": "https://janegoodall.org/news/jane-goodall-institute-uganda-restoring-forest-cover-in-refugee-communities/",
+      "outlet": "Jane Goodall Institute",
+      "headline_original": "Jane Goodall Institute Uganda Restoring Forest Cover in Refugee Communities",
+      "language": "en",
+      "attribution_url": "https://janegoodall.org/news/jane-goodall-institute-uganda-restoring-forest-cover-in-refugee-communities/",
+      "author": "JGI Uganda",
+      "published_date_reported": "2026-12-04",
+      "publication_time_source_url": "https://janegoodall.org/news/jane-goodall-institute-uganda-restoring-forest-cover-in-refugee-communities/",
+      "tone": "positive",
+      "tone_rationale": "Project implementer reports tree planting and household training near a refugee settlement; tree survival and ecological outcomes remain unverified.",
+      "topics": [
+        "forest restoration",
+        "refugees",
+        "Uganda"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "michigan-hardwood-forests-20261204",
+      "original_url": "https://msutoday.msu.edu/news/2026/12/northern-hardwood-forests-management",
+      "outlet": "MSUToday",
+      "headline_original": "How a decade of research is helping rescue Michigan's hardwood forests",
+      "language": "en",
+      "attribution_url": "https://msutoday.msu.edu/news/2026/12/northern-hardwood-forests-management",
+      "author": "Jack Falinski",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-04",
+      "publication_time_source_url": "https://msutoday.msu.edu/news/2026/12/northern-hardwood-forests-management",
+      "tone": "positive",
+      "tone_rationale": "University feature describes research informing forest management and regeneration; it does not establish recovery of all affected forests.",
+      "topics": [
+        "forest restoration",
+        "research",
+        "Michigan"
       ],
       "publication_status": "published",
       "editorial_status": "cleared_for_public_index"
