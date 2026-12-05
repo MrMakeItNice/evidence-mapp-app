@@ -66,6 +66,22 @@ try{
   await journalTab.close();
   assert.match(await page.locator('#guideStatus').innerText(),/Step 3 of 5/);
   console.log((mobile?'Mobile touch':'Desktop keyboard')+' opened the Merer translation at PDF page 6 from step 3.');
+  for(let step=4;step<=5;step++){
+    if(mobile)await nextStep.tap();else await nextStep.press('Enter');
+  }
+  const findCases=page.getByRole('link',{name:'Find published case matches for Giza (opens in a new tab)'});
+  await page.keyboard.press('Tab');
+  assert.equal(await findCases.evaluate(link=>link===document.activeElement),true);
+  await context.route('**/api/cases',route=>route.fulfill({json:[{id:1,title:'Giza archive fixture'}],headers:{'access-control-allow-origin':'*'}}));
+  const searchOpened=context.waitForEvent('page');
+  if(mobile)await findCases.tap();else await findCases.press('Enter');
+  const searchTab=await searchOpened;
+  await searchTab.waitForURL(base+'/global-search.html?q=Giza#archive-results-heading');
+  assert.equal(await searchTab.locator('#q').inputValue(),'Giza');
+  await searchTab.locator('#results').getByText('Giza archive fixture',{exact:true}).waitFor();
+  await searchTab.close();
+  assert.match(await page.locator('#guideStatus').innerText(),/Step 5 of 5/);
+  console.log((mobile?'Touch':'Keyboard')+' opened Giza case matches and retained the final guide step.');
   await page.goto(base+'/index.html');
   if(await page.locator('#ea-opening-skip').isVisible())await page.locator('#ea-opening-skip').click();
   await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
