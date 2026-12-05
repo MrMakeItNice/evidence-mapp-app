@@ -449,11 +449,26 @@ try {
     .getByRole('button', { name: / right$/ }).press('Enter');
   const movedPosition = await readPosition();
   assert.notDeepEqual(movedPosition, initialPosition);
+  const previousLayout = await page.evaluate(() => localStorage.getItem('atlas-evidence-board-layout-v2-1'));
+  // Fail one write so the next keyboard activation exercises the real retry path.
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function () {
+      Storage.prototype.setItem = write;
+      throw new DOMException('Test storage limit', 'QuotaExceededError');
+    };
+  });
+  await saveInBrowser.press('Enter');
+  assert.match(await page.locator('#status[role="status"]').innerText(), /Layout not saved.*Keep this case open.*try Save layout again/);
+  assert.ok(await saveInBrowser.evaluate(button => button === document.activeElement));
+  assert.deepEqual(await readPosition(), movedPosition);
+  assert.equal(await page.evaluate(() => localStorage.getItem('atlas-evidence-board-layout-v2-1')), previousLayout);
   await saveInBrowser.press('Enter');
   assert.match(await page.locator('#status').textContent(), /Layout saved in this browser only/);
   await page.reload();
   await page.waitForFunction(() => !document.getElementById('save').disabled);
   assert.deepEqual(await readPosition(), movedPosition);
+  console.log('PASS: failed storage write preserves the open arrangement and keyboard focus; retry persists the position across reload.');
   console.log('PASS: browser-local save label fits at 320/1280px and a keyboard-saved card position survives reload.');
   assert.deepEqual(errors, [], 'no uncaught frontend exceptions');
   assert.deepEqual(unexpected, [], 'all requests use fixtures; no production data or outgoing source requests');
