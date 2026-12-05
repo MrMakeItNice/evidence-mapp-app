@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "public_media_reports",
-  "checked_at": "2026-12-05T01:58:54Z",
-  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 morning: six additional individually reviewed original links; Phys.org, Border Lens and UNDP pages retrieved via Exa. All date-only because exact publication hours or timezones were not established on original pages. Some reports describe earlier developments; research and project estimates are attributed, not independently audited. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 evening: five original-source link-only records; one explicit PT timestamp, four date-only. Caseville displayed time is an update, not confirmed original publication time. JGI original page retrieved via Exa. No new geographic pins; translated headline AI-assisted; awards, projects and research are attributed reports, not independent verification. Sample only; no exact-window or global coverage claim.",
+  "checked_at": "2026-12-05T14:02:01Z",
+  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 morning: six additional individually reviewed original links; Phys.org, Border Lens and UNDP pages retrieved via Exa. All date-only because exact publication hours or timezones were not established on original pages. Some reports describe earlier developments; research and project estimates are attributed, not independently audited. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 evening: five original-source link-only records; one explicit PT timestamp, four date-only. Caseville displayed time is an update, not confirmed original publication time. JGI original page retrieved via Exa. No new geographic pins; translated headline AI-assisted; awards, projects and research are attributed reports, not independent verification. Sample only; no exact-window or global coverage claim. December 5 morning: five source-reviewed link-only records, including four date-only and one explicit IST time. The Hindu, MMO News and Mongabay Latam originals retrieved through Exa. Mongabay is a roundup of earlier ongoing projects, not multiple fresh events. No new pins or independent investigation findings. No global or exact-window completeness claim.",
   "reports": [
     {
       "id": "malabon-mangroves-20261130",
@@ -1278,6 +1278,112 @@
         "forest restoration",
         "research",
         "Michigan"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "poonoor-river-restoration-20261205",
+      "original_url": "https://www.thehindu.com/news/national/kerala/five-year-project-launched-to-rejuvenate-poonoor-river/article71776710.ece",
+      "outlet": "The Hindu",
+      "headline_original": "Five-year project launched to rejuvenate Poonoor river",
+      "language": "en",
+      "attribution_url": "https://www.thehindu.com/news/national/kerala/five-year-project-launched-to-rejuvenate-poonoor-river/article71776710.ece",
+      "author": "The Hindu Bureau",
+      "publisher_country": "India",
+      "published_at": "2026-12-05T02:00:00Z",
+      "published_date_reported": "2026-12-05",
+      "publication_time_source_url": "https://www.thehindu.com/news/national/kerala/five-year-project-launched-to-rejuvenate-poonoor-river/article71776710.ece",
+      "tone": "positive",
+      "tone_rationale": "Municipal officials describe a five-year river restoration initiative and initial inspection; proposed improvements have not yet been achieved.",
+      "topics": [
+        "river restoration",
+        "water",
+        "Kerala"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "maputo-drainage-volunteers-20261205",
+      "original_url": "https://news.mmo.co.mz/over-800-tzu-chi-volunteers-mobilise-in-maputo-to-clean-drainage-ditches-during-rainy-season-2026-12/",
+      "outlet": "MMO News",
+      "headline_original": "Over 800 Tzu Chi volunteers mobilise in Maputo to clean drainage ditches during rainy season",
+      "language": "en",
+      "attribution_url": "https://news.mmo.co.mz/over-800-tzu-chi-volunteers-mobilise-in-maputo-to-clean-drainage-ditches-during-rainy-season-2026-12/",
+      "author": "Matope José",
+      "publisher_country": "Mozambique",
+      "published_date_reported": "2026-12-05",
+      "publication_time_source_url": "https://news.mmo.co.mz/over-800-tzu-chi-volunteers-mobilise-in-maputo-to-clean-drainage-ditches-during-rainy-season-2026-12/",
+      "tone": "positive",
+      "tone_rationale": "Local reporting describes volunteer drainage cleanup to reduce flood risks; attendance and future flood reduction remain attributed.",
+      "topics": [
+        "volunteers",
+        "flood prevention",
+        "Maputo"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "latin-america-water-communities-20261205",
+      "original_url": "https://es.mongabay.com/2026/12/comunidades-lideran-iniciativas-proteger-agua-america-latina/",
+      "outlet": "Mongabay Latam",
+      "headline_original": "De Bolivia a México: comunidades indígenas y locales lideran iniciativas para proteger el agua en América Latina",
+      "language": "es",
+      "attribution_url": "https://es.mongabay.com/2026/12/comunidades-lideran-iniciativas-proteger-agua-america-latina/",
+      "author": "Mongabay Latam",
+      "published_date_reported": "2026-12-05",
+      "publication_time_source_url": "https://es.mongabay.com/2026/12/comunidades-lideran-iniciativas-proteger-agua-america-latina/",
+      "tone": "positive",
+      "tone_rationale": "Specialist roundup describes ongoing community watershed and water monitoring projects in three countries; it is not three newly occurring events.",
+      "topics": [
+        "water",
+        "Indigenous communities",
+        "watersheds"
+      ],
+      "headline_translated": "From Bolivia to Mexico: Indigenous and local communities lead initiatives to protect water in Latin America",
+      "translation_attribution": "AI-assisted English translation",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "saaxdheer-food-assistance-20261205",
+      "original_url": "https://www.dawan.africa/news/saudi-food-aid-reaches-800-drought-hit-families-in-somalias-sool-region",
+      "outlet": "Dawan Africa",
+      "headline_original": "Saudi Food Aid Reaches 800 Drought-Hit Families in Somalia’s Sool Region",
+      "language": "en",
+      "attribution_url": "https://www.dawan.africa/news/saudi-food-aid-reaches-800-drought-hit-families-in-somalias-sool-region",
+      "author": "Asma Mohamud",
+      "publisher_country": "Somalia",
+      "published_date_reported": "2026-12-05",
+      "publication_time_source_url": "https://www.dawan.africa/news/saudi-food-aid-reaches-800-drought-hit-families-in-somalias-sool-region",
+      "tone": "positive",
+      "tone_rationale": "Local journalist reports a ministry-announced food distribution to drought-affected households on December 4; beneficiary count is not independently audited.",
+      "topics": [
+        "food assistance",
+        "drought",
+        "Sool"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "giant-atom-light-20261205",
+      "original_url": "https://www.techexplorist.com/giant-atom-controls-light/121912/",
+      "outlet": "Tech Explorist",
+      "headline_original": "Researchers built a giant atom that controls light",
+      "language": "en",
+      "attribution_url": "https://www.techexplorist.com/giant-atom-controls-light/121912/",
+      "author": "Amit Malewar",
+      "published_date_reported": "2026-12-05",
+      "publication_time_source_url": "https://www.techexplorist.com/giant-atom-controls-light/121912/",
+      "tone": "positive",
+      "tone_rationale": "Science report describes a laboratory quantum optics result supported by a December 3 Nature Physics paper; commercial applications remain prospective.",
+      "topics": [
+        "quantum physics",
+        "research",
+        "light"
       ],
       "publication_status": "published",
       "editorial_status": "cleared_for_public_index"
