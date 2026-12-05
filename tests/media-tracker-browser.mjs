@@ -45,6 +45,18 @@ try{
   const journal=page.getByRole('link',{name:/Journal of Merer, Papyrus B I, p. 150/});
   await page.keyboard.press('Tab');
   assert.equal(await journal.evaluate(link=>link===document.activeElement),true);
+  const summary=page.getByText('Read a summary of the journal entry',{exact:true});
+  const passage=page.getByText(/^Day 26: the crew leaves Tura/);
+  assert.equal(await passage.isVisible(),false);
+  await page.keyboard.press('Tab');
+  assert.equal(await summary.evaluate(el=>el===document.activeElement),true);
+  if(mobile)await summary.tap();else await page.keyboard.press('Enter');
+  assert.equal(await passage.isVisible(),true);
+  assert.match(await passage.innerText(),/Day 28:.*Tura South/);
+  assert.equal(context.pages().length,1,'reading the passage stays inside the guide');
+  if(mobile)await summary.tap();else await page.keyboard.press('Space');
+  assert.equal(await passage.isVisible(),false);
+  console.log((mobile?'Touch':'Keyboard')+' expanded and collapsed the in-page papyrus summary.');
   const journalUrl='https://www.ifao.egnet.net/uploads/publications/divers/MIFAO136_ann_01.pdf#page=6';
   await context.route('https://www.ifao.egnet.net/**',route=>route.fulfill({contentType:'text/html',body:'Source fixture'}));
   const journalOpened=context.waitForEvent('page');
