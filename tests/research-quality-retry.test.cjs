@@ -11,7 +11,7 @@ assert.match(html,/<input id="q"[^>]*disabled>/);
 assert.match(html,/<select id="filter"[^>]*disabled>/);
 assert.match(html,/<button id="retry" type="button" hidden>/);
 
-function boot(fetchImpl){
+function boot(fetchImpl,timers={setTimeout,clearTimeout}){
   const elements=new Map();
   const document={activeElement:null};
   const el=id=>{
@@ -29,7 +29,7 @@ function boot(fetchImpl){
   document.getElementById=el;
   vm.runInNewContext(script,{
     document,
-    fetch:fetchImpl,AbortController,setTimeout,clearTimeout,encodeURIComponent
+    fetch:fetchImpl,AbortController,...timers,encodeURIComponent
   },{timeout:1500});
   return el;
 }
@@ -129,4 +129,26 @@ test('in-flight retry stays focusable without duplicate requests or focus theft'
   assert.equal(el('retry').attributes['aria-disabled'],undefined);
   assert.equal(el('q').disabled,false);
   assert.equal(el('q').focused,false,'finishing a retry must not steal focus from a new target');
+});
+
+test('stalled JSON body reaches the retry state after headers arrive',async()=>{
+  let deadline;
+  const timers={
+    setTimeout(fn){deadline=fn;return 1},
+    clearTimeout(){deadline=null}
+  };
+  const el=boot(async(_url,{signal})=>({
+    ok:true,
+    json:()=>new Promise((_resolve,reject)=>{
+      signal.addEventListener('abort',()=>reject(Error('aborted')),{once:true});
+    })
+  }),timers);
+  await flush();
+  assert.equal(typeof deadline,'function');
+  deadline();
+  await flush();
+  assert.equal(deadline,null);
+  assert.match(el('status').textContent,/too long/);
+  assert.equal(el('retry').hidden,false);
+  assert.equal(el('q').disabled,true);
 });

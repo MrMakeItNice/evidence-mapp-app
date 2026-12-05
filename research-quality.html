@@ -57,11 +57,10 @@
     retry.setAttribute('aria-disabled',fromRetry?'true':'false');
     if(fromRetry)retry.textContent='Loading cases…';
     el('status').textContent='Loading published case index…';
+    const ctl=new AbortController();
+    const timeout=setTimeout(()=>ctl.abort(),12000);
     try{
-      const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),12000);
-      let response;
-      try{response=await fetch(endpoint,{signal:ctl.signal,cache:'no-store'})}
-      finally{clearTimeout(timeout)}
+      const response=await fetch(endpoint,{signal:ctl.signal,cache:'no-store'});
       if(!response.ok)throw Error('HTTP '+response.status);
       const data=await response.json();
       if(!Array.isArray(data))throw Error('Unexpected response');
@@ -75,11 +74,14 @@
       retry.hidden=true;
       if(wasOnRetry)el('q').focus();
     }catch{
-      el('status').textContent='Published cases cannot be loaded right now. No quality metrics are available.';
+      el('status').textContent=ctl.signal.aborted
+        ? 'The case index took too long to load. Try again to see the latest published cases.'
+        : 'Published cases cannot be loaded right now. No quality metrics are available.';
       el('q').disabled=true;
       el('filter').disabled=true;
       retry.hidden=false;
     }finally{
+      clearTimeout(timeout);
       loading=false;
       retry.removeAttribute('aria-disabled');
       retry.textContent='Retry loading cases';
