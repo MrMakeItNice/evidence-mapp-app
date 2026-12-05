@@ -12,6 +12,7 @@ try {
     await context.route('**/*',route=>{
       const u=new URL(route.request().url());
       if(u.origin==='https://guide.example'&&u.pathname==='/first-investigation-guide.html'){documents++;return route.fulfill({contentType:'text/html',body:html});}
+      if(u.href==='https://egymonuments.gov.eg/en/monuments/the-great-pyramid/')return route.fulfill({contentType:'text/html',body:'<h1>Isolated ministry record</h1>'});
       if(u.origin==='https://guide.example'&&u.pathname==='/global-search.html')return route.fulfill({contentType:'text/html',body:'<h1>Isolated Giza search</h1>'});
       if(u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort();
     });
@@ -22,6 +23,13 @@ try {
     } else if(!enabled) {
       assert.equal(await page.getByRole('heading',{name:'The walkthrough needs JavaScript',exact:true}).isVisible(),true);
       for(const selector of ['.skip-guide','#guideStatus','#progress','#story','#back','#next'])assert.equal(await page.locator(selector).isVisible(),false,'hide inactive '+selector);
+      const source = page.getByRole('link', {name: 'Read Egypt’s ministry record for the Great Pyramid', exact: true});
+      assert.ok(await page.getByRole('heading', {name: 'Trace a casing stone to Giza'}).isVisible());
+      for (let tab = 0; tab < 8; tab++) {
+        await page.keyboard.press('Tab');
+        if (await source.evaluate(link => link === document.activeElement)) break;
+      }
+      assert.ok(await source.evaluate(link => link === document.activeElement && link.matches(':focus-visible')));
       const jump=page.getByRole('link',{name:'Browse research links',exact:true});
       const r=await jump.boundingBox();assert.ok(r.height>=44&&r.x>=0&&r.x+r.width<=width,'fallback action fits at 44px');
       for(let tab=0;tab<8;tab++){await page.keyboard.press('Tab');if(await jump.evaluate(el=>el===document.activeElement))break;}
@@ -37,6 +45,11 @@ try {
       await page.keyboard.press('Tab');assert.equal(await page.locator('#guide-resources a').first().evaluate(el=>el===document.activeElement),true);
       await page.keyboard.press('Enter');await page.waitForURL('https://guide.example/global-search.html?q=Giza');
       assert.equal(await page.getByRole('heading',{name:'Isolated Giza search'}).isVisible(),true,'native links work without guide scripts');
+      await page.goBack();
+      await source.press('Enter');
+      await page.waitForURL('https://egymonuments.gov.eg/en/monuments/the-great-pyramid/');
+      assert.ok(await page.getByRole('heading', {name: 'Isolated ministry record'}).isVisible());
+      console.log('PASS: script-free source exercise and keyboard navigation at ' + width + 'px');
     } else {
       assert.equal(await page.locator('#guide-script-help').count(),0);assert.match(await page.locator('#guideStatus').textContent(),/^Step 3 of 5:/);
       await page.locator('#next').press('Enter');assert.match(await page.locator('#guideStatus').textContent(),/^Step 4 of 5:/);
