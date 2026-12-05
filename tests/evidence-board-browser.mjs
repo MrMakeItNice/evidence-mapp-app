@@ -8,7 +8,7 @@ const { chromium } = await import(process.env.EVIDENCE_BOARD_PLAYWRIGHT_MODULE
 const html = await readFile(new URL('../evidence-board.html', import.meta.url), 'utf8');
 const cases = [{ id: '1', title: 'Investigation ' + 'UnbrokenTitle'.repeat(25) }];
 const references = [
-  { case_id: '1', title: '2026 — وثيقة اختبار (A-12)', url: 'https://records.example/document?id=42#page=2', publisher: 'Fixture archive', publication_date: '1977-08-03', reference_code: 'S1', source_id: 204, source_role: 'Annotated research reference' },
+  { case_id: '1', title: '2026 — وثيقة اختبار (A-12) ' + 'ملحق طويل '.repeat(16) + '📄', url: 'https://records.example/document?id=42#page=2', publisher: 'Fixture archive', publication_date: '1977-08-03', reference_code: 'S1', source_id: 204, source_role: 'Annotated research reference' },
   { case_id: '1', title: '2026 — מסמך בדיקה (B-32)', url: 'https://records.example/document?id=42#page=3' },
   { case_id: '1', title: 'Duplicate destination', url: 'https://RECORDS.example:443/document?id=42#page=2' },
   { case_id: '1', title: 'Credential-bearing fixture', url: 'https://records.example@untrusted.example/document' },
@@ -147,6 +147,20 @@ try {
     await page.keyboard.press('Enter');
     const inspector = page.locator('#details'), link = inspector.locator('a');
     assert.equal(await inspector.locator('h2').textContent(), record.title);
+    const cardTitle = card.locator('.paper strong');
+    const size = await cardTitle.evaluate(el => ({
+      shown: el.clientHeight,
+      full: el.scrollHeight,
+      fourLines: 4 * parseFloat(getComputedStyle(el).lineHeight)
+    }));
+    assert.ok(size.shown <= Math.ceil(size.fourLines));
+    if (i === 0) {
+      assert.ok(size.full > size.shown, 'long citation is visually abbreviated on the card');
+      assert.ok((await card.getAttribute('aria-label')).includes(record.title));
+      assert.ok(await inspector.locator('h2').evaluate(el => el.scrollHeight <= el.clientHeight + 1));
+    } else {
+      assert.ok(size.full <= size.shown + 1, 'short citation fits without abbreviation');
+    }
     assert.equal(await card.locator('.paper strong').innerText(), record.title);
     assert.equal(await card.locator('.paper strong').evaluate(el => getComputedStyle(el).direction), 'rtl');
     assert.equal(await inspector.locator('h2').evaluate(el => getComputedStyle(el).direction), 'rtl');
@@ -180,6 +194,8 @@ try {
   console.log('PASS: native source inspector preserves distinct page URLs and rejects duplicate, credential-bearing, unsafe and unrelated citation fixtures.');
 
   console.log('PASS: Arabic and Hebrew citation titles use RTL on cards and keyboard-opened headings; the English case and source link retain LTR.');
+
+  console.log('PASS: long citation titles fit four card lines and open in full by keyboard; short titles fit without clipping.');
 
   // Warn before the alternate pointer path opens a separate browsing context.
   assert.match(await page.locator('#card-instructions').innerText(), /Double-click a citation to open its indexed URL in a new tab/);
