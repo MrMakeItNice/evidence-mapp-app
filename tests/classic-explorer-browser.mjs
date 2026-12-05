@@ -52,7 +52,7 @@ try {
       const u=new URL(route.request().url());
       if(u.origin==='https://classic.example'&&u.pathname==='/connection-explorer.html')return route.fulfill({contentType:'text/html',body:ignoreHashNavigation?html.replace("window.addEventListener('hashchange',navigateFromHash);",''):unwrappedDetails?html.replace('.detail,#search-status{min-width:0;overflow-wrap:anywhere}',''):html});
       if(u.origin==='https://classic.example'&&u.pathname==='/evidence-board.html')return route.fulfill({contentType:'text/html',body:boardHtml});
-      if(u.origin==='https://classic.example'&&['/discover.html','/paper-trails.html'].includes(u.pathname))return route.fulfill({contentType:'text/html',body:'<h1>Navigation destination fixture</h1>'});
+      if(u.origin==='https://classic.example'&&['/','/paper-trails.html'].includes(u.pathname))return route.fulfill({contentType:'text/html',body:'<h1>Navigation destination fixture</h1>'});
       if(u.origin==='https://classic.example'&&u.pathname==='/paper-trails-data.json'){if(pauseRefs)await new Promise(resolve=>{releaseRefs=resolve;refsPaused()});if(route.request().failure())return;return route.fulfill({json:{references}})}
       if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'&&u.pathname==='/functions/v1/evidence-atlas/api/cases'){
         caseRequests++;
@@ -176,7 +176,7 @@ try {
       }
       console.log('PASS: native inspector complementary landmark uses the current visible case/source heading with a unique replacement ID at 320/768/1280px; heading focus, source-link Tab and Escape return remain intact.');
       const nav=page.getByRole('navigation',{name:'Explorer navigation',exact:true});
-      const navLabels=['Home','Paper Trails','New Evidence Board'],navPaths=['/discover.html','/paper-trails.html','/evidence-board.html#case=1'];
+      const navLabels=['Home','Paper Trails','New Evidence Board'],navPaths=['/','/paper-trails.html','/evidence-board.html#case=1'];
       for(const width of [320,768,1280]) {
         await page.setViewportSize({width,height:900});
         assert.equal(await nav.getByRole('link').count(),3);
@@ -195,6 +195,9 @@ try {
         }
         await page.keyboard.press('Shift+Tab');assert.equal(await nav.getByRole('link',{name:'Paper Trails',exact:true}).evaluate(el=>el===document.activeElement),true);
       }
+      // Pages hosts this project below the account root.
+      const homeHref=await nav.getByRole('link',{name:'Home',exact:true}).getAttribute('href');
+      assert.equal(new URL(homeHref,'https://classic.example/evidence-mapp-app/connection-explorer.html').pathname,'/evidence-mapp-app/');
       for(let i=0;i<3;i++) {
         await nav.getByRole('link',{name:navLabels[i],exact:true}).press('Enter');
         await page.waitForURL('https://classic.example'+navPaths[i]);
