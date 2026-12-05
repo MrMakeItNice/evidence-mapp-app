@@ -34,6 +34,19 @@ try {
       const r=await jump.boundingBox();assert.ok(r.height>=44&&r.x>=0&&r.x+r.width<=width,'fallback action fits at 44px');
       for(let tab=0;tab<8;tab++){await page.keyboard.press('Tab');if(await jump.evaluate(el=>el===document.activeElement))break;}
       assert.equal(await jump.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+      await page.keyboard.press('Tab');
+      const check = page.getByText('Compare your answer with the ministry record', {exact: true});
+      const answer = page.locator('.source-check p');
+      assert.ok(await check.evaluate(el => el === document.activeElement && el.matches(':focus-visible')));
+      assert.equal(await answer.isVisible(), false);
+      await page.keyboard.press('Enter');
+      assert.ok(await answer.isVisible());
+      assert.match(await answer.innerText(), /Turah and arrived by ship/);
+      await page.keyboard.press('Space');
+      assert.equal(await answer.isVisible(), false);
+      assert.equal(context.pages().length, 1);
+      await page.keyboard.press('Shift+Tab');
+      assert.ok(await jump.evaluate(el => el === document.activeElement));
       await page.keyboard.press('Enter');assert.equal(new URL(page.url()).hash,'#guide-resources');
       assert.equal(await page.locator('#guide-resources').evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
       const {nodes}=await (await context.newCDPSession(page)).send('Accessibility.getFullAXTree');
