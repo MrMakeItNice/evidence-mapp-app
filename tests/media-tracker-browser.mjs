@@ -25,6 +25,21 @@ try{
     if(url.startsWith(base+'/'))return route.continue();
     return route.abort();
   });
+  await page.goto(base+'/global-search.html?q=water');
+  const alternative=page.getByRole('link',{name:'Browse external search tools'});
+  await alternative.waitFor();
+  if(mobile)await alternative.tap();
+  else{
+    await page.getByRole('button',{name:'Retry case archive'}).focus();
+    await page.keyboard.press('Tab');
+    assert.equal(await alternative.evaluate(link=>link===document.activeElement),true);
+    await page.keyboard.press('Enter');
+  }
+  await page.waitForFunction(()=>document.activeElement.id==='external-tools-heading');
+  assert.equal(await page.locator('#q').inputValue(),'water');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('#sources a').first().evaluate(link=>link===document.activeElement),true);
+  console.log((mobile?'Mobile touch':'Desktop keyboard')+' archive outage link reaches external tools and preserves query.');
   await page.goto(base+'/index.html');
   if(await page.locator('#ea-opening-skip').isVisible())await page.locator('#ea-opening-skip').click();
   await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
