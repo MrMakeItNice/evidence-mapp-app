@@ -201,7 +201,7 @@ for (const phase of ['headers', 'body']) test('archive deadline covers stalled '
   fire();await new Promise(resolve => setImmediate(resolve));
   assert.equal(signal.aborted, true);assert.equal(cleared, 1);
   assert.match(page.get('archive-status').textContent, /timed out/);
-  assert.match(page.resultText(), /Try the public case library or Paper Trails/);
+  assert.equal(page.get('retry-archive').hidden, false);
   page.submit('');
   assert.match(page.get('archive-status').textContent, /unavailable/);
   assert.doesNotMatch(page.get('archive-status').textContent, /Loading/);

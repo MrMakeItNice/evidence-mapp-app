@@ -25,6 +25,36 @@ try{
     if(url.startsWith(base+'/'))return route.continue();
     return route.abort();
   });
+  await page.goto(base+'/global-search.html?q=water');
+  const alternative=page.getByRole('link',{name:'Browse external search tools'});
+  await alternative.waitFor();
+  if(mobile)await alternative.tap();
+  else{
+    await page.getByRole('button',{name:'Retry case archive'}).focus();
+    await page.keyboard.press('Tab');
+    assert.equal(await alternative.evaluate(link=>link===document.activeElement),true);
+    await page.keyboard.press('Enter');
+  }
+  await page.waitForFunction(()=>document.activeElement.id==='external-tools-heading');
+  assert.equal(await page.locator('#q').inputValue(),'water');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('#sources a').first().evaluate(link=>link===document.activeElement),true);
+  console.log((mobile?'Mobile touch':'Desktop keyboard')+' archive outage link reaches external tools and preserves query.');
+  // Hold the retry response until the reader tabs onto the adjacent recovery link.
+  let resolveRequest;
+  const pendingRetry=new Promise(resolve=>{resolveRequest=resolve});
+  await page.route('**/api/cases',route=>resolveRequest(route));
+  const retry=page.getByRole('button',{name:'Retry case archive'});
+  await retry.press('Enter');
+  const request=await pendingRetry;
+  await page.keyboard.press('Tab');
+  assert.equal(await alternative.evaluate(link=>link===document.activeElement),true);
+  await request.fulfill({json:[{id:2,title:'Water research fixture'}],headers:{'access-control-allow-origin':'*'}});
+  await page.waitForFunction(()=>document.activeElement.id==='archive-status');
+  await alternative.waitFor({state:'hidden'});
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('#results a').first().evaluate(link=>link===document.activeElement),true);
+  console.log((mobile?'Mobile viewport':'Desktop')+' archive retry preserves keyboard focus through recovery.');
   await page.goto(base+'/index.html');
   if(await page.locator('#ea-opening-skip').isVisible())await page.locator('#ea-opening-skip').click();
   await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
