@@ -69,7 +69,7 @@ try{
   for(let step=4;step<=5;step++){
     if(mobile)await nextStep.tap();else await nextStep.press('Enter');
   }
-  const findCases=page.getByRole('link',{name:'Find published case matches for Giza (opens in a new tab)'});
+  const findCases=page.getByRole('link',{name:'Search published cases for Giza (opens in a new tab)'});
   await page.keyboard.press('Tab');
   assert.equal(await findCases.evaluate(link=>link===document.activeElement),true);
   await context.route('**/api/cases',route=>route.fulfill({json:[{id:1,title:'Giza archive fixture'}],headers:{'access-control-allow-origin':'*'}}));
