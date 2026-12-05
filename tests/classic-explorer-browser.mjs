@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url';
 const {chromium}=await import(process.env.EVIDENCE_BOARD_PLAYWRIGHT_MODULE
   ? pathToFileURL(process.env.EVIDENCE_BOARD_PLAYWRIGHT_MODULE).href:'playwright');
 const original=await readFile(new URL('../connection-explorer.html',import.meta.url),'utf8');
+const boardHtml=await readFile(new URL('../evidence-board.html',import.meta.url),'utf8');
 const cases=[{id:1,title:'Fixture investigation',summary:'Public fixture summary'}];
 const references=[{case_id:1,title:'Fixture source A',publisher:'Fixture archive',url:'https://records.example/a'},
   {case_id:1,title:'Fixture source B',publisher:'Fixture archive',url:'https://records.example/b'}];
@@ -50,7 +51,8 @@ try {
     await page.route('**/*',async route=>{
       const u=new URL(route.request().url());
       if(u.origin==='https://classic.example'&&u.pathname==='/connection-explorer.html')return route.fulfill({contentType:'text/html',body:ignoreHashNavigation?html.replace("window.addEventListener('hashchange',navigateFromHash);",''):unwrappedDetails?html.replace('.detail,#search-status{min-width:0;overflow-wrap:anywhere}',''):html});
-      if(u.origin==='https://classic.example'&&['/discover.html','/paper-trails.html','/evidence-board.html'].includes(u.pathname))return route.fulfill({contentType:'text/html',body:'<h1>Navigation destination fixture</h1>'});
+      if(u.origin==='https://classic.example'&&u.pathname==='/evidence-board.html')return route.fulfill({contentType:'text/html',body:boardHtml});
+      if(u.origin==='https://classic.example'&&['/discover.html','/paper-trails.html'].includes(u.pathname))return route.fulfill({contentType:'text/html',body:'<h1>Navigation destination fixture</h1>'});
       if(u.origin==='https://classic.example'&&u.pathname==='/paper-trails-data.json'){if(pauseRefs)await new Promise(resolve=>{releaseRefs=resolve;refsPaused()});if(route.request().failure())return;return route.fulfill({json:{references}})}
       if(u.hostname==='nxlffnplqdobfqxogmxo.supabase.co'&&u.pathname==='/functions/v1/evidence-atlas/api/cases'){
         caseRequests++;
@@ -174,13 +176,13 @@ try {
       }
       console.log('PASS: native inspector complementary landmark uses the current visible case/source heading with a unique replacement ID at 320/768/1280px; heading focus, source-link Tab and Escape return remain intact.');
       const nav=page.getByRole('navigation',{name:'Explorer navigation',exact:true});
-      const navLabels=['Home','Paper Trails','New Evidence Board'],navPaths=['/discover.html','/paper-trails.html','/evidence-board.html'];
+      const navLabels=['Home','Paper Trails','New Evidence Board'],navPaths=['/discover.html','/paper-trails.html','/evidence-board.html#case=1'];
       for(const width of [320,768,1280]) {
         await page.setViewportSize({width,height:900});
         assert.equal(await nav.getByRole('link').count(),3);
         const boxes=await nav.getByRole('link').evaluateAll(es=>es.map(e=>({text:e.textContent,href:e.getAttribute('href'),...e.getBoundingClientRect().toJSON()})));
         for(let i=0;i<3;i++) {
-          assert.equal(boxes[i].text,navLabels[i]);assert.equal(boxes[i].href,'.'+navPaths[i]);
+          assert.equal(boxes[i].text,navLabels[i]);assert.equal(new URL(boxes[i].href,page.url()).href,'https://classic.example'+navPaths[i]);
           assert.ok(boxes[i].width>=44&&boxes[i].height>=44,'header links have at least 44px targets');
           assert.ok(boxes[i].left>=0&&boxes[i].right<=width,'header targets stay within viewport');
           for(let j=0;j<i;j++)assert.ok(boxes[i].left>=boxes[j].right||boxes[i].right<=boxes[j].left||boxes[i].top>=boxes[j].bottom||boxes[i].bottom<=boxes[j].top,'header targets do not overlap');
@@ -196,13 +198,14 @@ try {
       for(let i=0;i<3;i++) {
         await nav.getByRole('link',{name:navLabels[i],exact:true}).press('Enter');
         await page.waitForURL('https://classic.example'+navPaths[i]);
-        assert.equal(await page.locator('h1').textContent(),'Navigation destination fixture');
+        if(i===2)await page.waitForFunction(()=>document.getElementById('heading')?.textContent==='Fixture investigation');
+        else assert.equal(await page.locator('h1').textContent(),'Navigation destination fixture');
         await page.goto('https://classic.example/connection-explorer.html#case=1');
         await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
       }
       await page.setViewportSize({width:320,height:900});
       await nav.getByRole('link',{name:'New Evidence Board',exact:true}).click();
-      await page.waitForURL('https://classic.example/evidence-board.html');
+      await page.waitForURL('https://classic.example/evidence-board.html#case=1');
       await page.goto('https://classic.example/connection-explorer.html#case=1');
       await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
       console.log('PASS: named Classic header navigation has non-overlapping 44px targets and visible native Tab/Shift+Tab order at 320/768/1280px; Enter reaches all three existing destinations and phone pointer click reaches the board fixture.');
@@ -1871,6 +1874,13 @@ try {
           assert.equal(await page.locator('#detail h2').evaluate(el=>el===document.activeElement),true);
         }
       }
+      await page.getByRole('link',{name:'New Evidence Board',exact:true}).press('Enter');
+      await page.waitForURL('https://classic.example/evidence-board.html#case=24');
+      await page.waitForFunction(()=>document.querySelector('#cards')?.textContent.includes('Second distinct source'));
+      assert.equal(await page.locator('#heading').innerText(),duplicateTitle);
+      await page.goBack();
+      await page.waitForFunction(()=>document.getElementById('caseContext')?.textContent==='Investigation · Case #24');
+      console.log('PASS: keyboard navigation opens the selected same-title case on the evidence board and Back restores the explorer.');
       console.log('PASS: visible case context and native heading description distinguish same-title investigation IDs at 320/768/1280px; search/related selection keeps exact summary/source and source/error inspection clears stale context.');
       console.log('PASS: same-title search results have distinct visible/accessibility case IDs, wrap long labels, and native Tab/Enter/Space open the exact record, summary, source and confirmation at 320/768/1280px without merging records.');
       // Equal titles in the source inspector must remain distinguishable, just like search results.
