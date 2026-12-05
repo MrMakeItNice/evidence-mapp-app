@@ -465,6 +465,21 @@ try {
   assert.equal(await page.evaluate(() => localStorage.getItem('atlas-evidence-board-layout-v2-1')), previousLayout);
   await saveInBrowser.press('Enter');
   assert.match(await page.locator('#status').textContent(), /Layout saved in this browser only/);
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 640 });
+    await saveInBrowser.evaluate(button => button.scrollIntoView({ block: 'center' }));
+    await saveInBrowser.press('Enter');
+    const feedback = page.locator('#status[role="status"]');
+    assert.match(await feedback.innerText(), /Layout saved/);
+    assert.ok(await feedback.evaluate(message => {
+      const bounds = message.getBoundingClientRect();
+      const button = document.getElementById('save').getBoundingClientRect();
+      return button.top >= 0 && button.bottom <= bounds.top &&
+        bounds.bottom <= innerHeight && bounds.left >= 0 && bounds.right <= innerWidth &&
+        document.activeElement.id === 'save';
+    }), 'the focused Save button and its complete feedback fit together at ' + width + 'px');
+  }
+  console.log('PASS: keyboard save feedback is visible beside the controls at 320px and 1280px.');
   await page.reload();
   await page.waitForFunction(() => !document.getElementById('save').disabled);
   assert.deepEqual(await readPosition(), movedPosition);
