@@ -413,6 +413,25 @@ try {
   assert.equal(await page.locator('#cases button').count(),3);
   assert.equal(await page.locator('#search').evaluate(el=>el===document.activeElement),true);
   console.log('PASS: exact #ID lookup filters repeated titles without changing the board, supports native keyboard selection, explains syntax at 320/768/1280px and recovers from unknown IDs with Clear.');
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({width, height: 800});
+    await page.locator('#reset').click();
+    for (const [id, opposite] of [['zin', 'zout'], ['zout', 'zin']]) {
+      const control = page.locator('#' + id);
+      await control.focus();
+      for (let step = 0; step < 24 && await control.isEnabled(); step++) {
+        await page.keyboard.press('Enter');
+      }
+      assert.equal(await control.getAttribute('aria-disabled'), 'true');
+      assert.ok(await control.evaluate(el => el === document.activeElement));
+      const transform = await page.locator('#world').getAttribute('style');
+      await page.keyboard.press('Space');
+      assert.equal(await page.locator('#world').getAttribute('style'), transform);
+      await page.locator('#' + opposite).press('Enter');
+      assert.ok(await control.isEnabled());
+    }
+    console.log('PASS: keyboard zoom limits, focus retention and reversal at ' + width + 'px.');
+  }
   assert.deepEqual(errors, [], 'no uncaught frontend exceptions');
   assert.deepEqual(unexpected, [], 'all requests use fixtures; no production data or outgoing source requests');
   console.log('PASS: no uncaught page errors or unexpected requests.');
