@@ -82,7 +82,8 @@ try{
   await searchTab.close();
   assert.match(await page.locator('#guideStatus').innerText(),/Step 5 of 5/);
   console.log((mobile?'Touch':'Keyboard')+' opened Giza case matches and retained the final guide step.');
-  const resources = page.locator('.links');
+  const resources = page.getByRole('navigation', {name: 'Investigation resources', exact: true});
+  assert.equal(await resources.getByRole('link').count(), 6);
   const heritageRecord = resources.getByRole('link', {name: 'UNESCO Memphis & Necropolis (opens in a new tab)', exact: true});
   const heritageUrl = 'https://whc.unesco.org/en/list/86/';
   await context.route(heritageUrl, route => route.fulfill({contentType: 'text/plain', body: 'UNESCO navigation fixture'}));
