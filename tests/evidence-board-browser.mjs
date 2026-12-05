@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 const { chromium } = await import(process.env.EVIDENCE_BOARD_PLAYWRIGHT_MODULE
   ? pathToFileURL(process.env.EVIDENCE_BOARD_PLAYWRIGHT_MODULE).href : 'playwright');
 const html = await readFile(new URL('../evidence-board.html', import.meta.url), 'utf8');
+const explorerHtml = await readFile(new URL('../connection-explorer.html', import.meta.url), 'utf8');
 const cases = [{ id: '1', title: 'Investigation ' + 'UnbrokenTitle'.repeat(25) }];
 const references = [
   { case_id: '1', title: '2026 — وثيقة اختبار (A-12) ' + 'ملحق طويل '.repeat(16) + '📄', url: 'https://records.example/document?id=42#page=2', publisher: 'Fixture archive', publication_date: '1977-08-03', reference_code: 'S1', source_id: 204, source_role: 'Annotated research reference' },
@@ -26,6 +27,8 @@ try {
     const url = new URL(route.request().url());
     if (url.origin === 'https://board.example' && url.pathname === '/evidence-board.html')
       return route.fulfill({ contentType: 'text/html', body: html });
+    if (url.origin === 'https://board.example' && url.pathname === '/connection-explorer.html')
+      return route.fulfill({ contentType: 'text/html', body: explorerHtml });
     if (url.origin === 'https://board.example' && url.pathname === '/paper-trails-data.json')
       return route.fulfill({ json: { references } });
     if (url.hostname === 'nxlffnplqdobfqxogmxo.supabase.co' && url.pathname === '/functions/v1/evidence-atlas/api/cases') {
@@ -406,7 +409,7 @@ try {
   assert.equal(await caseRegion.evaluate(el => getComputedStyle(el).maxHeight), 'none');
   console.log('PASS: named phone case list has bounded height, keyboard scrolling, visible final-result focus and a Tab exit; desktop remains unbounded.');
   // Same-title records remain separate and identifiable through real keyboard activation.
-  cases.splice(0,cases.length,{id:'1',title:'Project BLUEBIRD'},{id:'32',title:'Project BLUEBIRD'},{id:'4',title:'Unique investigation'});
+  cases.splice(0,cases.length,{id:'1',title:'Project BLUEBIRD'},{id:'32',title:'Project BLUEBIRD',summary:'Second fixture case with this title.'},{id:'4',title:'Unique investigation'});
   await page.goto('https://board.example/evidence-board.html#case=1');
   await page.reload();
   await page.waitForFunction(() => !document.getElementById('save').disabled);
@@ -523,6 +526,16 @@ try {
   assert.deepEqual(await readPosition(), movedPosition);
   console.log('PASS: failed storage write preserves the open arrangement and keyboard focus; retry persists the position across reload.');
   console.log('PASS: browser-local save label fits at 320/1280px and a keyboard-saved card position survives reload.');
+  await page.getByRole('button', { name: 'Project BLUEBIRD · Case ID 32', exact: true }).press('Enter');
+  const explorerLink = page.getByRole('link', { name: 'Classic Explorer', exact: true });
+  await explorerLink.press('Enter');
+  await page.waitForURL('https://board.example/connection-explorer.html#case=32');
+  await page.waitForFunction(() => document.querySelector('#detail p')?.textContent === 'Second fixture case with this title.');
+  assert.equal(await page.locator('#detail h2').innerText(), 'Project BLUEBIRD');
+  await page.goBack();
+  await page.waitForFunction(() => !document.getElementById('save')?.disabled && location.hash === '#case=32');
+  assert.equal(await page.getByRole('button', { name: 'Project BLUEBIRD · Case ID 32', exact: true }).getAttribute('aria-pressed'), 'true');
+  console.log('PASS: keyboard navigation through Classic Explorer opens the same case ID and Back restores the board selection.');
   assert.deepEqual(errors, [], 'no uncaught frontend exceptions');
   assert.deepEqual(unexpected, [], 'all requests use fixtures; no production data or outgoing source requests');
   console.log('PASS: no uncaught page errors or unexpected requests.');
