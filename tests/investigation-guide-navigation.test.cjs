@@ -10,7 +10,7 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'first-investigation-gui
 const match = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(match, 'inline guide script exists');
 
-function startGuide() {
+function startGuide(href = 'https://guide.example/first-investigation-guide.html') {
   const focusHistory = [];
   class FakeElement {
     constructor(tag = 'div') {
@@ -33,8 +33,11 @@ function startGuide() {
     },
     createElement(tag) { return new FakeElement(tag); }
   };
-  new vm.Script(match[1], {filename:'first-investigation-guide.html'}).runInNewContext({document});
-  return {elements, focusHistory};
+  const location = {href}, writes = [], state = {retained:'fixture'};
+  const history = {state, replaceState(nextState, unused, url) {writes.push({state:nextState,url:String(url)});location.href=String(url);}};
+  const listeners = {}, window = {addEventListener(type,callback) {listeners[type]=callback;}};
+  new vm.Script(match[1], {filename:'first-investigation-guide.html'}).runInNewContext({document, location, history, URL, window});
+  return {elements, focusHistory, location, writes, state};
 }
 
 test('initial step shows accurate progress without stealing focus', () => {
@@ -80,6 +83,29 @@ test('the source-inspection path labels citation metadata instead of equating it
   assert.match(html, /read the original documents before relying on them/);
   assert.match(html, /id="guideStatus" role="status" aria-live="polite" aria-atomic="true"/);
   assert.match(html, /id="progress" aria-hidden="true"/);
-  assert.match(html, /<div id="story"><\/div>/);
+  assert.match(html, /<div id="story"[^>]*><\/div>/);
   assert.match(html, /\.paper h2:focus\{outline:/);
+});
+
+test('step links restore every valid step without stealing focus; invalid values start at one', () => {
+  for (const value of ['1','2','3','4','5','0','6','2.5','03','3x','']) {
+    const {elements,focusHistory,writes} = startGuide('https://guide.example/first-investigation-guide.html?step='+value);
+    const expected = ['1','2','3','4','5'].includes(value) ? Number(value) : 1;
+    assert.match(elements.guideStatus.textContent,new RegExp('^Step '+expected+' of 5:'));
+    assert.equal(elements.back.disabled,expected===1);
+    assert.equal(elements.next.textContent,expected===5?'Start again ↺':'Next step →');
+    assert.equal(focusHistory.length,0);assert.equal(writes.length,0,'opening a link does not rewrite history');
+  }
+});
+
+test('Next, Previous and restart retain the step in the URL while preserving other URL and history state', () => {
+  const {elements,location,writes,state} = startGuide('https://guide.example/first-investigation-guide.html?keep=fixture&step=3#story');
+  for (const [action,expected] of [['next',4],['back',3],['next',4],['next',5],['next',1]]) {
+    elements[action].onclick();
+    const url = new URL(location.href);
+    assert.equal(url.searchParams.get('step'),String(expected));assert.equal(url.searchParams.get('keep'),'fixture');assert.equal(url.hash,'#story');
+    assert.equal(writes.at(-1).state,state,'existing history state retained');
+    const reloaded = startGuide(location.href);
+    assert.match(reloaded.elements.guideStatus.textContent,new RegExp('^Step '+expected+' of 5:'));
+  }
 });
