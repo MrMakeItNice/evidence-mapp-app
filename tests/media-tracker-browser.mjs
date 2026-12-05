@@ -25,6 +25,22 @@ try{
     if(url.startsWith(base+'/'))return route.continue();
     return route.abort();
   });
+  await page.goto(base+'/first-investigation-guide.html');
+  const nextStep=page.getByRole('button',{name:'Next step'});
+  if(mobile)await nextStep.tap();else await nextStep.press('Enter');
+  const source=page.getByRole('link',{name:/Ministry of Tourism and Antiquities: The Great Pyramid/});
+  await page.keyboard.press('Tab');
+  assert.equal(await source.evaluate(link=>link===document.activeElement),true);
+  assert.equal(await source.getAttribute('href'),'https://egymonuments.gov.eg/en/monuments/the-great-pyramid');
+  const opened=context.waitForEvent('page');
+  // Keep the interaction local and deterministic while verifying the actual outbound URL.
+  await context.route('https://egymonuments.gov.eg/**',route=>route.fulfill({body:'Source fixture'}));
+  if(mobile)await source.tap();else await source.press('Enter');
+  const sourceTab=await opened;
+  await sourceTab.waitForURL('https://egymonuments.gov.eg/en/monuments/the-great-pyramid');
+  await sourceTab.close();
+  assert.match(await page.locator('#guideStatus').innerText(),/Step 2 of 5/);
+  console.log((mobile?'Mobile touch':'Desktop keyboard')+' opened the official Great Pyramid record from step 2.');
   await page.goto(base+'/index.html');
   if(await page.locator('#ea-opening-skip').isVisible())await page.locator('#ea-opening-skip').click();
   await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
