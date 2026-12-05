@@ -8,8 +8,8 @@ const { chromium } = await import(process.env.EVIDENCE_BOARD_PLAYWRIGHT_MODULE
 const html = await readFile(new URL('../evidence-board.html', import.meta.url), 'utf8');
 const cases = [{ id: '1', title: 'Investigation ' + 'UnbrokenTitle'.repeat(25) }];
 const references = [
-  { case_id: '1', title: 'Browser fixture citation', url: 'https://records.example/document?id=42#page=2', publisher: 'Fixture archive', publication_date: '1977-08-03', reference_code: 'S1', source_id: 204, source_role: 'Annotated research reference' },
-  { case_id: '1', title: 'Second page citation', url: 'https://records.example/document?id=42#page=3' },
+  { case_id: '1', title: '2026 — وثيقة اختبار (A-12)', url: 'https://records.example/document?id=42#page=2', publisher: 'Fixture archive', publication_date: '1977-08-03', reference_code: 'S1', source_id: 204, source_role: 'Annotated research reference' },
+  { case_id: '1', title: '2026 — מסמך בדיקה (B-32)', url: 'https://records.example/document?id=42#page=3' },
   { case_id: '1', title: 'Duplicate destination', url: 'https://RECORDS.example:443/document?id=42#page=2' },
   { case_id: '1', title: 'Credential-bearing fixture', url: 'https://records.example@untrusted.example/document' },
   { case_id: '1', title: 'Unsafe scheme fixture', url: 'javascript:alert(1)' },
@@ -147,6 +147,11 @@ try {
     await page.keyboard.press('Enter');
     const inspector = page.locator('#details'), link = inspector.locator('a');
     assert.equal(await inspector.locator('h2').textContent(), record.title);
+    assert.equal(await card.locator('.paper strong').innerText(), record.title);
+    assert.equal(await card.locator('.paper strong').evaluate(el => getComputedStyle(el).direction), 'rtl');
+    assert.equal(await inspector.locator('h2').evaluate(el => getComputedStyle(el).direction), 'rtl');
+    assert.equal(await link.evaluate(el => getComputedStyle(el).direction), 'ltr');
+    assert.equal(await page.locator('.tile.case .paper strong').evaluate(el => getComputedStyle(el).direction), 'ltr');
     assert.match(await inspector.locator('.badge').textContent(), /not independently verified/);
     assert.equal(await inspector.locator('.indexed-url').textContent(), 'Indexed URL: ' + record.url);
     const trace = inspector.locator('.source-trace');
@@ -173,6 +178,8 @@ try {
     assert.equal(await card.evaluate(el => el === document.activeElement), true);
   }
   console.log('PASS: native source inspector preserves distinct page URLs and rejects duplicate, credential-bearing, unsafe and unrelated citation fixtures.');
+
+  console.log('PASS: Arabic and Hebrew citation titles use RTL on cards and keyboard-opened headings; the English case and source link retain LTR.');
 
   // Warn before the alternate pointer path opens a separate browsing context.
   assert.match(await page.locator('#card-instructions').innerText(), /Double-click a citation to open its indexed URL in a new tab/);
