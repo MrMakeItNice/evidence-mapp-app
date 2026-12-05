@@ -742,7 +742,7 @@ test('phone users can jump past the case list and return to a focusable search h
   assert.ok(html.indexOf('id="case-files-heading"') < html.indexOf('id="search"'));
   assert.match(html, /id="board-controls" tabindex="-1"/);
   assert.ok(html.indexOf('href="#board-controls">Board controls') < html.indexOf('id="cases"'));
-  assert.match(html, /id="save"[^>]*>Save layout<\/button><a class="board-jump case-search-jump" href="#case-files-heading">Search case files/);
+  assert.match(html, /id="save"[^>]*>Save layout in this browser<\/button><a class="board-jump case-search-jump" href="#case-files-heading">Search case files/);
   assert.match(css, /#case-files-heading:focus-visible\{outline:2px solid var\(--mint\)/);
   assert.match(css, /\.board-jump\.case-search-jump\{display:none\}\s*@media\(max-width:650px\)\{\.board-jump\.case-search-jump\{display:inline-flex\}\}/);
   assert.match(css, /\.board-jump\{display:inline-flex;align-items:center;min-height:44px/);
@@ -750,7 +750,7 @@ test('phone users can jump past the case list and return to a focusable search h
 
 
 test('Save layout becomes available only with a rendered case and stays unavailable for empty or failed loads', async () => {
-  assert.match(html, /<button id="save" disabled>Save layout<\/button>/);
+  assert.match(html, /<button id="save" disabled>Save layout in this browser<\/button>/);
   const loaded = await createBoard();
   assert.equal(loaded.get('save').disabled, false);
   loaded.get('save').listeners.click();

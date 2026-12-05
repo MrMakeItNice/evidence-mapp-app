@@ -432,6 +432,29 @@ try {
     }
     console.log('PASS: keyboard zoom limits, focus retention and reversal at ' + width + 'px.');
   }
+  const saveInBrowser = page.getByRole('button', { name: 'Save layout in this browser', exact: true });
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    assert.ok(await saveInBrowser.isVisible());
+    assert.ok(await saveInBrowser.evaluate(button => {
+      const bounds = button.getBoundingClientRect();
+      return bounds.left >= 0 && bounds.right <= innerWidth && button.scrollWidth <= button.clientWidth;
+    }));
+  }
+  const firstTile = page.locator('.tile').first();
+  await firstTile.press('Enter');
+  const readPosition = () => firstTile.evaluate(tile => [tile.style.left, tile.style.top]);
+  const initialPosition = await readPosition();
+  await page.getByRole('group', { name: 'Move selected card without dragging' })
+    .getByRole('button', { name: / right$/ }).press('Enter');
+  const movedPosition = await readPosition();
+  assert.notDeepEqual(movedPosition, initialPosition);
+  await saveInBrowser.press('Enter');
+  assert.match(await page.locator('#status').textContent(), /Layout saved in this browser only/);
+  await page.reload();
+  await page.waitForFunction(() => !document.getElementById('save').disabled);
+  assert.deepEqual(await readPosition(), movedPosition);
+  console.log('PASS: browser-local save label fits at 320/1280px and a keyboard-saved card position survives reload.');
   assert.deepEqual(errors, [], 'no uncaught frontend exceptions');
   assert.deepEqual(unexpected, [], 'all requests use fixtures; no production data or outgoing source requests');
   console.log('PASS: no uncaught page errors or unexpected requests.');
