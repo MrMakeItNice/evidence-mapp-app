@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "public_media_reports",
-  "checked_at": "2026-12-05T14:02:01Z",
-  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 morning: six additional individually reviewed original links; Phys.org, Border Lens and UNDP pages retrieved via Exa. All date-only because exact publication hours or timezones were not established on original pages. Some reports describe earlier developments; research and project estimates are attributed, not independently audited. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 evening: five original-source link-only records; one explicit PT timestamp, four date-only. Caseville displayed time is an update, not confirmed original publication time. JGI original page retrieved via Exa. No new geographic pins; translated headline AI-assisted; awards, projects and research are attributed reports, not independent verification. Sample only; no exact-window or global coverage claim. December 5 morning: five source-reviewed link-only records, including four date-only and one explicit IST time. The Hindu, MMO News and Mongabay Latam originals retrieved through Exa. Mongabay is a roundup of earlier ongoing projects, not multiple fresh events. No new pins or independent investigation findings. No global or exact-window completeness claim.",
+  "checked_at": "2026-12-06T02:00:38Z",
+  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 morning: six additional individually reviewed original links; Phys.org, Border Lens and UNDP pages retrieved via Exa. All date-only because exact publication hours or timezones were not established on original pages. Some reports describe earlier developments; research and project estimates are attributed, not independently audited. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 evening: five original-source link-only records; one explicit PT timestamp, four date-only. Caseville displayed time is an update, not confirmed original publication time. JGI original page retrieved via Exa. No new geographic pins; translated headline AI-assisted; awards, projects and research are attributed reports, not independent verification. Sample only; no exact-window or global coverage claim. December 5 morning: five source-reviewed link-only records, including four date-only and one explicit IST time. The Hindu, MMO News and Mongabay Latam originals retrieved through Exa. Mongabay is a roundup of earlier ongoing projects, not multiple fresh events. No new pins or independent investigation findings. No global or exact-window completeness claim. December 5 evening: six source-reviewed link-only records, five date-only; one publisher-displayed CST timestamp. No new geographic pins. Disaster assistance updates are distinct from original disaster reports; no independent claim verification or global census.",
   "reports": [
     {
       "id": "malabon-mangroves-20261130",
@@ -1387,6 +1387,133 @@
       ],
       "publication_status": "published",
       "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "monroe-bayou-cleanup-20261205",
+      "original_url": "https://www.knoe.com/2026/12/05/volunteers-clean-up-litter-along-bayou-desiard-monroe/",
+      "outlet": "KNOE",
+      "headline_original": "Volunteers clean up litter along Bayou Desiard in Monroe",
+      "language": "en",
+      "attribution_url": "https://www.knoe.com/2026/12/05/volunteers-clean-up-litter-along-bayou-desiard-monroe/",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-05",
+      "publication_time_source_url": "https://www.knoe.com/2026/12/05/volunteers-clean-up-litter-along-bayou-desiard-monroe/",
+      "tone": "positive",
+      "tone_rationale": "Local journalists report a completed volunteer litter removal activity at a waterway; water quality improvement has not been measured.",
+      "topics": [
+        "volunteering",
+        "waterways",
+        "restoration"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index",
+      "author": "Jacob Quaglino",
+      "published_at": "2026-12-05T20:11:00Z"
+    },
+    {
+      "id": "asheville-resilience-grants-20261205",
+      "original_url": "https://828newsnow.com/news/228822-asheville-offers-2-1m-to-help-neighborhoods-prepare-for-disasters/",
+      "outlet": "828 News NOW",
+      "headline_original": "Asheville offers $2.1M to help neighborhoods prepare for disasters",
+      "language": "en",
+      "attribution_url": "https://828newsnow.com/news/228822-asheville-offers-2-1m-to-help-neighborhoods-prepare-for-disasters/",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-05",
+      "publication_time_source_url": "https://828newsnow.com/news/228822-asheville-offers-2-1m-to-help-neighborhoods-prepare-for-disasters/",
+      "tone": "positive",
+      "tone_rationale": "Local reporting describes a disaster preparedness funding opportunity for community facilities; no awards were made at the cited briefing.",
+      "topics": [
+        "disaster preparedness",
+        "community",
+        "water"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index",
+      "author": "Dee Pridgen"
+    },
+    {
+      "id": "chacarita-flood-solidarity-20261205",
+      "original_url": "https://www.lanacion.com.py/pais/2026/12/05/chacarita-lanzan-campana-solidaria-para-asistir-a-familias-afectadas-por-las-inundaciones/",
+      "outlet": "La Nación",
+      "headline_original": "Chacarita: lanzan campaña solidaria para asistir a familias afectadas por las inundaciones",
+      "language": "es",
+      "attribution_url": "https://www.lanacion.com.py/pais/2026/12/05/chacarita-lanzan-campana-solidaria-para-asistir-a-familias-afectadas-por-las-inundaciones/",
+      "publisher_country": "Paraguay",
+      "published_date_reported": "2026-12-05",
+      "publication_time_source_url": "https://www.lanacion.com.py/pais/2026/12/05/chacarita-lanzan-campana-solidaria-para-asistir-a-familias-afectadas-por-las-inundaciones/",
+      "tone": "mixed",
+      "tone_rationale": "Local reporting describes a donation campaign for displaced households; flood impacts continue and delivery totals are not yet reported.",
+      "topics": [
+        "flooding",
+        "community aid"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index",
+      "headline_translated": "Chacarita: solidarity campaign launched to help families affected by flooding",
+      "translation_attribution": "AI-assisted English translation for Evidence Atlas"
+    },
+    {
+      "id": "tijuana-donation-centers-20261205",
+      "original_url": "https://www.elimparcial.com/tij/tijuana/2026/12/05/cejunh-habilita-centro-de-acopio-para-apoyar-a-familias-afectadas-por-las-inundaciones-del-1-de-diciembre/",
+      "outlet": "El Imparcial",
+      "headline_original": "CEJUNH habilita centro de acopio para apoyar a familias afectadas por las inundaciones del 1 de diciembre",
+      "language": "es",
+      "attribution_url": "https://www.elimparcial.com/tij/tijuana/2026/12/05/cejunh-habilita-centro-de-acopio-para-apoyar-a-familias-afectadas-por-las-inundaciones-del-1-de-diciembre/",
+      "publisher_country": "Mexico",
+      "published_date_reported": "2026-12-05",
+      "publication_time_source_url": "https://www.elimparcial.com/tij/tijuana/2026/12/05/cejunh-habilita-centro-de-acopio-para-apoyar-a-familias-afectadas-por-las-inundaciones-del-1-de-diciembre/",
+      "tone": "positive",
+      "tone_rationale": "Local reporting describes newly opened donation collection points for flood recovery; final distributions have not been established.",
+      "topics": [
+        "community aid",
+        "flood recovery"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index",
+      "author": "Redacción GH",
+      "headline_translated": "CEJUNH opens donation collection center to help families affected by December 1 floods",
+      "translation_attribution": "AI-assisted English translation for Evidence Atlas"
+    },
+    {
+      "id": "zion-cove-reservoir-review-20261205",
+      "original_url": "https://insideclimatenews.org/news/05122026/utah-cove-reservoir-dam-project-paused/",
+      "outlet": "Inside Climate News",
+      "headline_original": "Federal Agency Pauses Controversial Dam Project on the Edge of Zion National Park",
+      "language": "en",
+      "attribution_url": "https://insideclimatenews.org/news/05122026/utah-cove-reservoir-dam-project-paused/",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-05",
+      "publication_time_source_url": "https://insideclimatenews.org/news/05122026/utah-cove-reservoir-dam-project-paused/",
+      "tone": "mixed",
+      "tone_rationale": "Environmental journalism reports withdrawal of a draft impact statement pending further analysis; water supply and conservation implications remain contested.",
+      "topics": [
+        "water",
+        "environmental review",
+        "reservoir"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index",
+      "author": "Wyatt Myskow"
+    },
+    {
+      "id": "san-antonio-pantry-20261205",
+      "original_url": "https://news4sanantonio.com/news/local/boeing-partners-with-san-antonio-food-bank-to-provide-fresh-food-to-500-families",
+      "outlet": "News 4 San Antonio",
+      "headline_original": "Boeing partners with San Antonio Food Bank to provide fresh food to 500 families",
+      "language": "en",
+      "attribution_url": "https://news4sanantonio.com/news/local/boeing-partners-with-san-antonio-food-bank-to-provide-fresh-food-to-500-families",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-05",
+      "publication_time_source_url": "https://news4sanantonio.com/news/local/boeing-partners-with-san-antonio-food-bank-to-provide-fresh-food-to-500-families",
+      "tone": "positive",
+      "tone_rationale": "Local reporting describes a completed food distribution; the household count is attributed to organizers.",
+      "topics": [
+        "food assistance",
+        "community"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index",
+      "author": "Jessica Warner"
     }
   ]
 }
