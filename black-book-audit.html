@@ -4952,21 +4952,28 @@ for (const card of cards) {
     citations.get(url).set(card, source);
   }
 }
-for (const group of citations.values()) {
+for (const [url, group] of citations) {
   if (group.size < 2) continue;
+  for (const [card, source] of group) {
+    source.id = card.id + '-citation-' + url;
+    if (location.hash === '#' + encodeURIComponent(source.id)) {
+      source.closest('details').open = true;
+    }
+  }
   for (const [card, source] of group) {
     const related = document.createElement('details');
     const summary = document.createElement('summary');
     summary.textContent = 'Other cases citing this URL (' + (group.size - 1) + ')';
     related.append(summary);
     const items = document.createElement('ul');
-    for (const other of group.keys()) {
+    for (const [other, otherSource] of group) {
       if (other === card) continue;
       const item = document.createElement('li');
       const link = document.createElement('a');
-      link.href = '#' + other.id;
+      link.href = '#' + encodeURIComponent(otherSource.id);
       link.textContent = other.querySelector('h2').textContent;
-      link.addEventListener('click', () => {
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         field.value = '';
         field.dispatchEvent(new Event('input'));
       });
