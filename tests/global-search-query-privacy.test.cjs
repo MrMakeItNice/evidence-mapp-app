@@ -523,10 +523,10 @@ test('genuine empty scholarly result arrays remain successful zero-match searche
 test('result-section navigation links to unique keyboard-focusable headings with touch targets', () => {
   const nav = html.match(/<nav class="result-jumps" aria-label="Search result sections">([\s\S]*?)<\/nav>/);
   assert.ok(nav, 'section navigation is named for assistive technology');
-  const targets = ['scholarly-results-heading', 'archive-results-heading', 'external-tools-heading'];
+  const targets = ['scholarly-results-heading', 'archive-results-heading', 'rabbit-results-heading', 'external-tools-heading'];
   const links = [...nav[1].matchAll(/<a href="#([^"]+)">([^<]+)<\/a>/g)];
   assert.deepEqual(links.map(link => link[1]), targets);
-  assert.deepEqual(links.map(link => link[2]), ['Scholarly results', 'Published case matches', 'External search tools']);
+  assert.deepEqual(links.map(link => link[2]), ['Scholarly results', 'Published case matches', 'Rabbit Hole topics', 'External search tools']);
   for (const id of targets) {
     assert.equal([...html.matchAll(new RegExp('id="' + id + '"', 'g'))].length, 1);
     assert.match(html, new RegExp('<h2 id="' + id + '" class="result-heading" tabindex="-1">'));

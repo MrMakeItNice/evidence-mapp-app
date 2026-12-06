@@ -10,6 +10,12 @@ A source-grounded research workspace for case files, claims, source references, 
 
 GitHub Pages is the browser-facing host. Supabase Edge Functions serve JSON APIs and retain a synchronized HTML copy; Supabase gateway headers can prevent rendering HTML directly, so use the primary browser address.
 
+## Rabbit Hole topic collection (December 6, 2026)
+
+`rabbit-hole.html#topics-2026` adds all 50 topics from the owner-supplied stupidDOPE roundup as public research leads. Readers can search locally, filter by category and claim status, expand evidence notes, open source references and share individual topic links. Each topic preserves its source item number and distinguishes the discovery article from independently selected context. Global Search shows these topics in a separate section with visible uncertainty labels. Existing case records and private workspace permissions are unchanged.
+
+The collection contains independently written questions and assessments, not copied article text or 50 verified findings. See [provenance, review scope and integration notes](docs/rabbit-hole-topics-2026.md) and the versioned [topic data](rabbit-hole-topics-2026.json).
+
 ## World Religions & Accountability (November 14, 2026)
 
 The public GitHub Pages site now links to `religion-accountability.html` from the homepage and reader menu. The section begins with Watch Tower/Bible Students research and the existing `jehovahs-witnesses.html` hub. `watchtower-authority-history.html` compares Russell’s 1904 congregational model, the 1932 transition, and the 1938 appointment resolution. It identifies source types and reading limits, distinguishes documented policy from religious interpretation, and includes one understanding check. Study continuity and the next research topic are recorded in `docs/watchtower-study-progress.md`.
