@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "public_media_reports",
-  "checked_at": "2026-12-06T02:00:38Z",
-  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 morning: six additional individually reviewed original links; Phys.org, Border Lens and UNDP pages retrieved via Exa. All date-only because exact publication hours or timezones were not established on original pages. Some reports describe earlier developments; research and project estimates are attributed, not independently audited. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 evening: five original-source link-only records; one explicit PT timestamp, four date-only. Caseville displayed time is an update, not confirmed original publication time. JGI original page retrieved via Exa. No new geographic pins; translated headline AI-assisted; awards, projects and research are attributed reports, not independent verification. Sample only; no exact-window or global coverage claim. December 5 morning: five source-reviewed link-only records, including four date-only and one explicit IST time. The Hindu, MMO News and Mongabay Latam originals retrieved through Exa. Mongabay is a roundup of earlier ongoing projects, not multiple fresh events. No new pins or independent investigation findings. No global or exact-window completeness claim. December 5 evening: six source-reviewed link-only records, five date-only; one publisher-displayed CST timestamp. No new geographic pins. Disaster assistance updates are distinct from original disaster reports; no independent claim verification or global census.",
+  "checked_at": "2026-12-06T14:02:01Z",
+  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 morning: six additional individually reviewed original links; Phys.org, Border Lens and UNDP pages retrieved via Exa. All date-only because exact publication hours or timezones were not established on original pages. Some reports describe earlier developments; research and project estimates are attributed, not independently audited. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 evening: five original-source link-only records; one explicit PT timestamp, four date-only. Caseville displayed time is an update, not confirmed original publication time. JGI original page retrieved via Exa. No new geographic pins; translated headline AI-assisted; awards, projects and research are attributed reports, not independent verification. Sample only; no exact-window or global coverage claim. December 5 morning: five source-reviewed link-only records, including four date-only and one explicit IST time. The Hindu, MMO News and Mongabay Latam originals retrieved through Exa. Mongabay is a roundup of earlier ongoing projects, not multiple fresh events. No new pins or independent investigation findings. No global or exact-window completeness claim. December 5 evening: six source-reviewed link-only records, five date-only; one publisher-displayed CST timestamp. No new geographic pins. Disaster assistance updates are distinct from original disaster reports; no independent claim verification or global census. December 6 morning: seven link-only source-reviewed metadata records; original Fiji, Ecuador and Argentina pages retrieved through Exa. Date-only publication metadata used conservatively; no new pins or independently verified outcomes. Includes earlier activities newly reported.",
   "reports": [
     {
       "id": "malabon-mangroves-20261130",
@@ -1514,6 +1514,158 @@
       "publication_status": "published",
       "editorial_status": "cleared_for_public_index",
       "author": "Jessica Warner"
+    },
+    {
+      "id": "yalava-water-20261206",
+      "original_url": "https://www.fijivillage.com/news-/after-36-year-wait-19-families-in-yalava-labasa-gain-access-to-clean-drinking-water-224e00/",
+      "outlet": "FijiVillage",
+      "headline_original": "After 36-year wait, 19 families in Yalava, Labasa, gain access to clean drinking water",
+      "language": "en",
+      "attribution_url": "https://www.fijivillage.com/news-/after-36-year-wait-19-families-in-yalava-labasa-gain-access-to-clean-drinking-water-224e00/",
+      "publisher_country": "Fiji",
+      "author": "Mohammed Feroz",
+      "published_date_reported": "2026-12-06",
+      "publication_time_source_url": "https://www.fijivillage.com/news-/after-36-year-wait-19-families-in-yalava-labasa-gain-access-to-clean-drinking-water-224e00/",
+      "tone": "positive",
+      "tone_rationale": "Local reporting cites a community project leader describing completed water infrastructure for 19 households; independent water quality and reliability were not assessed.",
+      "topics": [
+        "water",
+        "community infrastructure"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "paluguillo-cleanup-20261206",
+      "original_url": "https://www.ppelverdadero.com.ec/2026/12/voluntarios-retiraron-mas-de-dos.html",
+      "outlet": "PP El Verdadero",
+      "headline_original": "Voluntarios retiraron más de dos toneladas de residuos en los páramos de Paluguillo",
+      "language": "es",
+      "attribution_url": "https://www.ppelverdadero.com.ec/2026/12/voluntarios-retiraron-mas-de-dos.html",
+      "publisher_country": "Ecuador",
+      "author": "Jesus Oswaldo Checa",
+      "published_date_reported": "2026-12-06",
+      "publication_time_source_url": "https://www.ppelverdadero.com.ec/2026/12/voluntarios-retiraron-mas-de-dos.html",
+      "tone": "positive",
+      "tone_rationale": "Local coverage attributed to FONAG reports volunteer waste removal near a water catchment; water quality outcomes have not been measured.",
+      "topics": [
+        "water",
+        "volunteering",
+        "restoration"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index",
+      "headline_translated": "Volunteers removed more than two tonnes of waste in the Paluguillo highlands",
+      "translation_attribution": "AI-assisted English translation for Evidence Atlas"
+    },
+    {
+      "id": "bariloche-water-maintenance-20261206",
+      "original_url": "https://rionegrino.com/tres-barrios-de-bariloche-convocan-a-trabajar-en-la-toma-de-agua/",
+      "outlet": "Rionegrino",
+      "headline_original": "Tres barrios de Bariloche convocan a trabajar en la toma de agua",
+      "language": "es",
+      "attribution_url": "https://rionegrino.com/tres-barrios-de-bariloche-convocan-a-trabajar-en-la-toma-de-agua/",
+      "publisher_country": "Argentina",
+      "author": "Redacción Rionegrino",
+      "published_date_reported": "2026-12-06",
+      "publication_time_source_url": "https://rionegrino.com/tres-barrios-de-bariloche-convocan-a-trabajar-en-la-toma-de-agua/",
+      "tone": "positive",
+      "tone_rationale": "Regional reporting describes neighborhood maintenance of a longstanding water intake and a new volunteer call; the next workday's completion is not established.",
+      "topics": [
+        "water",
+        "volunteering",
+        "maintenance"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index",
+      "headline_translated": "Three Bariloche neighborhoods call for work on the water intake",
+      "translation_attribution": "AI-assisted English translation for Evidence Atlas"
+    },
+    {
+      "id": "burkina-volunteer-training-20261206",
+      "original_url": "https://beninwebtv.com/burkina-faso-volontariat-226000-volontaires-3500-formes-2026/",
+      "outlet": "Bénin Web TV",
+      "headline_original": "Burkina Faso : plus de 226 000 volontaires mobilisés, 3 500 formés en 2026",
+      "language": "fr",
+      "attribution_url": "https://beninwebtv.com/burkina-faso-volontariat-226000-volontaires-3500-formes-2026/",
+      "publisher_country": "Benin",
+      "author": "Samuel Chinedu Okafor",
+      "published_date_reported": "2026-12-06",
+      "publication_time_source_url": "https://beninwebtv.com/burkina-faso-volontariat-226000-volontaires-3500-formes-2026/",
+      "tone": "positive",
+      "tone_rationale": "Regional reporting cites the national volunteer program's cumulative participation and 2026 training totals; not independently audited.",
+      "topics": [
+        "volunteering",
+        "training"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index",
+      "headline_translated": "Burkina Faso: more than 226,000 volunteers mobilized cumulatively, 3,500 trained in 2026",
+      "translation_attribution": "AI-assisted English translation for Evidence Atlas"
+    },
+    {
+      "id": "ouesse-school-safety-20261206",
+      "original_url": "https://beninwebtv.com/benin-ouesse-sgds-chicanes-securite-routiere-ecoles/",
+      "outlet": "Bénin Web TV",
+      "headline_original": "Bénin : des chicanes pour sécuriser les abords de deux écoles à Ouèssè",
+      "language": "fr",
+      "attribution_url": "https://beninwebtv.com/benin-ouesse-sgds-chicanes-securite-routiere-ecoles/",
+      "publisher_country": "Benin",
+      "author": "Mohamed ISSA",
+      "published_date_reported": "2026-12-06",
+      "publication_time_source_url": "https://beninwebtv.com/benin-ouesse-sgds-chicanes-securite-routiere-ecoles/",
+      "tone": "positive",
+      "tone_rationale": "Regional reporting describes traffic calming equipment delivered to two schools on December 4; injury reduction has not been measured.",
+      "topics": [
+        "school safety",
+        "community"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index",
+      "headline_translated": "Benin: traffic-calming barriers to improve safety near two schools in Ouèssè",
+      "translation_attribution": "AI-assisted English translation for Evidence Atlas"
+    },
+    {
+      "id": "congo-tumaini-vaccine-20261206",
+      "original_url": "https://beninwebtv.com/ebola-rdc-tumaini-350-volontaires-vaccins-decembre-2026/",
+      "outlet": "Bénin Web TV",
+      "headline_original": "Ebola en RDC : plus de 350 volontaires dans l’essai vaccinal, un troisième candidat attendu",
+      "language": "fr",
+      "attribution_url": "https://beninwebtv.com/ebola-rdc-tumaini-350-volontaires-vaccins-decembre-2026/",
+      "publisher_country": "Benin",
+      "author": "Léon KABORÉ",
+      "published_date_reported": "2026-12-06",
+      "publication_time_source_url": "https://beninwebtv.com/ebola-rdc-tumaini-350-volontaires-vaccins-decembre-2026/",
+      "tone": "mixed",
+      "tone_rationale": "The article reports vaccine trial enrollment corroborated by WHO's December 4 update, alongside ongoing outbreak impacts; efficacy is not established.",
+      "topics": [
+        "health",
+        "Ebola",
+        "vaccine research"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index",
+      "headline_translated": "Ebola in the DRC: more than 350 volunteers in vaccine trial, third candidate expected",
+      "translation_attribution": "AI-assisted English translation for Evidence Atlas"
+    },
+    {
+      "id": "nickelate-superconductivity-20261206",
+      "original_url": "https://www.sciencedaily.com/releases/2026/11/261130075038.htm",
+      "outlet": "ScienceDaily",
+      "headline_original": "Two quantum clues could crack the mystery of high-temperature superconductivity",
+      "language": "en",
+      "attribution_url": "https://www.sciencedaily.com/releases/2026/11/261130075038.htm",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-06",
+      "publication_time_source_url": "https://www.sciencedaily.com/releases/2026/11/261130075038.htm",
+      "tone": "positive",
+      "tone_rationale": "Institution-supplied research coverage reports experimental evidence on nickelate superconductors; practical applications and independent replication are not established.",
+      "topics": [
+        "science",
+        "superconductivity"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
     }
   ]
 }
