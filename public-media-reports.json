@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "public_media_reports",
-  "checked_at": "2026-12-06T14:02:01Z",
-  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 morning: six additional individually reviewed original links; Phys.org, Border Lens and UNDP pages retrieved via Exa. All date-only because exact publication hours or timezones were not established on original pages. Some reports describe earlier developments; research and project estimates are attributed, not independently audited. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 evening: five original-source link-only records; one explicit PT timestamp, four date-only. Caseville displayed time is an update, not confirmed original publication time. JGI original page retrieved via Exa. No new geographic pins; translated headline AI-assisted; awards, projects and research are attributed reports, not independent verification. Sample only; no exact-window or global coverage claim. December 5 morning: five source-reviewed link-only records, including four date-only and one explicit IST time. The Hindu, MMO News and Mongabay Latam originals retrieved through Exa. Mongabay is a roundup of earlier ongoing projects, not multiple fresh events. No new pins or independent investigation findings. No global or exact-window completeness claim. December 5 evening: six source-reviewed link-only records, five date-only; one publisher-displayed CST timestamp. No new geographic pins. Disaster assistance updates are distinct from original disaster reports; no independent claim verification or global census. December 6 morning: seven link-only source-reviewed metadata records; original Fiji, Ecuador and Argentina pages retrieved through Exa. Date-only publication metadata used conservatively; no new pins or independently verified outcomes. Includes earlier activities newly reported.",
+  "checked_at": "2026-12-07T02:02:12.498Z",
+  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 morning: six additional individually reviewed original links; Phys.org, Border Lens and UNDP pages retrieved via Exa. All date-only because exact publication hours or timezones were not established on original pages. Some reports describe earlier developments; research and project estimates are attributed, not independently audited. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 evening: five original-source link-only records; one explicit PT timestamp, four date-only. Caseville displayed time is an update, not confirmed original publication time. JGI original page retrieved via Exa. No new geographic pins; translated headline AI-assisted; awards, projects and research are attributed reports, not independent verification. Sample only; no exact-window or global coverage claim. December 5 morning: five source-reviewed link-only records, including four date-only and one explicit IST time. The Hindu, MMO News and Mongabay Latam originals retrieved through Exa. Mongabay is a roundup of earlier ongoing projects, not multiple fresh events. No new pins or independent investigation findings. No global or exact-window completeness claim. December 5 evening: six source-reviewed link-only records, five date-only; one publisher-displayed CST timestamp. No new geographic pins. Disaster assistance updates are distinct from original disaster reports; no independent claim verification or global census. December 6 morning: seven link-only source-reviewed metadata records; original Fiji, Ecuador and Argentina pages retrieved through Exa. Date-only publication metadata used conservatively; no new pins or independently verified outcomes. Includes earlier activities newly reported. December 6 evening: six source-reviewed link-only records; two explicitly timed SAST articles and four date-only records. Original publisher text retrieved via Exa or web. The Tauranga and Gumine articles report earlier community work; Bhiwandi shows an update time only. Daily Maverick participates in the Missionvale food campaign. No new pins, unreviewed accusations, or independent investigation findings. Coverage remains a limited sample.",
   "reports": [
     {
       "id": "malabon-mangroves-20261130",
@@ -1663,6 +1663,130 @@
       "topics": [
         "science",
         "superconductivity"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "tauranga-food-drive-20261206",
+      "original_url": "https://www.nzherald.co.nz/bay-of-plenty-times/news/christmas-appeal-emergency-services-food-drive-delivers-12000-items-to-tauranga-community-foodbank/HLATITGSOZFORH73TGFU7UH2VE/",
+      "outlet": "NZ Herald / Bay of Plenty Times",
+      "headline_original": "Christmas Appeal: Emergency services food drive delivers 12,000 items to Tauranga Community Foodbank",
+      "language": "en",
+      "attribution_url": "https://www.nzherald.co.nz/bay-of-plenty-times/news/christmas-appeal-emergency-services-food-drive-delivers-12000-items-to-tauranga-community-foodbank/HLATITGSOZFORH73TGFU7UH2VE/",
+      "author": "Kaitlyn Morrell",
+      "publisher_country": "New Zealand",
+      "published_date_reported": "2026-12-06",
+      "publication_time_source_url": "https://www.nzherald.co.nz/bay-of-plenty-times/news/christmas-appeal-emergency-services-food-drive-delivers-12000-items-to-tauranga-community-foodbank/HLATITGSOZFORH73TGFU7UH2VE/",
+      "tone": "positive",
+      "tone_rationale": "Regional reporting describes a completed collection of food for local families; the drive occurred the previous week and the original displayed time has no explicit timezone.",
+      "topics": [
+        "food security",
+        "volunteering"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "gumine-drought-relief-20261206",
+      "original_url": "https://www.pnghauslain.com/gumine-professionals-raise-over-k179-000-for-el-ni-o-drought-relief/",
+      "outlet": "PNG Hauslain",
+      "headline_original": "GUMINE PROFESSIONALS RAISE OVER K179,000 FOR EL NIÑO DROUGHT RELIEF",
+      "language": "en",
+      "attribution_url": "https://www.pnghauslain.com/gumine-professionals-raise-over-k179-000-for-el-ni-o-drought-relief/",
+      "author": "Kerebi David",
+      "publisher_country": "Papua New Guinea",
+      "published_date_reported": "2026-12-06",
+      "publication_time_source_url": "https://www.pnghauslain.com/gumine-professionals-raise-over-k179-000-for-el-ni-o-drought-relief/",
+      "tone": "positive",
+      "tone_rationale": "Local reporting describes community-funded food relief with two distributions reported complete; the third remains planned and beneficiary estimates are attributed.",
+      "topics": [
+        "drought",
+        "community relief",
+        "food security"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "witsands-fire-20261206",
+      "original_url": "https://www.dailymaverick.co.za/article/2026-12-06-i-lost-everything-2000-displaced-as-fire-destroys-500-homes-in-witsands/",
+      "outlet": "Daily Maverick",
+      "headline_original": "‘I lost everything’ — 2,000 displaced as fire destroys 500 homes in Witsands",
+      "language": "en",
+      "attribution_url": "https://www.dailymaverick.co.za/article/2026-12-06-i-lost-everything-2000-displaced-as-fire-destroys-500-homes-in-witsands/",
+      "author": "Takudzwa Pongweni",
+      "publisher_country": "South Africa",
+      "published_at": "2026-12-06T18:57:00+02:00",
+      "published_date_reported": "2026-12-06",
+      "publication_time_source_url": "https://www.dailymaverick.co.za/article/2026-12-06-i-lost-everything-2000-displaced-as-fire-destroys-500-homes-in-witsands/",
+      "tone": "negative",
+      "tone_rationale": "Municipal estimates quoted by local journalism indicate extensive housing loss and displacement; registration remains incomplete and cause is unknown.",
+      "topics": [
+        "fire",
+        "displacement",
+        "humanitarian relief"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "bhiwandi-blood-donation-20261206",
+      "original_url": "https://www.freepressjournal.in/mumbai/bhiwandi-blood-donation-camp-collects-410-units-as-over-500-volunteers-turn-up-for-falah-e-aam-trusts-humanitarian-initiative",
+      "outlet": "Free Press Journal",
+      "headline_original": "Bhiwandi Blood Donation Camp Collects 410 Units As Over 500 Volunteers Turn Up For Falah-e-Aam Trust's Humanitarian Initiative",
+      "language": "en",
+      "attribution_url": "https://www.freepressjournal.in/mumbai/bhiwandi-blood-donation-camp-collects-410-units-as-over-500-volunteers-turn-up-for-falah-e-aam-trusts-humanitarian-initiative",
+      "author": "Danish Azmi",
+      "publisher_country": "India",
+      "published_date_reported": "2026-12-06",
+      "publication_time_source_url": "https://www.freepressjournal.in/mumbai/bhiwandi-blood-donation-camp-collects-410-units-as-over-500-volunteers-turn-up-for-falah-e-aam-trusts-humanitarian-initiative",
+      "tone": "positive",
+      "tone_rationale": "Local reporting describes a completed blood donation event supported by blood banks; counts are attributed and displayed time is an update, not confirmed first publication.",
+      "topics": [
+        "blood donation",
+        "volunteers",
+        "health"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "missionvale-holiday-hunger-20261206",
+      "original_url": "https://www.dailymaverick.co.za/article/2026-12-06-estelles-buckets-help-missionvale-families-weather-holiday-hunger-as-r580-grant-falls-short",
+      "outlet": "Daily Maverick",
+      "headline_original": "‘Estelle’s Buckets’ help Missionvale families weather holiday hunger as R580 grant falls short",
+      "language": "en",
+      "attribution_url": "https://www.dailymaverick.co.za/article/2026-12-06-estelles-buckets-help-missionvale-families-weather-holiday-hunger-as-r580-grant-falls-short",
+      "author": "Kyran Blaauw",
+      "publisher_country": "South Africa",
+      "published_at": "2026-12-06T21:40:00+02:00",
+      "published_date_reported": "2026-12-06",
+      "publication_time_source_url": "https://www.dailymaverick.co.za/article/2026-12-06-estelles-buckets-help-missionvale-families-weather-holiday-hunger-as-r580-grant-falls-short",
+      "tone": "mixed",
+      "tone_rationale": "The outlet reports on its own food assistance campaign and household testimony about ongoing food insecurity; program impact is not independently audited.",
+      "topics": [
+        "food security",
+        "community aid"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "swi-snf-cancer-research-20261206",
+      "original_url": "https://www.sciencedaily.com/releases/2026/11/261130075014.htm",
+      "outlet": "ScienceDaily",
+      "headline_original": "One in five cancers may share the same hidden weakness",
+      "language": "en",
+      "attribution_url": "https://www.sciencedaily.com/releases/2026/11/261130075014.htm",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-06",
+      "publication_time_source_url": "https://www.sciencedaily.com/releases/2026/11/261130075014.htm",
+      "tone": "positive",
+      "tone_rationale": "Institution-supplied coverage of a Nature study describes chromatin regulation and potential cancer research relevance, not a proven treatment.",
+      "topics": [
+        "cancer research",
+        "chromatin"
       ],
       "publication_status": "published",
       "editorial_status": "cleared_for_public_index"
