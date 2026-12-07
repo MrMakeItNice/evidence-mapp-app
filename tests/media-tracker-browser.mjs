@@ -43,7 +43,7 @@ try{
   await page.clock.setFixedTime(new Date(date)); // Keep native timers running across both viewport passes.
   let unavailable=false,invalid=false,stale=false,older=false,empty=false,replacementFeed=false,bidiFixture=false,fallbackLanguage='',feedRequests=0;
   let timedPublication='2000-01-01T12:00:00Z';
-  let holdSearchModule=true,releaseSearchModule;
+  let holdSearchModule=true,releaseSearchModule,holdFeed;
   const searchModuleGate=new Promise(resolve=>{releaseSearchModule=resolve;});
   // Observe the real request signals to check deadline cleanup after a successful retry.
   await page.addInitScript(()=>{
@@ -64,6 +64,7 @@ try{
     if(url===base+'/media-tracker-ui.mjs'&&holdSearchModule)await searchModuleGate;
     if(url===base+'/public-media-reports.json'){
       feedRequests++;
+      if(holdFeed)await holdFeed;
       if(stallMode)return route.continue();
       const exported=bidiFixture?{...feed,reports:[story('bidi',{language:'ar',headline_original:'(2026) عنوان تجريبي C++',headline_translated:'(2026) Synthetic C++ headline',translation_attribution:'Synthetic test translation'})]}:replacementFeed?{...feed,reports:[story('replacement',{language:'pt',publisher_country:'Other country',outlet:'Other outlet'})]}:fallbackLanguage?{...feed,reports:[story('language-fixture',{language:fallbackLanguage})]}:empty?{...feed,reports:[]}:older?{...feed,reports:feed.reports.map(r=>({...r,published_at:r.published_at?timedPublication:null,published_date_reported:r.published_at?null:'2026-12-02'}))}:invalid?{...feed,reports:[...feed.reports,story('d',{editorial_status:'pending',headline_original:'Private fixture never visible'})]}:stale?{...feed,checked_at:'2000-01-01T00:00:00Z'}:feed;
       return route.fulfill({status:unavailable?503:200,contentType:'application/json',body:JSON.stringify(exported)});
@@ -623,13 +624,19 @@ try{
   await summary.focus();
   assert.equal(await disclosure.evaluate(el=>el.open),true,'coverage notes are expanded before refresh');
   const beforeCoverageRefresh=feedRequests;
-  await returnToVisiblePage();
+  let releaseFeed;
+  holdFeed=new Promise(resolve=>{releaseFeed=resolve;});
+  try{
+    await returnToVisiblePage();
+    await page.locator('#media-status').filter({hasText:'Loading public reporting feed'}).waitFor();
+    assert.equal(await page.locator('#media-coverage').textContent(),'Updating coverage notes…');
+    assert.equal(await summary.evaluate(el=>el===document.activeElement&&el.parentElement.open),true,'refresh preserves focus and the expanded notes');
+  }finally{releaseFeed();holdFeed=null;}
   await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
   assert.equal(feedRequests,beforeCoverageRefresh+1);
-  assert.equal(await page.evaluate(()=>document.activeElement.id),'media-refresh','refresh retains a nearby keyboard position when coverage notes disappear');
-  await page.keyboard.press('Tab');
-  assert.equal(await summary.evaluate(el=>el===document.activeElement&&el.parentElement.open),true,'one Tab returns to the expanded notes');
-  console.log((mobile?'Mobile viewport':'Desktop')+' keyboard return to expanded coverage notes after background refresh passed.');
+  assert.equal(await summary.evaluate(el=>el===document.activeElement&&el.parentElement.open),true,'successful refresh leaves focus in the expanded notes');
+  await checkCoverage();
+  console.log((mobile?'Mobile viewport':'Desktop')+' coverage disclosure focus stayed in place during background refresh.');
   const searchHasFocus=()=>page.locator('#media-query').evaluate(el=>el===document.activeElement);
   for(const target of [storyActions.nth(0),cluster]){
     await target.focus();const before=feedRequests;await returnToVisiblePage();
@@ -698,8 +705,9 @@ try{
   stale=false;await page.locator('#media-refresh').click();
   await page.locator('#media-status').filter({hasText:'Checked in latest briefing window'}).waitFor();
   await checkCoverage();
-  invalid=true;await page.locator('#media-refresh').click();
+  invalid=true;await summary.focus();await returnToVisiblePage();
   await page.locator('#media-status').filter({hasText:'Public reporting feed unavailable'}).waitFor();
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'media-refresh','a failed background refresh moves focus to the retry control');
   assert.equal(await page.locator('[data-tone="positive"] strong').textContent(),'—');
   assert.equal(await page.locator('#media-clusters button').count(),0);
   assert.equal(await page.locator('#media-results article').count(),0);

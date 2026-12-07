@@ -110,8 +110,7 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     const tallies=[...document.querySelectorAll('.media-tallies [data-tone]')];
     daySearch.hidden=true;
     if(!feed){
-      if(coverageDetails.contains(document.activeElement))$('media-refresh').focus();
-      coverage.textContent='';coverageDetails.hidden=true;view=null;
+      view=null;
       for(const row of tallies)row.querySelector('strong').textContent='—';
       $('media-result-total').textContent='';viewHandler(null,mode());return;
     }
@@ -126,7 +125,6 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     status.textContent=(view.allDates?'All indexed dates':view.searching?'Search results across indexed dates':'Today: '+view.day+' (Pacific)')+' · '+view.reports.length+' indexed reports · '+view.unlocated.length+' without mapped location · '+view.undated.length+' without publication timestamp ('+view.dateOnly.length+' publisher-date-only). Feed checked: ';
     const checked=make('time',pacificTimestamp(feed.checked_at));checked.dateTime=feed.checked_at;checked.title='Export timestamp: '+feed.checked_at;
     status.append(checked,document.createTextNode('. Feed freshness: '+freshnessText+' ('+freshness.window+' Pacific); this does not establish coverage completeness.'));
-    coverage.textContent=feed.coverage_note;coverageDetails.hidden=false;
     $('media-result-total').textContent='('+view.reports.length+')';
     for(const [name,count] of view.outlets)outlets.append(make('li',name+': '+count));
     for(const cluster of view.clusters){
@@ -154,7 +152,9 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
   }
   async function refresh(){
     lastRefresh=Date.now();lastRefreshKey=refreshKey();
-    const request=++generation;feed=null;render();status.textContent='Loading public reporting feed; counts unavailable.';
+    const request=++generation;feed=null;
+    if(!coverageDetails.hidden)coverage.textContent='Updating coverage notes…';
+    render();status.textContent='Loading public reporting feed; counts unavailable.';
     // Bound both the response headers and JSON body, so a stalled connection can be retried.
     const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),12000);
     try{
@@ -164,8 +164,15 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
       // Producer-side clearance is still required; browser checks cannot undo an exposure.
       const next=validatePublicMediaExport(await response.json());
       if(request!==generation)return;
+      coverage.textContent=next.coverage_note;coverageDetails.hidden=false;
       feed=next;populate(country,feed.reports.map(r=>r.publisher_country),'All countries');populate(language,feed.reports.map(r=>r.language),'All languages',languageLabel);populate(outlet,feed.reports.map(r=>r.outlet),'All outlets');render();
-    }catch(error){if(request!==generation)return;feed=null;render();status.textContent=controller.signal.aborted?'Public reporting feed timed out. Use Refresh feed to try again; counts unavailable.':'Public reporting feed unavailable. Use Refresh feed to try again; counts unavailable.';}
+    }catch(error){
+      if(request!==generation)return;
+      if(coverageDetails.contains(document.activeElement))$('media-refresh').focus();
+      coverage.textContent='';coverageDetails.hidden=true;
+      feed=null;render();
+      status.textContent=controller.signal.aborted?'Public reporting feed timed out. Use Refresh feed to try again; counts unavailable.':'Public reporting feed unavailable. Use Refresh feed to try again; counts unavailable.';
+    }
     finally{clearTimeout(deadline);}
   }
   daySearch.addEventListener('click',()=>{
