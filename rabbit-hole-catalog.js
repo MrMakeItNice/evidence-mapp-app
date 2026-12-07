@@ -208,7 +208,7 @@
     if (source.retrievedAt) details.push('retrieved ' + String(source.retrievedAt).slice(0, 10));
     if (details.length) provenance.append(document.createTextNode(' · ' + details.join(' · ')));
     provenance.append(document.createTextNode(' · '));
-    const dataLink = element('a', 'Open the full topic data');
+    const dataLink = element('a', 'View raw topic data (JSON)');
     dataLink.href = './rabbit-hole-topics-2026.json';
     provenance.append(dataLink);
     if (collection.reviewScope) provenance.append(element('span', 'Review scope: ' + collection.reviewScope, 'source-note'));
@@ -264,7 +264,7 @@
       collection = null;
       topics = [];
       output.replaceChildren();
-      status.textContent = 'The topic collection could not load. Retry, open the public topic data above, or visit the discovery article.';
+      status.textContent = 'The topic collection could not load. Retry, view the raw JSON above, or visit the discovery article.';
       retry.hidden = false;
     } finally {
       clearTimeout(timer);
