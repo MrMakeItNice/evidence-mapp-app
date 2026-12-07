@@ -427,16 +427,19 @@ try {
             assert.equal(await page.locator('#graph .node').nth(1).evaluate(el=>el===document.activeElement),true);
             await page.keyboard.press('Enter');
             assert.equal(await page.locator('#detail h2').evaluate(el=>el===document.activeElement),true);
-            assert.equal(await page.locator('#graph .node').nth(1).locator('rect').first().evaluate(el=>getComputedStyle(el).strokeWidth),'1.2px','card reverts after focus moves to inspected details');
+            const currentCard=page.locator('#graph .node').nth(1),border=currentCard.locator('rect').first();
+            assert.equal(await currentCard.getAttribute('aria-current'),'true');
+            assert.equal(await border.evaluate(el=>getComputedStyle(el).strokeDasharray),'5px, 3px','the source remains visibly current while focus moves to details');
             await page.keyboard.press('Escape');
-            assert.equal(await page.locator('#graph .node').nth(1).evaluate(el=>el===document.activeElement),true);
-            assert.equal(await page.locator('#graph .node').nth(1).locator('rect').first().evaluate(el=>getComputedStyle(el).strokeWidth),'3px');
+            assert.equal(await currentCard.evaluate(el=>el===document.activeElement),true);
+            assert.equal(await border.evaluate(el=>getComputedStyle(el).strokeWidth),'3px');
+            assert.equal(await border.evaluate(el=>getComputedStyle(el).strokeDasharray),'none','keyboard focus uses a solid border');
             assert.equal(new URL(page.url()).hash,hash);
           }
         }
       }
       await page.emulateMedia({forcedColors:'none'});await page.locator('#resetView').click();
-      console.log('PASS: native Tab/Shift+Tab exposes a 3px non-scaling full-card focus stroke on case/source cards at 320/768/1280px and 100%/125% diagram zoom, including forced colors; Enter moves focus to details, Escape restores the card ring, blur restores the normal source border and case identity is unchanged.');
+      console.log('PASS: native Tab/Shift+Tab exposes a 3px non-scaling full-card focus stroke on case/source cards at 320/768/1280px and 100%/125% diagram zoom, including forced colors; Enter moves focus to details, Escape restores the card ring, blur reveals the dashed current-source border and case identity is unchanged.');
       assert.equal(await page.locator('#graph').getAttribute('aria-describedby'),'diagramKeys');
       assert.match(await page.locator('#diagramKeys').textContent(),/arrow keys to pan the view/);
       const keyboardHelp=page.locator('#keyboardHelp'),keyboardSummary=keyboardHelp.locator('summary');
