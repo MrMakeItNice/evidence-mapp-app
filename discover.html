@@ -10,8 +10,7 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 :root{--navy:#101c31;--teal:#30cba9;--ink:#1b3047;--sub:#617486;--line:#dde7ed;font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);background:#f5f7fa}
 *{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}button,input{font:inherit}a{color:inherit}button{cursor:pointer}button:disabled{opacity:.6;cursor:wait}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #34b89c;outline-offset:3px}
-.case h3:focus-visible{outline:3px solid #34b89c;outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,#caseGrid h3:focus-visible{outline:3px solid #34b89c;outline-offset:3px}
 .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
 .top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:10;border-bottom:1px solid #264258}
 .top-inner{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:14px}
@@ -113,7 +112,7 @@ html{scroll-behavior:smooth;scroll-padding-top:86px}body{line-height:1.55}.wrap{
 </head><body>
 <header class="top"><div class="wrap top-inner"><a class="logo" href="./discover.html">✳ MAKE IT <b>NICE</b></a>
 <nav class="menu" aria-label="Main navigation">
-<a href="#pillars">Start here</a><a href="#updates">Latest news</a><a href="#history">Explore cases</a><a href="./paper-trails.html">✦ Paper Trails</a><a href="./connection-explorer.html">◎ Connection Explorer</a><a href="#progress">Positive progress</a><a href="./rabbit-hole.html">The Rabbit Hole</a><a href="./support.html">♡ Support</a>
+<a href="#pillars">Start here</a><a href="#updates">Latest news</a><a href="#history">Explore cases</a><a href="./black-book-audit.html">Black Book Audit</a><a href="./paper-trails.html">✦ Paper Trails</a><a href="./connection-explorer.html">◎ Connection Explorer</a><a href="#progress">Positive progress</a><a href="./rabbit-hole.html">The Rabbit Hole</a><a href="./support.html">♡ Support</a>
 <details class="more-nav"><summary>More topics <span aria-hidden="true">⌄</span></summary><div class="more-nav-panel">
 <a href="#narratives">Media comparison</a><a href="./research-quality.html">Research standards</a><a href="#memetic-warfare">Media documents</a><a href="./covid-investigation.html">COVID-19</a><a href="./religion-accountability.html">World Religions &amp; Accountability</a><a href="./jehovahs-witnesses.html">JW history</a><a href="./healing.html">Healing &amp; Support</a><a href="./healing.html#human-design">Human Design</a><a href="#about">About the project</a><a href="./index.html?workspace=1">Researcher workspace</a>
 </div></details></nav></div></header>
@@ -328,13 +327,13 @@ function openCase(id){
 $("caseGrid").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b)openCase(b.dataset.id)});
 $("featuredCase").addEventListener("click",()=>{let c=cases.find(c=>/cointelpro/i.test(c.title));if(c)openCase(c.id);else document.getElementById("history").scrollIntoView()});
 $("moreCases").addEventListener("click",()=>{
- const firstNewIndex=shown;
+ const previouslyShown=shown;
  shown+=9;
  renderCases();
- const firstNewHeading=$("caseGrid").children[firstNewIndex]?.querySelector("h3");
- if(firstNewHeading){
-  firstNewHeading.tabIndex=-1;
-  firstNewHeading.focus();
+ const nextHeading=$("caseGrid").children[previouslyShown]?.querySelector("h3");
+ if(nextHeading){
+  nextHeading.tabIndex=-1;
+  nextHeading.focus();
  }
 });
 $("searchForm").addEventListener("submit",e=>{e.preventDefault();search=$("searchInput").value.trim();shown=9;renderCases()});
