@@ -78,13 +78,13 @@ test('editorial source limitations are visible and described without relabeling 
   assert.match(html,/<article\b[^>]*aria-describedby="article-source-status"/);
   assert.match(html,/research pathways in this edition link to related Evidence Atlas pages, not original source documents/i);
   const routes=[
-    ['', ['./shared-future.html#history','./discover.html']],
-    ['?story=', ['./shared-future.html#history','./discover.html']],
-    ['?story=history', ['./shared-future.html#history','./discover.html']],
+    ['', ['./shared-future.html#history','./discover.html','./paper-trails.html','./connection-explorer.html']],
+    ['?story=', ['./shared-future.html#history','./discover.html','./paper-trails.html','./connection-explorer.html']],
+    ['?story=history', ['./shared-future.html#history','./discover.html','./paper-trails.html','./connection-explorer.html']],
     ['?story=money', ['./paper-trails.html','./connection-explorer.html']],
-    ['?story=mind', ['./shared-future.html#standards','./shared-future.html']],
-    ['?story=missing', ['./shared-future.html#history','./discover.html']],
-    ['?story=__proto__', ['./shared-future.html#history','./discover.html']]
+    ['?story=mind', ['./shared-future.html#standards','./shared-future.html','./paper-trails.html','./connection-explorer.html']],
+    ['?story=missing', ['./shared-future.html#history','./discover.html','./paper-trails.html','./connection-explorer.html']],
+    ['?story=__proto__', ['./shared-future.html#history','./discover.html','./paper-trails.html','./connection-explorer.html']]
   ];
   for(const [search,expected] of routes){
     const page=render(search),children=page.article.children;
@@ -96,6 +96,7 @@ test('editorial source limitations are visible and described without relabeling 
     const index=children.findIndex(n=>n.tag==='h3'&&n.textContent==='Research pathways (not source citations)');
     assert.ok(index>=0);assert.equal(children[index+1].tag,'ul');
     assert.deepEqual(children[index+1].children.map(n=>n.children[0].href),expected);
+    assert.equal(children.some(node=>node.className==='tools'),false,'the article has one set of research links');
     assert.equal(page.current.length,1);assert.match(page.current[0].href,/#article$/);
     assert.equal(page.focusCalls,0);
   }
