@@ -8,6 +8,10 @@ const boardHtml=await readFile(new URL('../evidence-board.html',import.meta.url)
 const cases=[{id:1,title:'Fixture investigation',summary:'Public fixture summary'}];
 const references=[{case_id:1,title:'Fixture source A',publisher:'Fixture archive',url:'https://records.example/a'},
   {case_id:1,title:'Fixture source B',publisher:'Fixture archive',url:'https://records.example/b'}];
+// The current-citation marker may change while card geometry and content stay stable.
+async function diagramMarkup(page) {
+  return (await page.locator('#graph').innerHTML()).replaceAll(' aria-current="true"','');
+}
 const browser=await chromium.launch();
 try {
   for(const baselinePinch of [true,false]) {
@@ -24,7 +28,7 @@ try {
     });
     await mobile.goto('https://classic.example/connection-explorer.html#case=1');await mobile.waitForFunction(()=>document.querySelectorAll('#graph .node').length===1);
     await mobile.locator('#graph').scrollIntoViewIfNeeded();
-    const box=await mobile.locator('#graph').boundingBox(),cards=await mobile.locator('#graph').innerHTML(),hash=new URL(mobile.url()).hash,beforeRequests=requests;
+    const box=await mobile.locator('#graph').boundingBox(),cards=await diagramMarkup(mobile),hash=new URL(mobile.url()).hash,beforeRequests=requests;
     assert.equal(await mobile.locator('#graph').evaluate(el=>getComputedStyle(el).touchAction),baselinePinch?'none':'pinch-zoom');
     const initial=await mobile.evaluate(()=>visualViewport.scale),session=await mobile.context().newCDPSession(mobile);
     await session.send('Input.synthesizePinchGesture',{x:box.x+box.width/2,y:box.y+box.height/4,scaleFactor:1.5,relativeSpeed:400,gestureSourceType:'touch'});
@@ -36,7 +40,7 @@ try {
     if(baselinePinch)assert.equal(actual,initial,'baseline none blocks the explicit two-finger viewport magnification');
     else assert.ok(actual>initial*1.01,'native touch sequence magnifies browser viewport: '+JSON.stringify({initial,actual}));
     console.log('Native mobile pinch scale: '+JSON.stringify({baselinePinch,initial,actual}));
-    assert.equal(await mobile.locator('#graph').innerHTML(),cards);assert.equal(new URL(mobile.url()).hash,hash);assert.equal(requests,beforeRequests);assert.equal(await mobile.evaluate(()=>localStorage.length),0);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
+    assert.equal(await diagramMarkup(mobile),cards);assert.equal(new URL(mobile.url()).hash,hash);assert.equal(requests,beforeRequests);assert.equal(await mobile.evaluate(()=>localStorage.length),0);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
     console.log('PASS: '+(baselinePinch?'baseline none blocks':'pinch-zoom permits')+' native browser-injected touch pinch viewport magnification over the diagram without evidence/hash/request/storage changes.');
     await mobile.close();
   }
@@ -109,7 +113,7 @@ try {
       console.log('PASS: long unbroken and wide-word case/source title previews fit card padding with ellipses at 320/768/1280px; full accessible names, keyboard inspector titles, original source URL and Escape return remain intact without private data writes.');
       for(const width of [320,768,1280]) {
         await page.setViewportSize({width,height:900});
-        const cards=await page.locator('#graph').innerHTML(),view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,requests=caseRequests,stored=await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1'));
+        const cards=await diagramMarkup(page),view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,requests=caseRequests,stored=await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1'));
         async function expectDraftLandmark(name) {
           const {nodes:draftAX}=await cdp.send('Accessibility.getFullAXTree');
           const forms=draftAX.filter(n=>!n.ignored&&n.role?.value==='form');
@@ -131,7 +135,7 @@ try {
         await page.locator('#newTrail').press('Enter');await expectDraftLandmark('New paper trail draft');
         await page.locator('#cancelDraft').click();await expectDraftLandmark(null);
         assert.equal(await page.locator('#newTrail').evaluate(el=>el===document.activeElement),true);
-        assert.equal(await page.locator('#graph').innerHTML(),cards);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);assert.equal(await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1')),stored);
+        assert.equal(await diagramMarkup(page),cards);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);assert.equal(await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1')),stored);
       }
       console.log('PASS: native draft form landmark uses the current visible case/trail heading at 320/768/1280px; Enter/Space entry, type switching, title focus and Tab order work; Escape/Cancel remove the hidden landmark and restore entry focus without graph, hash, request or storage changes.');
       for(const width of [320,768,1280])for(const trigger of ['newCase','newTrail']) {
@@ -224,7 +228,7 @@ try {
       assert.equal(await searchRegion.locator('#draftForm').count(),0,'private draft editor is not part of public search');
       for(const width of [320,768,1280]) {
         await page.setViewportSize({width,height:900});
-        const hash=new URL(page.url()).hash,cards=await page.locator('#graph').innerHTML(),view=await page.locator('#graph').getAttribute('viewBox');
+        const hash=new URL(page.url()).hash,cards=await diagramMarkup(page),view=await page.locator('#graph').getAttribute('viewBox');
         const field=searchRegion.getByRole('searchbox',{name:'Find an investigation',exact:true});
         await field.fill('No matching landmark fixture');
         assert.equal(await searchRegion.locator('#results button').count(),0);
@@ -232,7 +236,7 @@ try {
         await field.press('Enter');
         assert.equal(new URL(page.url()).hash,hash,'Enter in the search field does not submit or navigate');
         assert.equal(await field.evaluate(el=>el===document.activeElement),true);
-        assert.equal(await page.locator('#graph').innerHTML(),cards);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);
+        assert.equal(await diagramMarkup(page),cards);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);
         await field.fill('Fixture investigation');
         assert.equal(await searchRegion.getByRole('button',{name:'Fixture investigation · Case #1',exact:true}).count(),1);
         await field.fill('');
@@ -313,7 +317,7 @@ try {
       for(const width of [320,768,1280]) {
         await page.setViewportSize({width,height:900});
         await page.locator('#newCase').click();await page.locator('#draftTitle').fill('Unfinished clear-search fixture');
-        const cards=await page.locator('#graph').innerHTML(),view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,heading=await page.locator('#detail h2').textContent(),requests=caseRequests,stored=await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1'));
+        const cards=await diagramMarkup(page),view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,heading=await page.locator('#detail h2').textContent(),requests=caseRequests,stored=await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1'));
         const field=page.getByRole('searchbox',{name:'Find an investigation',exact:true}),clear=page.getByRole('button',{name:'Clear search',exact:true});
         assert.equal(await clear.isVisible(),false);
         for(const [query,key] of [['Fixture','Enter'],['No matching clear fixture','Space'],['   ','Enter']]) {
@@ -327,7 +331,7 @@ try {
           assert.equal(await field.inputValue(),'');assert.equal(await field.evaluate(el=>el===document.activeElement),true);
           assert.equal(await clear.isVisible(),false);assert.equal(await page.locator('#results button').count(),0);
           assert.match(await page.locator('#search-status').textContent(),/^Type a title or case ID to search/);
-          assert.equal(await page.locator('#graph').innerHTML(),cards);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(await page.locator('#detail h2').textContent(),heading);
+          assert.equal(await diagramMarkup(page),cards);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(await page.locator('#detail h2').textContent(),heading);
           assert.equal(await page.locator('#draftTitle').inputValue(),'Unfinished clear-search fixture');assert.equal(await page.locator('#draftForm').isVisible(),true);assert.equal(caseRequests,requests);assert.equal(await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1')),stored);
         }
         await field.fill('Fixture');assert.equal(await page.locator('#results button').count(),1,'filtering works again after clearing');await field.fill('');
@@ -338,7 +342,7 @@ try {
       for(const width of [320,768,1280])for(const modifier of ['Control','Meta']) {
         await page.setViewportSize({width,height:900});await page.locator('#search').fill('Fixture');
         const card=page.locator('#graph .node').first(),source=page.locator('#graph .node').nth(1);
-        const cards=await page.locator('#graph').innerHTML(),view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,requests=caseRequests;
+        const cards=await diagramMarkup(page),view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,requests=caseRequests;
         for(const origin of ['card','heading','sourceLink']) {
           if(origin==='card')await card.focus();
           else if(origin==='heading')await card.press('Enter');
@@ -347,7 +351,7 @@ try {
           const shortcutState=await page.locator('#search').evaluate(el=>({focused:el===document.activeElement,start:el.selectionStart,end:el.selectionEnd,length:el.value.length,top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,height:innerHeight}));
           assert.ok(shortcutState.focused&&shortcutState.start===0&&shortcutState.end===shortcutState.length&&shortcutState.top>=0&&shortcutState.bottom<=shortcutState.height,'shortcut state '+JSON.stringify({width,modifier,origin,...shortcutState}));
           assert.equal(await page.locator('#search').inputValue(),'Fixture');assert.equal(await page.locator('#results button').count(),1);
-          assert.equal(await page.locator('#graph').innerHTML(),cards);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);
+          assert.equal(await diagramMarkup(page),cards);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);
         }
         await page.keyboard.type('No shortcut match');assert.equal(await page.locator('#search').inputValue(),'No shortcut match','typing replaces selected query');assert.equal(await page.locator('#results button').count(),0);
         await page.locator('#search').fill('');
@@ -395,8 +399,8 @@ try {
       }
       for(const width of [320,768,1280])for(const forced of [false,true]) {
         await page.setViewportSize({width,height:900});await page.emulateMedia({forcedColors:forced?'active':'none'});
-        const graph=await page.locator('#graph').innerHTML(),view=await page.locator('#graph').getAttribute('viewBox'),stored=await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1'));
-        await skipToSearch('search');assert.equal(await page.locator('#graph').innerHTML(),graph);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1')),stored);
+        const graph=await diagramMarkup(page),view=await page.locator('#graph').getAttribute('viewBox'),stored=await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1'));
+        await skipToSearch('search');assert.equal(await diagramMarkup(page),graph);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1')),stored);
       }
       await page.emulateMedia({forcedColors:'none'});
       console.log('PASS: second-Tab search skip reveals/focuses the existing named search region, preserves case/view/graph/requests/private storage, and Tab reaches search at 320/768/1280px including forced colors.');
@@ -442,7 +446,7 @@ try {
         await page.setViewportSize({width,height:900});
         for(const forced of [false,true]) {
           await page.emulateMedia({forcedColors:forced?'active':'none'});
-          const cards=await page.locator('#graph').innerHTML(),view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,requests=caseRequests,stored=await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1'));
+          const cards=await diagramMarkup(page),view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,requests=caseRequests,stored=await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1'));
           assert.equal(await page.locator('#keyboardGuideText').isVisible(),false);
           const closedSearchTop=await page.locator('#search').evaluate(el=>el.getBoundingClientRect().top+scrollY);
           await page.getByRole('link',{name:'New Evidence Board',exact:true}).press('Tab');
@@ -470,7 +474,7 @@ try {
           assert.equal(await keyboardHelp.evaluate(el=>el.open),true,'bottom padding is part of the pointer target');
           await keyboardSummary.click();assert.equal(await keyboardHelp.evaluate(el=>el.open),false);
           assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'guide creates no horizontal overflow');
-          assert.equal(await page.locator('#graph').innerHTML(),cards);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);assert.equal(await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1')),stored);
+          assert.equal(await diagramMarkup(page),cards);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);assert.equal(await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1')),stored);
         }
       }
       await page.emulateMedia({forcedColors:'none'});
@@ -479,7 +483,7 @@ try {
       await page.evaluate(()=>{window.diagramWheelChecks=[];document.querySelector('#graph').addEventListener('wheel',e=>window.diagramWheelChecks.push({ctrl:e.ctrlKey,meta:e.metaKey,prevented:e.defaultPrevented,trusted:e.isTrusted,dx:e.deltaX,dy:e.deltaY}),{passive:true})});
       for(const width of [320,768,1280]) {
         await page.setViewportSize({width,height:900});await page.locator('#resetView').click();
-        const cards=await page.locator('#graph').innerHTML(),view=await readView(),hash=new URL(page.url()).hash,requests=caseRequests,stored=await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1')),status=await page.locator('#zoomStatus').textContent();
+        const cards=await diagramMarkup(page),view=await readView(),hash=new URL(page.url()).hash,requests=caseRequests,stored=await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1')),status=await page.locator('#zoomStatus').textContent();
         for(const horizontal of [-120,120]) {
           await page.locator('#graph').hover();const before=await page.evaluate(()=>window.diagramWheelChecks.length);
           await page.mouse.wheel(horizontal,0);await page.waitForFunction(n=>window.diagramWheelChecks.length>n,before);
@@ -507,7 +511,7 @@ try {
         await page.mouse.wheel(0,100);await page.waitForFunction(n=>window.diagramWheelChecks.length>n,positiveBefore);
         assert.ok((await readView())[2]>view[2],'positive vertical wheel still zooms out');await page.locator('#resetView').click();
 
-        assert.equal(await page.locator('#graph').innerHTML(),cards);assert.deepEqual(await readView(),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);assert.equal(await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1')),stored);
+        assert.equal(await diagramMarkup(page),cards);assert.deepEqual(await readView(),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);assert.equal(await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1')),stored);
       }
       console.log('PASS: trusted horizontal wheel in both directions and synthetic zero deltas preserve diagram zoom/status; trusted vertical wheel still zooms in/out. Trusted Control/Meta wheel events in both directions remain uncancelled with unchanged diagram zoom/status at 320/768/1280px; ordinary wheel still zooms and Reset restores the view without graph, hash, request or draft-storage changes. Browser page magnification and physical trackpad pinch remain manual checks.');
 
@@ -517,7 +521,7 @@ try {
         for(const zoomClicks of [1,5]) {
           await page.locator('#resetView').click();
           for(let i=0;i<zoomClicks;i++)await page.locator('#zoomIn').click();
-          const start=await readView(),cards=await page.locator('#graph').innerHTML(),hash=new URL(page.url()).hash,zoomText=await page.locator('#zoomStatus').textContent();
+          const start=await readView(),cards=await diagramMarkup(page),hash=new URL(page.url()).hash,zoomText=await page.locator('#zoomStatus').textContent();
           await page.locator('#resetView').press('Tab');
           assert.deepEqual(await readView(),start,'already visible case keeps its position on keyboard entry');
           for(const [index,key] of [[0,null],[1,'Tab'],[2,'Tab'],[1,'Shift+Tab'],[0,'Shift+Tab']]) {
@@ -528,7 +532,7 @@ try {
             assert.ok(visible.ok,`keyboard card ${index} fully visible at ${width}px, zoom clicks ${zoomClicks}: ${JSON.stringify(visible)}`);
             assert.deepEqual((await readView()).slice(2),start.slice(2),'keyboard reveal preserves zoom');
             assert.equal(await page.locator('#zoomStatus').textContent(),zoomText);
-            assert.equal(await page.locator('#graph').innerHTML(),cards);
+            assert.equal(await diagramMarkup(page),cards);
             assert.equal(new URL(page.url()).hash,hash);
           }
         }
@@ -549,7 +553,7 @@ try {
           await page.locator('#resetView').click();if(zoomed)await page.locator('#zoomIn').click();
           await page.locator('#graph').scrollIntoViewIfNeeded();
           const box=await page.locator('#graph').boundingBox(),x=box.x+12,y=box.y+12;
-          const start=await readView(),cards=await page.locator('#graph').innerHTML(),hash=new URL(page.url()).hash;
+          const start=await readView(),cards=await diagramMarkup(page),hash=new URL(page.url()).hash;
           for(const button of ['right','middle']) {
             await page.mouse.move(x,y);await page.mouse.down({button});await page.mouse.move(x+20,y+10,{steps:2});await page.mouse.up({button});
             await page.keyboard.press('Escape');
@@ -563,7 +567,7 @@ try {
           assert.deepEqual(await readView(),moved,'Escape stops held-pointer movement at the current view');
           await page.mouse.up();await page.mouse.move(x+50,y+25);assert.deepEqual(await readView(),moved,'released pointer does not resume cancelled pan');
           assert.equal(await page.evaluate(()=>document.activeElement?.id),focus,'cancelling does not steal focus');
-          assert.equal(await page.locator('#graph').innerHTML(),cards);assert.equal(new URL(page.url()).hash,hash);
+          assert.equal(await diagramMarkup(page),cards);assert.equal(new URL(page.url()).hash,hash);
           await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+10,y+5);await page.mouse.up();
           assert.notDeepEqual(await readView(),moved,'a fresh drag works after Escape');
           await page.locator('#resetView').click();
@@ -714,7 +718,7 @@ try {
         await page.emulateMedia({forcedColors});
         for(const width of [320,768,1280]) {
           await page.setViewportSize({width,height:900});await page.locator('#resetView').click();
-          const cards=await page.locator('#graph').innerHTML(),hash=new URL(page.url()).hash,requests=caseRequests;
+          const cards=await diagramMarkup(page),hash=new URL(page.url()).hash,requests=caseRequests;
           for(const [id,other,clicks,status] of [['zoomIn','zoomOut',5,'Diagram zoom: 304% (maximum).'],['zoomOut','zoomIn',9,'Diagram zoom: 54% (minimum).']]) {
             await page.locator('#resetView').click();
             assert.equal(await page.locator('#zoomIn').getAttribute('aria-disabled'),'false');assert.equal(await page.locator('#zoomOut').getAttribute('aria-disabled'),'false');
@@ -741,14 +745,14 @@ try {
             assert.equal(await page.locator('#'+id).getAttribute('aria-disabled'),'true','native wheel reaches and exposes each limit');
           }
           await page.locator('#resetView').click();assert.equal(await page.locator('#zoomIn').getAttribute('aria-disabled'),'false');assert.equal(await page.locator('#zoomOut').getAttribute('aria-disabled'),'false');
-          assert.equal(await page.locator('#graph').innerHTML(),cards);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);
+          assert.equal(await diagramMarkup(page),cards);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);
         }
       }
       await page.emulateMedia({forcedColors:'none'});
       console.log('PASS: zoom limits expose native disabled semantics without losing Tab focus; Enter/Space/pointer guard caps, reverse zoom/wheel/Reset restore state, and normal/forced-color styling works at 320/768/1280px without evidence/hash/refetch changes.');
       for(const width of [320,768,1280])for(const cardIndex of [0,1]) {
         await page.setViewportSize({width,height:900});await page.locator('#resetView').click();
-        const card=page.locator('#graph .node').nth(cardIndex),cards=await page.locator('#graph').innerHTML(),hash=new URL(page.url()).hash;
+        const card=page.locator('#graph .node').nth(cardIndex),cards=await diagramMarkup(page),hash=new URL(page.url()).hash;
         await card.press('Enter');assert.equal(await page.locator('#detail h2').evaluate(el=>el===document.activeElement),true);
         await page.locator('#graph').hover();
         for(let i=0;i<6;i++) {
@@ -765,7 +769,7 @@ try {
         if(cardIndex){assert.ok(Math.abs(recovered[0]+recovered[2]/2-rect.x-rect.width/2)<1e-7);assert.ok(Math.abs(recovered[1]+recovered[3]/2-rect.y-rect.height/2)<1e-7)}
         else assert.deepEqual(recovered,before,'already-visible case card does not recenter the view');
         assert.ok(await card.locator('rect').first().evaluate(el=>{const r=el.getBoundingClientRect(),g=el.closest('svg').getBoundingClientRect();return r.left>=g.left&&r.right<=g.right&&r.top>=g.top&&r.bottom<=g.bottom&&r.top>=0&&r.bottom<=innerHeight}),'returned card is within both diagram and visible page');
-        assert.equal(await page.locator('#graph').innerHTML(),cards,'card coordinates/content unchanged');assert.equal(new URL(page.url()).hash,hash);
+        assert.equal(await diagramMarkup(page),cards,'card coordinates/content unchanged');assert.equal(new URL(page.url()).hash,hash);
         await page.keyboard.press('Enter');await page.keyboard.press('Escape');assert.deepEqual(await readView(),recovered,'visible return keeps the recovered view');
         await page.locator('#resetView').click();
       }
@@ -1014,7 +1018,7 @@ try {
         await page.setViewportSize({width,height:900});
         await page.evaluate(({key,drafts})=>localStorage.setItem(key,JSON.stringify(drafts)),{key:draftStorageKey,drafts:twins});
         await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
-        const graph=await page.locator('#graph').innerHTML(),view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,requests=caseRequests;
+        const graph=await diagramMarkup(page),view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,requests=caseRequests;
         const expected=['Case draft 1 of 3','Paper trail draft 2 of 3','Case draft 3 of 3'];
         const {nodes:identityAX}=await cdp.send('Accessibility.getFullAXTree');
         for(const context of expected) {
@@ -1032,7 +1036,7 @@ try {
         const next=page.getByRole('button',{name:'Delete draft: Repeated draft title · Case draft 2 of 2',exact:true});assert.equal(await next.evaluate(el=>el===document.activeElement),true,'focus and accessible position update after deletion');
         await page.keyboard.press('Enter');assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),draftStorageKey),[twins[0]]);
         assert.equal(await page.getByRole('button',{name:'Delete draft: Repeated draft title · Case draft 1 of 1',exact:true}).evaluate(el=>el===document.activeElement),true);
-        assert.equal(await page.locator('#graph').innerHTML(),graph);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);
+        assert.equal(await diagramMarkup(page),graph);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);
       }
       await page.evaluate(({key,value})=>localStorage.setItem(key,value),{key:draftStorageKey,value:previousDrafts});await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
       console.log('PASS: repeated private draft titles expose distinct visible type/position and unique native AX Delete names at 320/768/1280px; native Tab/Space/Enter delete only the selected copy, recompute positions and retain next/previous focus without changing graph/view/hash/public requests.');
@@ -1119,7 +1123,7 @@ try {
         await page.evaluate(({key,drafts})=>localStorage.setItem(key,JSON.stringify(drafts)),{key:draftStorageKey,drafts:deleteFixtures});
         await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
         await page.locator('#newCase').click();await page.locator('#draftTitle').fill('Keep unfinished stale-delete title');await page.locator('#draftNotes').fill('Keep unfinished stale-delete notes');
-        const graph=await page.locator('#graph').innerHTML(),view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,requests=caseRequests;
+        const graph=await diagramMarkup(page),view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,requests=caseRequests;
         const bytes=JSON.stringify(changed);
         await writer.evaluate(({key,bytes})=>localStorage.setItem(key,bytes),{key:draftStorageKey,bytes});
         const stale=page.getByRole('button',{name:/^Delete draft: Middle deletion fixture · /});
@@ -1130,7 +1134,7 @@ try {
         assert.equal(await page.locator('#exportDrafts').evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'stale control removal gives a stable visible keyboard focus destination');
         assert.ok(await page.locator('#draftStatus').evaluate(el=>el.scrollWidth<=el.clientWidth&&el.getBoundingClientRect().right<=innerWidth),'refresh guidance wraps');
         assert.equal(await page.locator('#draftTitle').inputValue(),'Keep unfinished stale-delete title');assert.equal(await page.locator('#draftNotes').inputValue(),'Keep unfinished stale-delete notes');
-        assert.equal(await page.locator('#graph').innerHTML(),graph);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);
+        assert.equal(await diagramMarkup(page),graph);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);
         await page.getByRole('button',{name:/^Delete draft: Middle deletion fixture · /}).press('Enter');
         assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),draftStorageKey),changed.filter(d=>d.title!=='Middle deletion fixture'),'reviewed fresh action removes only intended draft and retains newer metadata');
       }
@@ -1355,7 +1359,7 @@ try {
       console.log('PASS: keyboard inspection focuses visible details heading, Tab reaches source link, Escape returns to originating case/source, pointer focus and modified keys remain unchanged.');
       for(const width of [320,768,1280])for(const index of [0,1]) {
         await page.setViewportSize({width,height:900});await page.locator('#resetView').click();await page.locator('#zoomIn').click();
-        const card=page.locator('#graph .node').nth(index),cards=await page.locator('#graph').innerHTML(),hash=new URL(page.url()).hash,requests=caseRequests;
+        const card=page.locator('#graph .node').nth(index),cards=await diagramMarkup(page),hash=new URL(page.url()).hash,requests=caseRequests;
         for(const action of ['Enter','Space','pointer']) {
           await card.press('Enter');const view=await readView(),heading=await page.locator('#detail h2').textContent(),wasVisible=await card.evaluate(el=>{const r=el.querySelector('rect').getBBox(),v=el.ownerSVGElement.viewBox.baseVal;return r.x>=v.x&&r.y>=v.y&&r.x+r.width<=v.x+v.width&&r.y+r.height<=v.y+v.height});
           const back=page.getByRole('button',{name:'Return to diagram card',exact:true});
@@ -1371,7 +1375,7 @@ try {
           assert.equal(await card.evaluate(el=>el===document.activeElement),true);
           assert.ok(await card.evaluate(el=>{const r=el.querySelector('rect').getBoundingClientRect(),g=el.ownerSVGElement.getBoundingClientRect();return r.left>=g.left-1&&r.right<=g.right+1&&r.top>=g.top-1&&r.bottom<=g.bottom+1&&r.top>=-1&&r.bottom<=innerHeight+1}),'return reveals original diagram card');
           assert.equal(await page.locator('#detail h2').textContent(),heading,'return retains preview content');
-          assert.equal(await page.locator('#graph').innerHTML(),cards);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);
+          assert.equal(await diagramMarkup(page),cards);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);
         }
       }
       console.log('PASS: visible Return to diagram card supports native Tab/Enter/Space and pointer at 320/768/1280px, returns to the exact case/source card and preserves zoom/evidence/preview/hash without refetching.');
@@ -1425,7 +1429,7 @@ try {
         for(const label of labels)assert.equal(names.filter(n=>n===label).length,1,'native accessible name exactly matches unique visible button text');
         assert.equal(await page.locator('#graph').getByRole('button',{name:listTitle+' · Citation 3 of 11',exact:true}).count(),1,'list numbers match diagram citation positions');
         assert.equal(await page.locator('#graph').getByRole('button',{name:listTitle+' · Citation 11 of 11',exact:true}).count(),0,'tail fixture is beyond diagram limit');
-        const graph=await page.locator('#graph').innerHTML(),view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,requests=caseRequests;
+        const graph=await diagramMarkup(page),view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,requests=caseRequests;
         await summary.press('Tab');for(let i=0;i<4;i++)await page.keyboard.press('Tab');
         for(const [pos,row,key] of [[3,0,'Enter'],[4,1,'Space'],[5,2,'Enter'],[10,7,'Space'],[11,8,'Enter']]) {
           const label='Inspect citation: '+(pos===5?'Source document':listTitle)+' · Citation '+pos+' of 11';
@@ -1439,14 +1443,14 @@ try {
           await page.getByRole('button',{name:'Return to citation list',exact:true}).press('Enter');
           assert.equal(await button.evaluate(el=>el===document.activeElement),true,'visible Return restores exact numbered control');
         }
-        assert.equal(await page.locator('#graph').innerHTML(),graph);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);
+        assert.equal(await diagramMarkup(page),graph);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);
         const storedBeforeShortcut=await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1'));
         for(const modifier of ['Control','Meta'])for(const origin of [summary,list.getByRole('button').last(),list.getByRole('link').last()]) {
           await page.locator('#search').fill('Fixture');await origin.focus();await page.keyboard.press(modifier+'+k');
           const state=await page.locator('#search').evaluate(el=>({focus:el===document.activeElement,start:el.selectionStart,end:el.selectionEnd,length:el.value.length,top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,height:innerHeight}));
           assert.ok(state.focus&&state.start===0&&state.end===state.length&&state.top>=0&&state.bottom<=state.height,'citation-list shortcut reveals and selects existing query');
           assert.equal(await list.getAttribute('open'),'','shortcut preserves expanded citations');
-          assert.equal(await page.locator('#graph').innerHTML(),graph);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);
+          assert.equal(await diagramMarkup(page),graph);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);
           assert.equal(await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1')),storedBeforeShortcut);
           await page.keyboard.type('No citation shortcut match');assert.equal(await page.locator('#search').inputValue(),'No citation shortcut match');assert.equal(await page.locator('#results button').count(),0);
         }
@@ -1470,18 +1474,31 @@ try {
         const disclosure=page.locator('#allSources'),summary=disclosure.locator('summary');
         assert.equal(await summary.textContent(),'View all 11 indexed citations');assert.equal(await disclosure.getAttribute('open'),null);
         assert.equal(await disclosure.getByRole('link').count(),0,'closed disclosure hides its links from role navigation');
-        const graphHtml=await page.locator('#graph').innerHTML(),view=await page.locator('#graph').getAttribute('viewBox'),requests=caseRequests;
+        const graphHtml=await diagramMarkup(page),view=await page.locator('#graph').getAttribute('viewBox'),requests=caseRequests;
         await summary.press('Enter');assert.equal(await disclosure.locator('li').count(),11);assert.equal(await disclosure.getByRole('link').count(),9,'unsafe records have no actionable link');
         assert.doesNotMatch(await disclosure.textContent(),/user:secret|javascript:alert/);
         const tail=disclosure.locator('a').last();assert.equal(await tail.getAttribute('href'),tailUrl);assert.match(await tail.textContent(),/opens in new tab/);assert.equal(await tail.getAttribute('rel'),'noopener noreferrer');assert.equal(await tail.getAttribute('target'),'_blank');
         assert.ok(await disclosure.evaluate(el=>el.scrollWidth<=el.clientWidth&&el.getBoundingClientRect().right<=innerWidth),'full destination list wraps');
         await summary.press('Tab');assert.equal(await disclosure.getByRole('button').first().evaluate(el=>el===document.activeElement),true);
         const inspectTail=disclosure.getByRole('button',{name:'Inspect citation: Complete citation 6 · Citation 9 of 11',exact:true});
+        const currentGraph=page.locator('#graph [aria-current="true"]');
+        const currentList=disclosure.locator('button[aria-current="true"]');
+        const card=page.locator('#graph .node').nth(1);
+        await card.press('Enter');
+        assert.equal(await currentGraph.count(),1);
+        assert.equal(await card.getAttribute('aria-current'),'true');
+        assert.equal(await currentList.count(),1);
+        assert.match(await currentList.textContent(),/Citation 1 of 11/);
+        await page.keyboard.press('Escape');
+        assert.equal(await card.getAttribute('aria-current'),'true','returning focus keeps the displayed citation current');
         assert.equal(await disclosure.getByRole('button').count(),11,'all unique citations have in-page inspection');
         for(const key of ['Enter','Space']) {
           await inspectTail.press(key);
           assert.equal(await page.locator('#detail h2').textContent(),'Complete citation 6');
           assert.equal(await page.locator('#detail h2').evaluate(el=>el===document.activeElement),true);
+          assert.equal(await currentGraph.count(),0,'a citation beyond the diagram cap clears its previous current card');
+          assert.equal(await currentList.count(),1);
+          assert.equal(await inspectTail.getAttribute('aria-current'),'true');
           assert.equal(await page.locator('#detail a').getAttribute('href'),tailUrl);
           assert.equal(await page.locator('#detail').getByRole('button',{name:'Tail citation related case · Case #95',exact:true}).count(),1,'tail inspection exposes deduplicated exact-URL case context');
           await page.keyboard.press('Escape');
@@ -1504,11 +1521,13 @@ try {
         assert.equal(await inspectTail.evaluate(el=>el===document.activeElement),true);
         await inspectTail.press('Enter');await page.locator('#detail').getByRole('button',{name:'Tail citation related case · Case #95',exact:true}).press('Enter');
         assert.equal(await page.locator('#detail h2').textContent(),'Tail citation related case');
+        assert.equal(await currentGraph.count(),0);
+        assert.equal(await currentList.count(),0);
         await page.keyboard.press('Escape');assert.equal(await page.locator('#graph .node').first().evaluate(el=>el===document.activeElement),true,'related-case navigation resets return target to new investigation');
         await page.goto('https://classic.example/connection-explorer.html#case=1');await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===9);
         await summary.press('Enter');
 
-        assert.equal(await page.locator('#graph').innerHTML(),graphHtml);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(caseRequests,requests);
+        assert.equal(await diagramMarkup(page),graphHtml);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(caseRequests,requests);
         await summary.press('Space');assert.equal(await disclosure.getAttribute('open'),null);await summary.press('Enter');
         await tail.focus();await page.goto('https://classic.example/connection-explorer.html#case=94');await page.waitForFunction(()=>document.querySelector('#detail h2').textContent==='Short citation case');
         assert.equal(await page.locator('#detail h2').evaluate(el=>el===document.activeElement),true,'case hash switch restores focus from a removed citation link');assert.equal(await page.locator('#citationContext').count(),0,'case switch removes old citation context');assert.equal(await page.locator('#detail h2').getAttribute('aria-describedby'),'caseContext');assert.equal(await disclosure.isVisible(),false);assert.equal(await disclosure.locator('li').count(),0,'case change removes old citation destinations');
@@ -1522,13 +1541,13 @@ try {
       references.push({case_id:9090,title:'Unindexed case citation fixture',url:sharedUrl});
       await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
       for(const width of [320,768,1280]) {
-        await page.setViewportSize({width,height:900});const card=page.locator('#graph .node').nth(1),graphHtml=await page.locator('#graph').innerHTML(),hash=new URL(page.url()).hash;
+        await page.setViewportSize({width,height:900});const card=page.locator('#graph .node').nth(1),graphHtml=await diagramMarkup(page),hash=new URL(page.url()).hash;
         await card.press('Enter');assert.equal(await page.locator('#detail h3').count(),0,'unindexed reference does not imply a navigable related-case section');
         assert.equal(await page.locator('#detail ul').count(),0,'no empty related-case list');
         assert.match(await page.locator('#detail').textContent(),/No other published case in this index cites this exact URL/);
         assert.equal(await page.locator('#detail a').getAttribute('href'),sharedUrl);assert.equal(await page.locator('#detail h2').evaluate(el=>el===document.activeElement),true);
         await page.keyboard.press('Tab');assert.equal(await page.locator('#detail a').evaluate(el=>el===document.activeElement),true);await page.keyboard.press('Escape');assert.equal(await card.evaluate(el=>el===document.activeElement),true);
-        assert.equal(await page.locator('#graph').innerHTML(),graphHtml);assert.equal(new URL(page.url()).hash,hash);
+        assert.equal(await diagramMarkup(page),graphHtml);assert.equal(new URL(page.url()).hash,hash);
       }
       cases.push({id:93,title:'Loaded matching fixture'});
       references.push({case_id:93,title:'Loaded shared citation',url:sharedUrl},{case_id:93,title:'Repeated loaded citation',url:sharedUrl});
@@ -1582,7 +1601,7 @@ try {
         const links=list.getByRole('link');assert.equal(await links.count(),9);
         const targets=await links.evaluateAll(es=>es.map(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,right:r.right,overflow:el.scrollWidth>el.clientWidth}}));
         assert.ok(targets.every(r=>r.width>=44&&r.height>=44&&r.left>=0&&r.right<=width&&!r.overflow),'all citation-list links have wrapping 44px targets within viewport');
-        const graph=await page.locator('#graph').innerHTML(),view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,requests=caseRequests,stored=await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1'));
+        const graph=await diagramMarkup(page),view=await page.locator('#graph').getAttribute('viewBox'),hash=new URL(page.url()).hash,requests=caseRequests,stored=await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1'));
         for(const [index,url] of [[0,'https://records.example/a'],[8,citationTargetLong]]) {
           const row=list.locator('li').nth(index),link=row.getByRole('link');await row.getByRole('button').press('Tab');
           assert.equal(await link.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')&&getComputedStyle(el).outlineWidth==='3px'),true,'native Tab reaches source link with visible focus');
@@ -1591,7 +1610,7 @@ try {
           if(forced)await link.press('Enter');else{const box=await link.boundingBox();await link.click({position:{x:box.width/2,y:box.height-3}})}
           const popup=await popupReady;await popup.waitForLoadState('domcontentloaded');assert.equal(popup.url(),url);assert.equal(await popup.locator('h1').textContent(),'Citation destination fixture');await popup.close();
         }
-        assert.equal(await page.locator('#graph').innerHTML(),graph);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);assert.equal(await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1')),stored);
+        assert.equal(await diagramMarkup(page),graph);assert.equal(await page.locator('#graph').getAttribute('viewBox'),view);assert.equal(new URL(page.url()).hash,hash);assert.equal(caseRequests,requests);assert.equal(await page.evaluate(()=>localStorage.getItem('evidence-atlas-connection-drafts-v1')),stored);
         assert.equal(await list.evaluate(el=>el.scrollWidth<=el.clientWidth),true);await summary.press('Space');
       }
       await page.emulateMedia({forcedColors:'none'});await page.context().unroute('https://records.example/**',citationTargetRoute);references.splice(citationTargetStart);await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#graph .node').length===3);
@@ -2140,20 +2159,20 @@ try {
     touchUnexpected.push(u.href);return route.abort();
   });
   await touch.goto('https://classic.example/connection-explorer.html');await touch.waitForFunction(()=>document.querySelectorAll('#graph .node').length===1);
-  const touchCards=await touch.locator('#graph').innerHTML(),touchHash=new URL(touch.url()).hash;
+  const touchCards=await diagramMarkup(touch),touchHash=new URL(touch.url()).hash;
   await touch.locator('#graph .node').tap();
   await touch.getByRole('button',{name:'Return to diagram card',exact:true}).tap();
   assert.equal(await touch.locator('#graph .node').evaluate(el=>el===document.activeElement),true,'native emulated touch return restores diagram card focus');
   assert.ok(await touch.locator('#graph .node').evaluate(el=>{const r=el.querySelector('rect').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}),'touch return reveals card');
-  assert.equal(await touch.locator('#graph').getAttribute('viewBox'),'0 0 760 520');assert.equal(await touch.locator('#graph').innerHTML(),touchCards);assert.equal(new URL(touch.url()).hash,touchHash);
+  assert.equal(await touch.locator('#graph').getAttribute('viewBox'),'0 0 760 520');assert.equal(await diagramMarkup(touch),touchCards);assert.equal(new URL(touch.url()).hash,touchHash);
   console.log('PASS: phone emulated touch inspects a card and activates visible Return, restoring the exact card and preserving view/evidence/case.');
   await touch.locator('#search').fill('Touch');await touch.getByRole('button',{name:'Clear search',exact:true}).tap();
-  assert.equal(await touch.locator('#search').inputValue(),'');assert.equal(await touch.locator('#search').evaluate(el=>el===document.activeElement),true);assert.equal(await touch.locator('#graph').innerHTML(),touchCards);assert.equal(new URL(touch.url()).hash,touchHash);
+  assert.equal(await touch.locator('#search').inputValue(),'');assert.equal(await touch.locator('#search').evaluate(el=>el===document.activeElement),true);assert.equal(await diagramMarkup(touch),touchCards);assert.equal(new URL(touch.url()).hash,touchHash);
   console.log('PASS: phone emulated touch Clear search resets input with focus return while preserving the current graph/case.');
   for(const [id,expected] of [['zoomIn','76 52 608 416'],['zoomOut','0 0 760 520'],['zoomIn','76 52 608 416'],['resetView','0 0 760 520']]) {
     await touch.locator('#'+id).tap();
     assert.equal(await touch.locator('#graph').getAttribute('viewBox'),expected,'touch '+id+' changes only the view');
-    assert.equal(await touch.locator('#graph').innerHTML(),touchCards);assert.equal(new URL(touch.url()).hash,touchHash);
+    assert.equal(await diagramMarkup(touch),touchCards);assert.equal(new URL(touch.url()).hash,touchHash);
   }
   console.log('PASS: phone emulated touch activates enlarged Zoom in/out and Reset controls with exact view changes, retaining case identity and card coordinates/content.');
   await touch.locator('#graph').scrollIntoViewIfNeeded();
@@ -2173,7 +2192,7 @@ try {
   assert.deepEqual(continued,primaryView,'browser pinch takeover stops the diagram drag');
   assert.ok(await touch.evaluate(()=>window.diagramTouchCancels)>0,'native browser pointer cancellation reaches the drag handler');
   await sendTouches('touchEnd',[]);
-  assert.equal(await touch.locator('#graph').innerHTML(),touchCards);assert.equal(new URL(touch.url()).hash,touchHash);
+  assert.equal(await diagramMarkup(touch),touchCards);assert.equal(new URL(touch.url()).hash,touchHash);
   await touch.locator('#resetView').tap();
   const freshBox=await touch.locator('#graph').boundingBox();
   await sendTouches('touchStart',[[3,freshBox.x+12,freshBox.y+12]]);await sendTouches('touchMove',[[3,freshBox.x+32,freshBox.y+22]]);
