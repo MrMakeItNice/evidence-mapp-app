@@ -1,0 +1,1447 @@
+{
+  "schemaVersion": 1,
+  "collection": {
+    "id": "stupiddope-2026-rabbit-hole-topics",
+    "title": "50 rabbit holes to investigate",
+    "description": "A source-linked index of the 50 topics in the supplied roundup, with independently written research questions, context and evidence limits.",
+    "source": {
+      "url": "https://stupiddope.com/2026/05/the-top-50-conspiracy-theories-taking-over-2026/",
+      "publisher": "stupidDOPE",
+      "author": "Mason Cash",
+      "title": "The Top 50 Conspiracy Theories Taking Over 2026",
+      "publishedDate": "2026-05-11",
+      "updatedDate": "2026-11-17",
+      "retrievedAt": "2026-12-06T17:11:48Z"
+    },
+    "reviewedAt": "2026-12-06",
+    "reviewer": "Evidence Atlas editorial preparation (AI-assisted)",
+    "reviewScope": "Topic provenance and selected primary-source context reviewed. Each status applies to the broader claim, not every fact in its background. This is a research-lead collection, not 50 verified findings. Follow-up questions identify what remains to be investigated.",
+    "statusDefinitions": {
+      "Unverified": "A claim requiring further evidence; documented background does not establish the broader allegation.",
+      "Speculation": "A hypothesis, interpretation or prediction not established by the evidence linked here.",
+      "Disputed": "The stated claim faces relevant counterevidence described in its evidence note."
+    },
+    "totalTopics": 50
+  },
+  "topics": [
+    {
+      "id": "rh2026-ai-work",
+      "sourceNumber": 1,
+      "title": "AI job displacement",
+      "category": "AI & digital life",
+      "status": "Unverified",
+      "summary": "Compare staffing records, automation announcements and changes in job tasks.",
+      "assessment": "The ILO measures potential exposure of job tasks to generative AI. Exposure is not an observed layoff count. Establishing concealed displacement would require employer-specific employment records and evidence that the stated explanation was misleading.",
+      "question": "Which employer, period and records would distinguish automation from other causes of staffing changes?",
+      "tags": [
+        "AI",
+        "automation",
+        "employment",
+        "layoffs",
+        "workers"
+      ],
+      "sources": [
+        {
+          "title": "ILO: occupational exposure to generative AI (2025)",
+          "url": "https://www.ilo.org/publications/generative-ai-and-jobs-refined-global-index-occupational-exposure",
+          "kind": "research",
+          "note": "Research on task exposure; it does not demonstrate a hidden global replacement program."
+        },
+        {
+          "title": "BLS: unemployment survey methods",
+          "url": "https://www.bls.gov/cps/cps_htgm.htm",
+          "kind": "primary",
+          "note": "Explains survey definitions and measurement limits, not company motives."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-synthetic-internet",
+      "sourceNumber": 2,
+      "title": "Synthetic internet traffic",
+      "category": "AI & digital life",
+      "status": "Unverified",
+      "summary": "Audit a defined sample of accounts and posts before estimating how much activity is automated.",
+      "assessment": "Generative media risks are recognized in NIST's framework, but that recognition does not measure the share of human activity online. A platform-wide claim needs a representative sample, a disclosed detection method and an estimate of false positives.",
+      "question": "Can a repeatable audit distinguish bots, human-assisted accounts and ordinary users in the same sample?",
+      "tags": [
+        "dead internet",
+        "bots",
+        "synthetic media",
+        "fake engagement"
+      ],
+      "sources": [
+        {
+          "title": "NIST: generative AI risk profile (2024)",
+          "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+          "kind": "primary",
+          "note": "Risk-assessment background; not a measurement of how much of the internet is automated."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-staged-moments",
+      "sourceNumber": 3,
+      "title": "Staged public moments",
+      "category": "Media & culture",
+      "status": "Unverified",
+      "summary": "Trace a particular viral clip to its earliest recording and production context.",
+      "assessment": "No event-specific staging evidence is supplied in this record. Editing, sponsorship and performance are different claims from fabricating an entire incident. Assess an identifiable event rather than applying one explanation to every public appearance.",
+      "question": "What original recording, production record or attributable participant account supports the staging claim?",
+      "tags": [
+        "staged",
+        "viral",
+        "authenticity",
+        "public events"
+      ],
+      "sources": [
+        {
+          "title": "Library of Congress: examining primary material",
+          "url": "https://www.loc.gov/programs/teachers/getting-started-with-primary-sources/guides/",
+          "kind": "research",
+          "note": "Source-analysis method only; not corroboration of a staged event."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-ai-consciousness",
+      "sourceNumber": 4,
+      "title": "Hidden AI consciousness",
+      "category": "AI & digital life",
+      "status": "Speculation",
+      "summary": "Separate scientific questions about experience from claims that a breakthrough was concealed.",
+      "assessment": "Butlin and colleagues propose indicators drawn from several scientific theories of consciousness. That framework is not evidence of a secret breakthrough or a settled test of subjective experience. A conversational transcript alone cannot authenticate a concealed program.",
+      "question": "What independently inspectable system evidence and dated disclosure records would support this specific claim?",
+      "tags": [
+        "AI",
+        "AGI",
+        "sentience",
+        "consciousness",
+        "self awareness"
+      ],
+      "sources": [
+        {
+          "title": "Butlin and colleagues: assessing AI consciousness (2023)",
+          "url": "https://arxiv.org/abs/2308.08708",
+          "kind": "research",
+          "note": "A research framework with acknowledged uncertainty; not proof that an AI lab concealed consciousness."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-bunker-foreknowledge",
+      "sourceNumber": 5,
+      "title": "Bunker foreknowledge",
+      "category": "Power & money",
+      "status": "Unverified",
+      "summary": "Examine whether a preparedness investment actually indicates advance knowledge of an event.",
+      "assessment": "Preparedness has ordinary explanations, as public emergency guidance illustrates. This record authenticates no individual's bunker, leaked schedule or coordinated collapse plan. Spending on a shelter does not by itself identify what its owner expects or knows.",
+      "question": "What dated records connect a particular investment to specific nonpublic knowledge?",
+      "tags": [
+        "billionaires",
+        "bunkers",
+        "collapse",
+        "preparedness"
+      ],
+      "sources": [
+        {
+          "title": "NIH: ordinary household preparedness",
+          "url": "https://ors.od.nih.gov/ser/dem/home-preparedness/Pages/build-a-kit.aspx",
+          "kind": "primary",
+          "note": "Ordinary preparedness context only; this source establishes no billionaire conduct."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-uap-disclosure",
+      "sourceNumber": 6,
+      "title": "UAP disclosure claims",
+      "category": "Space & unexplained",
+      "status": "Unverified",
+      "summary": "Follow public investigations and distinguish unresolved observations from recovery allegations.",
+      "assessment": "AARO's March 2024 historical review reported no verified extraterrestrial technology or empirical evidence of alien reverse engineering. That is the agency's dated finding. Unresolved observations remain questions; being unidentified does not establish an extraterrestrial origin.",
+      "question": "Which observation or recovery allegation has original records, chain of custody and independent analysis?",
+      "tags": [
+        "UFO",
+        "UAP",
+        "aliens",
+        "disclosure",
+        "nonhuman"
+      ],
+      "sources": [
+        {
+          "title": "AARO: historical UAP review, volume 1 (2024)",
+          "url": "https://www.aaro.mil/Portals/136/PDFs/AARO_Historical_Record_Report_Volume_1_2024.pdf",
+          "kind": "primary",
+          "note": "Official review findings, attributed to AARO and limited to the report's scope and date."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-simulation",
+      "sourceNumber": 7,
+      "title": "Simulated reality",
+      "category": "Mind & reality",
+      "status": "Speculation",
+      "summary": "Examine the premises and possible tests of a philosophical simulation hypothesis.",
+      "assessment": "Bostrom's argument presents conditional alternatives about civilizations and simulations. It does not experimentally establish that this world is simulated. A coincidence or computer malfunction needs an independently testable connection before it becomes evidence for that hypothesis.",
+      "question": "What observation would distinguish a simulation from an ordinary explanation and could count against the hypothesis?",
+      "tags": [
+        "simulation",
+        "reality",
+        "philosophy",
+        "glitches"
+      ],
+      "sources": [
+        {
+          "title": "Bostrom: original simulation argument and debate",
+          "url": "https://simulation-argument.com/",
+          "kind": "research",
+          "note": "Original philosophical argument and scholarly debate; not empirical confirmation."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-weather-control",
+      "sourceNumber": 8,
+      "title": "Engineered extreme weather",
+      "category": "Science & health",
+      "status": "Disputed",
+      "summary": "Compare a named weather-control allegation with project records and measured capabilities.",
+      "assessment": "NOAA records weather-modification projects, including cloud seeding, while stating that technology for creating or steering hurricanes does not exist. Those are distinct capabilities. Evidence about a limited seeding operation does not establish deliberate control of a particular disaster.",
+      "question": "Which project, mechanism and measured observations connect an operation to the weather event?",
+      "tags": [
+        "weather",
+        "cloud seeding",
+        "geoengineering",
+        "hurricanes",
+        "directed energy"
+      ],
+      "sources": [
+        {
+          "title": "NOAA: weather modification project records",
+          "url": "https://library.noaa.gov/weather-climate/weather-modification-project-reports",
+          "kind": "primary",
+          "note": "Registry of reported projects; inclusion is not proof of effectiveness."
+        },
+        {
+          "title": "NOAA: capabilities and limits of weather modification",
+          "url": "https://www.noaa.gov/news/fact-check-debunking-weather-modification-claims",
+          "kind": "primary",
+          "note": "NOAA's explanation of cloud-seeding limits and counterevidence to hurricane-control claims."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-celebrity-replacement",
+      "sourceNumber": 9,
+      "title": "Celebrity replacement",
+      "category": "Media & culture",
+      "status": "Speculation",
+      "summary": "Investigate the provenance of a disputed image without inferring a person's identity from appearance.",
+      "assessment": "This record contains no authenticated evidence of a replacement or clone. Compare original files, dates, lighting, editing and documented performances before evaluating an extraordinary identity claim. A visual resemblance or change is not an identity test.",
+      "question": "What independent identity evidence exists beyond selected photographs or edited video?",
+      "tags": [
+        "celebrities",
+        "clones",
+        "doubles",
+        "deepfakes"
+      ],
+      "sources": [
+        {
+          "title": "NIST: generative AI risk profile (2024)",
+          "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+          "kind": "primary",
+          "note": "Background on synthetic-media risks; not evidence that any named person was replaced."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-digital-money",
+      "sourceNumber": 10,
+      "title": "Programmable money",
+      "category": "Power & money",
+      "status": "Unverified",
+      "summary": "Compare a specific payment proposal with its technical design, legal powers and privacy provisions.",
+      "assessment": "The Bank of England's digital-pound proposal describes privacy protections and a commitment not to control how users spend. These are design commitments, not a guarantee about every future system. Claims about transaction restrictions must identify a jurisdiction and an actual mechanism.",
+      "question": "Which implemented rule permits the alleged restriction, and what audit or transaction demonstrates its use?",
+      "tags": [
+        "CBDC",
+        "digital currency",
+        "cashless",
+        "surveillance",
+        "financial control"
+      ],
+      "sources": [
+        {
+          "title": "Bank of England: digital pound design proposal",
+          "url": "https://www.bankofengland.co.uk/digital-pound",
+          "kind": "primary",
+          "note": "Issuer's stated design proposal; distinguish commitments from enacted rules and implemented behavior."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-health-transparency",
+      "sourceNumber": 11,
+      "title": "Concealed health risks",
+      "category": "Science & health",
+      "status": "Unverified",
+      "summary": "Start with a defined exposure, outcome and missing record rather than a catch-all health narrative.",
+      "assessment": "FDA explains registration and results-reporting requirements for certain clinical trials. Those records can help investigate omissions, but the rules do not prove universal compliance. This topic supplies no clinical finding or treatment recommendation and requires a specific, assessable allegation.",
+      "question": "Which trial or safety record is missing, and would its results change the claimed risk estimate?",
+      "tags": [
+        "health",
+        "pharmaceuticals",
+        "clinical trials",
+        "medical transparency"
+      ],
+      "sources": [
+        {
+          "title": "FDA: trial registration and results transparency",
+          "url": "https://www.fda.gov/science-research/clinical-trials-and-human-subject-protection/fdas-role-clinicaltrialsgov-information",
+          "kind": "primary",
+          "note": "A route to trial transparency records; not evidence for an unspecified hidden crisis."
+        }
+      ],
+      "related": [
+        {
+          "title": "Research quality",
+          "url": "./research-quality.html"
+        },
+        {
+          "title": "COVID-19 investigation topics",
+          "url": "./covid-investigation.html"
+        }
+      ]
+    },
+    {
+      "id": "rh2026-symbolism",
+      "sourceNumber": 12,
+      "title": "Entertainment symbolism",
+      "category": "Media & culture",
+      "status": "Speculation",
+      "summary": "Compare a motif with its historical meanings and the creator's documented explanation.",
+      "assessment": "No organizational link or secret instruction is established by this entry. Symbolic interpretation needs context, and recurring imagery alone cannot show membership, intent or coordination. Keep an interpretation distinct from a claim about a particular person's conduct.",
+      "question": "What contemporaneous production notes or creator statements support the proposed meaning?",
+      "tags": [
+        "music",
+        "symbols",
+        "occult",
+        "entertainment"
+      ],
+      "sources": [
+        {
+          "title": "Library of Congress: examining primary material",
+          "url": "https://www.loc.gov/programs/teachers/getting-started-with-primary-sources/guides/",
+          "kind": "research",
+          "note": "Method for analyzing images and audiovisual sources; not corroboration of hidden control."
+        }
+      ],
+      "related": [
+        {
+          "title": "Compare religious motifs and original texts",
+          "url": "./origins-and-reptilians.html#religions"
+        }
+      ]
+    },
+    {
+      "id": "rh2026-emotional-influence",
+      "sourceNumber": 13,
+      "title": "Algorithmic emotional influence",
+      "category": "AI & digital life",
+      "status": "Unverified",
+      "summary": "Measure a defined change in content exposure and its observed effects.",
+      "assessment": "A 2014 Facebook experiment reported changes in emotional wording after researchers altered participants' feeds. This documents a specific intervention and measured outcome. It does not establish that every recommendation system can determine an individual's emotions or that all systems share a covert purpose.",
+      "question": "What experiment or audit links a particular ranking change to a measurable effect?",
+      "tags": [
+        "AI",
+        "algorithms",
+        "emotion",
+        "recommendations",
+        "behavior"
+      ],
+      "sources": [
+        {
+          "title": "Kramer and colleagues: Facebook feed experiment (2014)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4066473/",
+          "kind": "research",
+          "note": "Original experiment; its outcome measures and scope matter."
+        },
+        {
+          "title": "FTC: social platform data practices (2024)",
+          "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/Social-Media-6b-Report-9-11-2024.pdf",
+          "kind": "primary",
+          "note": "Regulator findings about platform data use, not proof of total emotional control."
+        }
+      ],
+      "related": [
+        {
+          "title": "Historical context: MKULTRA case record",
+          "url": "./paper-trails.html#case-1"
+        }
+      ]
+    },
+    {
+      "id": "rh2026-prediction",
+      "sourceNumber": 14,
+      "title": "Predictive personal profiling",
+      "category": "AI & digital life",
+      "status": "Unverified",
+      "summary": "Test predictive accuracy against chance, ordinary targeting and failed predictions.",
+      "assessment": "The FTC documents extensive collection and use of personal data by the services it studied. That finding does not demonstrate perfect knowledge of future choices. An accurate-looking recommendation needs a denominator: the incorrect predictions and the full population tested.",
+      "question": "How accurate is the prediction on unseen users, and what information did the model receive?",
+      "tags": [
+        "prediction",
+        "profiling",
+        "targeted ads",
+        "behavior"
+      ],
+      "sources": [
+        {
+          "title": "FTC: social platform data practices (2024)",
+          "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/Social-Media-6b-Report-9-11-2024.pdf",
+          "kind": "primary",
+          "note": "Evidence about data practices; not proof that individual futures can be known."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-economic-statistics",
+      "sourceNumber": 15,
+      "title": "Economic data concealment",
+      "category": "Power & money",
+      "status": "Unverified",
+      "summary": "Inspect definitions, revisions and independent datasets before alleging intentional falsification.",
+      "assessment": "BLS publishes how its household survey measures unemployment and who is counted. Measurement choices and limitations are inspectable; they are not themselves evidence of concealment. A falsification claim needs a specific altered record, an accountable actor and a reproducible discrepancy.",
+      "question": "Does the discrepancy persist when the same population, definition and time period are compared?",
+      "tags": [
+        "economy",
+        "inflation",
+        "unemployment",
+        "collapse",
+        "statistics"
+      ],
+      "sources": [
+        {
+          "title": "BLS: unemployment survey methods",
+          "url": "https://www.bls.gov/cps/cps_htgm.htm",
+          "kind": "primary",
+          "note": "Primary methodology reference; not independent validation of every released figure."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-fiction-disclosure",
+      "sourceNumber": 16,
+      "title": "Fiction as disclosure",
+      "category": "Media & culture",
+      "status": "Speculation",
+      "summary": "Trace whether a story's resemblance to real events reflects a documented production relationship.",
+      "assessment": "A fictional depiction does not authenticate the event it portrays. No disclosure directive is supplied here. Examine dated scripts, consultation agreements and creator accounts before treating entertainment as an intentional release of hidden information.",
+      "question": "What production document links a specific scene to an intentional disclosure program?",
+      "tags": [
+        "soft disclosure",
+        "Hollywood",
+        "films",
+        "predictive programming"
+      ],
+      "sources": [
+        {
+          "title": "Library of Congress: examining primary material",
+          "url": "https://www.loc.gov/programs/teachers/getting-started-with-primary-sources/guides/",
+          "kind": "research",
+          "note": "Primary-source analysis guidance, not evidence of a disclosure program."
+        }
+      ],
+      "related": [
+        {
+          "title": "Related hypothesis: simulated reality",
+          "url": "./rabbit-hole.html#rh2026-simulation"
+        }
+      ]
+    },
+    {
+      "id": "rh2026-media-ownership",
+      "sourceNumber": 17,
+      "title": "Ownership and news agendas",
+      "category": "Media & culture",
+      "status": "Unverified",
+      "summary": "Map ownership separately from evidence of influence over an identifiable editorial decision.",
+      "assessment": "ICIJ's records illustrate how entities and relationships can be investigated, with explicit cautions against inferring wrongdoing from inclusion. An ownership connection is not proof that a newsroom suppressed a story. Test editorial influence using attributable instructions, financial terms and the reporting record.",
+      "question": "Which owner instruction or documented commercial pressure changed a named editorial decision?",
+      "tags": [
+        "media",
+        "news",
+        "corporate ownership",
+        "censorship",
+        "advertisers"
+      ],
+      "sources": [
+        {
+          "title": "ICIJ: Offshore Leaks data and limitations",
+          "url": "https://offshoreleaks.icij.org/pages/database",
+          "kind": "primary",
+          "note": "Ownership research context and limitations; not a finding about any newsroom."
+        }
+      ],
+      "related": [
+        {
+          "title": "Historical context: CIA relationships with journalists",
+          "url": "./paper-trails.html#case-19"
+        },
+        {
+          "title": "Explore source connections",
+          "url": "./connection-explorer.html"
+        }
+      ]
+    },
+    {
+      "id": "rh2026-virtual-creators",
+      "sourceNumber": 18,
+      "title": "Virtual creators",
+      "category": "AI & digital life",
+      "status": "Unverified",
+      "summary": "Check the disclosures and production trail of a particular online persona.",
+      "assessment": "The FTC's 2023 endorsement guidance explicitly addresses virtual influencers. Their recognized existence does not determine whether an undisclosed account is synthetic or establish how common deception is. Review account-specific provenance and distinguish fictional characters from falsely presented identities.",
+      "question": "Is there a creator disclosure, production record or independently authenticated source for this account?",
+      "tags": [
+        "AI influencers",
+        "synthetic personalities",
+        "avatars",
+        "virtual influencers"
+      ],
+      "sources": [
+        {
+          "title": "FTC: revised endorsement guidance (2023)",
+          "url": "https://www.ftc.gov/news-events/news/press-releases/2023/06/federal-trade-commission-announces-updated-advertising-guides-combat-deceptive-reviews-endorsements",
+          "kind": "primary",
+          "note": "Documents treatment of virtual endorsements; not authentication of a specific account."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-longevity",
+      "sourceNumber": 19,
+      "title": "Secret longevity treatments",
+      "category": "Science & health",
+      "status": "Unverified",
+      "summary": "Look for reproducible clinical outcomes behind a claimed private treatment.",
+      "assessment": "FDA's December 2024 notice reports no demonstrated benefit of young-donor plasma for preventing aging. That finding concerns a particular intervention, not every longevity idea. Wealth, investment, trial registration and promotional claims do not establish that a treatment works.",
+      "question": "What independently reviewed human evidence demonstrates the claimed benefit and records the harms?",
+      "tags": [
+        "anti aging",
+        "longevity",
+        "elites",
+        "plasma"
+      ],
+      "sources": [
+        {
+          "title": "FDA: young-donor plasma evidence notice (2024)",
+          "url": "https://www.fda.gov/vaccines-blood-biologics/safety-availability-biologics/update-important-information-about-young-donor-plasma-infusions-offered-profit",
+          "kind": "primary",
+          "note": "Treatment-specific evidence and safety notice; not a conclusion about every longevity intervention."
+        },
+        {
+          "title": "FDA: trial registration and results transparency",
+          "url": "https://www.fda.gov/science-research/clinical-trials-and-human-subject-protection/fdas-role-clinicaltrialsgov-information",
+          "kind": "primary",
+          "note": "Trial records help separate registered studies from demonstrated clinical effectiveness."
+        }
+      ],
+      "related": [
+        {
+          "title": "Research quality",
+          "url": "./research-quality.html"
+        }
+      ]
+    },
+    {
+      "id": "rh2026-reality-intervention",
+      "sourceNumber": 20,
+      "title": "Hidden reality intervention",
+      "category": "Mind & reality",
+      "status": "Speculation",
+      "summary": "Ask whether a proposed external controller makes any distinguishable, testable prediction.",
+      "assessment": "Philosophical simulation arguments do not establish an agent intervening in a particular person's life. This record contains no empirical evidence of such an intervention. The mechanism and predicted observations need to be specified before everyday surprises can test the idea.",
+      "question": "What repeatable observation would differ if the proposed intervention were absent?",
+      "tags": [
+        "matrix",
+        "reality manipulation",
+        "simulation",
+        "hidden intelligence"
+      ],
+      "sources": [
+        {
+          "title": "Bostrom: original simulation argument and debate",
+          "url": "https://simulation-argument.com/",
+          "kind": "research",
+          "note": "Philosophical context only; not evidence of active interference."
+        }
+      ],
+      "related": [
+        {
+          "title": "Related hypothesis: simulated reality",
+          "url": "./rabbit-hole.html#rh2026-simulation"
+        }
+      ]
+    },
+    {
+      "id": "rh2026-apollo-footage",
+      "sourceNumber": 21,
+      "title": "Apollo footage authenticity",
+      "category": "Space & unexplained",
+      "status": "Disputed",
+      "summary": "Identify the exact recording and distinguish restoration from fabrication.",
+      "assessment": "NASA describes restoring surviving Apollo 11 broadcast copies after an unsuccessful search for original telemetry tapes. Restoration does not establish staging. Lunar orbiter imagery also records equipment and surface traces at Apollo sites. A disputed clip still needs its own provenance and technical examination.",
+      "question": "Which original clip is challenged, and does the allegation account for its recording and conversion history?",
+      "tags": [
+        "moon landing",
+        "Apollo",
+        "staged footage",
+        "NASA"
+      ],
+      "sources": [
+        {
+          "title": "NASA: Apollo 11 recording restoration",
+          "url": "https://www.nasa.gov/missions/apollo/apollo-11/nasa-releases-restored-apollo-11-moonwalk-video/",
+          "kind": "primary",
+          "note": "Firsthand account of recording recovery and restoration."
+        },
+        {
+          "title": "NASA: lunar orbiter imagery and Apollo sites",
+          "url": "https://www.nasa.gov/history/15-years-ago-lunar-reconnaissance-orbiter-begins-moon-mapping-mission/",
+          "kind": "primary",
+          "note": "Orbital observations of landing sites provide additional mission context."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-antarctic-claims",
+      "sourceNumber": 22,
+      "title": "Antarctic secrecy",
+      "category": "History & archaeology",
+      "status": "Unverified",
+      "summary": "Compare a particular location or installation claim with inspection and research records.",
+      "assessment": "The Antarctic Treaty prohibits military measures while allowing military personnel or equipment for peaceful purposes. It also provides inspection rights. Those provisions do not guarantee universal compliance or substantiate a hidden civilization. Identify a site and inspect the evidence for the claimed activity.",
+      "question": "What coordinates, expedition records and inspection findings support the specific installation claim?",
+      "tags": [
+        "Antarctica",
+        "bases",
+        "hidden civilization",
+        "polar"
+      ],
+      "sources": [
+        {
+          "title": "Antarctic Treaty: peaceful use and inspections",
+          "url": "https://www.ats.aq/e/peaceful.html",
+          "kind": "primary",
+          "note": "Treaty rules and inspection framework; not proof of what every installation contains."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-ancient-technology",
+      "sourceNumber": 23,
+      "title": "Lost ancient technology",
+      "category": "History & archaeology",
+      "status": "Unverified",
+      "summary": "Use dated artifacts to evaluate claims about the capabilities of a named ancient society.",
+      "assessment": "Research on the Antikythera mechanism documents sophisticated ancient astronomical technology while distinguishing surviving parts from reconstructions. An impressive artifact can revise understanding of a society. It does not by itself establish a lost global industrial civilization or deliberate erasure of that civilization.",
+      "question": "What securely dated material evidence supports the claimed technology and its scale?",
+      "tags": [
+        "ancient civilizations",
+        "lost civilization",
+        "ancient technology",
+        "Antikythera"
+      ],
+      "sources": [
+        {
+          "title": "Freeth and colleagues: Antikythera mechanism research (2021)",
+          "url": "https://doi.org/10.1038/s41598-021-84310-w",
+          "kind": "research",
+          "note": "Original artifact research; some reconstructed components remain hypothetical."
+        }
+      ],
+      "related": [
+        {
+          "title": "Ancient texts and archaeological context",
+          "url": "./origins-and-reptilians.html#anunnaki"
+        },
+        {
+          "title": "Place the claim on Earth's timeline",
+          "url": "./origins-and-reptilians.html#earth"
+        }
+      ]
+    },
+    {
+      "id": "rh2026-time-travel",
+      "sourceNumber": 24,
+      "title": "Visitors from tomorrow",
+      "category": "Space & unexplained",
+      "status": "Speculation",
+      "summary": "Authenticate a dated prediction before interpreting it as evidence of a future visitor.",
+      "assessment": "NASA explains measurable relativistic differences in elapsed time. These effects do not substantiate a claim that someone arrived from the future. Evaluate original timestamps, later edits, specificity and failed predictions; a successful guess alone does not identify its cause.",
+      "question": "Was a precise prediction independently archived before the event, with all revisions and misses retained?",
+      "tags": [
+        "time travel",
+        "time travelers",
+        "predictions",
+        "relativity"
+      ],
+      "sources": [
+        {
+          "title": "NASA: relativity and time travel",
+          "url": "https://spaceplace.nasa.gov/time-travel/en/",
+          "kind": "primary",
+          "note": "Physics background; not evidence for an alleged visitor."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-npc-consciousness",
+      "sourceNumber": 25,
+      "title": "NPC consciousness claims",
+      "category": "Mind & reality",
+      "status": "Speculation",
+      "summary": "Examine a philosophical claim without treating other people as less real or less worthy.",
+      "assessment": "Research tests competing accounts of consciousness, but the cited study does not identify a class of people without inner experience. Different behavior, conformity or disagreement cannot establish that another person is an NPC. This entry provides no basis for sorting people into real and unreal persons.",
+      "question": "What could independently test the claim without assuming the conclusion from someone's behavior?",
+      "tags": [
+        "NPC",
+        "consciousness",
+        "inner experience",
+        "simulation"
+      ],
+      "sources": [
+        {
+          "title": "Cogitate Consortium: competing consciousness theories (2025)",
+          "url": "https://www.nature.com/articles/s41586-025-08888-1",
+          "kind": "research",
+          "note": "Tests theories of consciousness; does not validate NPC classifications."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-secret-space",
+      "sourceNumber": 26,
+      "title": "Classified space capabilities",
+      "category": "Space & unexplained",
+      "status": "Unverified",
+      "summary": "Separate documented satellite secrecy from allegations about extraterrestrial hardware.",
+      "assessment": "NRO's declassified records establish formerly secret reconnaissance programs such as CORONA and HEXAGON. Those programs do not substantiate alien propulsion or hidden interplanetary fleets. AARO's 2024 review reported no empirical evidence of extraterrestrial reverse-engineering programs within its review.",
+      "question": "Which technical records and independently examined materials support the proposed capability?",
+      "tags": [
+        "secret space program",
+        "satellites",
+        "reverse engineering",
+        "alien technology"
+      ],
+      "sources": [
+        {
+          "title": "NRO: declassified satellite programs",
+          "url": "https://www.nro.gov/foia-home/foia-declassified-nro-programs-and-projects/",
+          "kind": "primary",
+          "note": "Primary declassification archive for actual reconnaissance programs."
+        },
+        {
+          "title": "AARO: historical UAP review, volume 1 (2024)",
+          "url": "https://www.aaro.mil/Portals/136/PDFs/AARO_Historical_Record_Report_Volume_1_2024.pdf",
+          "kind": "primary",
+          "note": "Attributed official assessment of alien-technology allegations, not a universal account of every classified activity."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-food-markets",
+      "sourceNumber": 27,
+      "title": "Food-market interference",
+      "category": "Power & money",
+      "status": "Unverified",
+      "summary": "Investigate a specific market, pricing agreement or supply decision.",
+      "assessment": "DOJ records StarKist's sentence for participating in a canned-tuna price-fixing conspiracy. This is a documented example of food-market collusion. It does not establish that unrelated shortages, fires or price increases share a coordinated global cause.",
+      "question": "What agreements, transactions or supply records connect the actors to the particular disruption?",
+      "tags": [
+        "food supply",
+        "price fixing",
+        "agriculture",
+        "shortages",
+        "scarcity"
+      ],
+      "sources": [
+        {
+          "title": "DOJ: StarKist price-fixing sentence (2019)",
+          "url": "https://www.justice.gov/archives/opa/pr/starkist-ordered-pay-100-million-criminal-fine-antitrust-violation",
+          "kind": "primary",
+          "note": "A specific criminal sentence; the finding should not be generalized beyond the case."
+        }
+      ],
+      "related": [
+        {
+          "title": "Browse the sourced accountability collection",
+          "url": "./black-book-audit.html"
+        }
+      ]
+    },
+    {
+      "id": "rh2026-quantum-secrecy",
+      "sourceNumber": 28,
+      "title": "Concealed quantum capabilities",
+      "category": "AI & digital life",
+      "status": "Unverified",
+      "summary": "Compare a claimed computing breakthrough with published benchmarks and reproducible tests.",
+      "assessment": "NIST finalized quantum-resistant encryption standards in 2024 to address anticipated threats. Preparation for a threat does not prove a secret machine can already defeat deployed cryptography. A claimed breakthrough needs a defined task, error rates and independent verification.",
+      "question": "What cryptographic task was demonstrated, under what conditions, and who independently reproduced it?",
+      "tags": [
+        "quantum",
+        "encryption",
+        "cryptography",
+        "hidden breakthroughs"
+      ],
+      "sources": [
+        {
+          "title": "NIST: quantum-resistant encryption standards (2024)",
+          "url": "https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards",
+          "kind": "primary",
+          "note": "Documents defensive standards, not a verified secret quantum attack capability."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-political-deepfakes",
+      "sourceNumber": 29,
+      "title": "Synthetic political messaging",
+      "category": "Media & culture",
+      "status": "Unverified",
+      "summary": "Verify an alleged synthetic message and identify who produced or distributed it.",
+      "assessment": "The FCC's February 2024 ruling treats AI-generated voices as artificial voices under the TCPA, with applicable consent requirements and exceptions. This regulatory record recognizes a real technique; it does not establish the source, sponsor or authenticity of any particular political video.",
+      "question": "What original media, distribution records and attributable production evidence identify the operation?",
+      "tags": [
+        "deepfakes",
+        "politics",
+        "elections",
+        "propaganda",
+        "voice cloning"
+      ],
+      "sources": [
+        {
+          "title": "FCC: AI voice ruling, FCC 24-17 (2024)",
+          "url": "https://docs.fcc.gov/public/attachments/FCC-24-17A1_Rcd.pdf",
+          "kind": "primary",
+          "note": "Primary ruling; it is not a blanket ban on every use of an AI voice."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-engineered-isolation",
+      "sourceNumber": 30,
+      "title": "Engineered digital isolation",
+      "category": "AI & digital life",
+      "status": "Unverified",
+      "summary": "Test whether an observed design choice reflects an explicit aim to isolate users.",
+      "assessment": "Remote services, automation and manipulative interface practices need separate evaluations. The FTC documents deceptive design patterns in particular contexts. Those examples do not establish a common program behind remote work, online shopping and virtual communication.",
+      "question": "What policy, experiment or internal instruction demonstrates isolation as the intended objective?",
+      "tags": [
+        "remote work",
+        "isolation",
+        "digital dependence",
+        "automation"
+      ],
+      "sources": [
+        {
+          "title": "FTC: deceptive interface patterns (2022)",
+          "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/P214800%20Dark%20Patterns%20Report%209.14.2022%20-%20FINAL.pdf",
+          "kind": "primary",
+          "note": "Documented interface concerns; not proof of a unified isolation agenda."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-smart-home",
+      "sourceNumber": 31,
+      "title": "Household device surveillance",
+      "category": "AI & digital life",
+      "status": "Unverified",
+      "summary": "Audit one device's recording, retention, access and deletion behavior.",
+      "assessment": "In 2023 the FTC and DOJ alleged that Amazon retained children's Alexa recordings and failed to honor some deletion promises. This is an attributed enforcement complaint. It supports investigating defined data practices, not assuming every device continuously sends every conversation to the government.",
+      "question": "What network capture, access log or applicable court record demonstrates the specific collection claim?",
+      "tags": [
+        "smart home",
+        "Alexa",
+        "microphones",
+        "privacy",
+        "surveillance"
+      ],
+      "sources": [
+        {
+          "title": "FTC and DOJ: Alexa privacy complaint (2023)",
+          "url": "https://www.ftc.gov/news-events/news/press-releases/2023/05/ftc-doj-charge-amazon-violating-childrens-privacy-law-keeping-kids-alexa-voice-recordings-forever",
+          "kind": "primary",
+          "note": "Dated agency allegations and proposed remedy; preserve their legal status and scope."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-archaeology-suppression",
+      "sourceNumber": 32,
+      "title": "Withheld archaeological evidence",
+      "category": "History & archaeology",
+      "status": "Unverified",
+      "summary": "Name the site, artifact and alleged obstruction before evaluating suppression.",
+      "assessment": "Independent dating research at White Sands supported an earlier human presence in North America, illustrating how evidence can revise an account of the past. This does not rule out suppression elsewhere. A suppression claim needs identifiable records of discovery, custody and obstructed publication.",
+      "question": "What excavation or correspondence records show evidence was deliberately withheld rather than disputed or incomplete?",
+      "tags": [
+        "archaeology",
+        "hidden discoveries",
+        "suppression",
+        "ancient history"
+      ],
+      "sources": [
+        {
+          "title": "USGS: independent dating of White Sands footprints (2023)",
+          "url": "https://www.usgs.gov/publications/independent-age-estimates-resolve-controversy-ancient-human-footprints-white-sands",
+          "kind": "research",
+          "note": "Original dating research and an example of a published historical revision."
+        }
+      ],
+      "related": [
+        {
+          "title": "Archaeological and textual context",
+          "url": "./origins-and-reptilians.html#anunnaki"
+        }
+      ]
+    },
+    {
+      "id": "rh2026-november-outages",
+      "sourceNumber": 33,
+      "title": "November outage coordination",
+      "category": "Power & money",
+      "status": "Unverified",
+      "summary": "Reconstruct each disruption separately before testing a shared rehearsal explanation.",
+      "assessment": "FAA records describe the November 13, 2026 ground stop and report no indication of a cyberattack. L3Harris attributes it to incompatible routers after an upgrade. A same-day FBI ARTEX warning exists, but these sources do not connect it to the FAA failure or establish a coordinated rehearsal. Other outage details require separate records.",
+      "question": "What shared instructions, infrastructure evidence or communications link the incidents beyond timing?",
+      "tags": [
+        "November 2026",
+        "outages",
+        "FAA",
+        "Microsoft",
+        "Chase",
+        "ARTEX",
+        "dry run"
+      ],
+      "sources": [
+        {
+          "title": "FAA: November 2026 ground-stop findings",
+          "url": "https://www.faa.gov/newsroom/nationwide-ground-stop-questions-and-answers",
+          "kind": "primary",
+          "note": "Agency findings about the ground stop; not a finding about all November outages."
+        },
+        {
+          "title": "L3Harris: contractor explanation of the ground stop",
+          "url": "https://www.l3harris.com/newsroom/press-release/2026/11/l3harris-updated-statement-related-nov-13-ground-stop",
+          "kind": "primary",
+          "note": "Firsthand explanation from the contractor involved; an interested-party account."
+        },
+        {
+          "title": "FBI: ARTEX cyber-threat notice (November 2026)",
+          "url": "https://www.ic3.gov/CSA/2026/261113.pdf",
+          "kind": "primary",
+          "note": "Authentic threat warning; does not establish causation for the ground stop."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-fertility-agenda",
+      "sourceNumber": 34,
+      "title": "Fertility agenda claims",
+      "category": "Science & health",
+      "status": "Unverified",
+      "summary": "Separate measured population trends from allegations about their intended cause.",
+      "assessment": "The UN's 2024 estimates document declining fertility across many settings. A demographic trend does not identify a coordinated agenda. Assess proposed causes with suitable population comparisons, timing and evidence of the claimed policy or mechanism.",
+      "question": "What specific intervention and causal evidence distinguish the alleged agenda from alternative explanations?",
+      "tags": [
+        "population",
+        "depopulation",
+        "fertility",
+        "birth rates"
+      ],
+      "sources": [
+        {
+          "title": "UN: population and fertility estimates (2024)",
+          "url": "https://population.un.org/wpp/assets/Files/WPP2024_Summary-of-Results.pdf",
+          "kind": "primary",
+          "note": "Demographic estimates and projections; not evidence of a coordinated depopulation plan."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-ai-search",
+      "sourceNumber": 35,
+      "title": "AI answer selection",
+      "category": "AI & digital life",
+      "status": "Unverified",
+      "summary": "Audit what a system retrieves, omits and cites for a reproducible set of questions.",
+      "assessment": "NIST's generative AI profile supports systematic risk assessment. A misleading or incomplete answer is worth documenting, but does not by itself establish intentional suppression. Separate retrieval limitations, errors, policy decisions and alleged covert instructions using repeatable comparisons.",
+      "question": "Do controlled tests show a consistent omission, and what evidence identifies its cause?",
+      "tags": [
+        "AI search",
+        "search engines",
+        "censorship",
+        "bias",
+        "information"
+      ],
+      "sources": [
+        {
+          "title": "NIST: generative AI risk profile (2024)",
+          "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+          "kind": "primary",
+          "note": "Risk-management framework; not a finding about a particular provider's motives."
+        }
+      ],
+      "related": [
+        {
+          "title": "Research quality and source assessment",
+          "url": "./research-quality.html"
+        }
+      ]
+    },
+    {
+      "id": "rh2026-privacy-loss",
+      "sourceNumber": 36,
+      "title": "Limits of digital privacy",
+      "category": "AI & digital life",
+      "status": "Unverified",
+      "summary": "Map a particular data flow and identify the controls that do or do not constrain it.",
+      "assessment": "The FTC's 2024 study documents extensive platform data collection and weaknesses in the practices it examined. That is substantial evidence about those services. It does not establish that every private communication is accessible to every observer or that all privacy protections are ineffective.",
+      "question": "What data can the named actor obtain, by what route, and which controls have been tested?",
+      "tags": [
+        "privacy",
+        "data brokers",
+        "tracking",
+        "digital surveillance"
+      ],
+      "sources": [
+        {
+          "title": "FTC: social platform data practices (2024)",
+          "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/Social-Media-6b-Report-9-11-2024.pdf",
+          "kind": "primary",
+          "note": "Regulator's study with defined companies and scope; not a universal privacy measurement."
+        }
+      ],
+      "related": [
+        {
+          "title": "Historical context: surveillance of journalists",
+          "url": "./paper-trails.html#case-60"
+        }
+      ]
+    },
+    {
+      "id": "rh2026-ownership-networks",
+      "sourceNumber": 37,
+      "title": "Opaque ownership networks",
+      "category": "Power & money",
+      "status": "Unverified",
+      "summary": "Trace a documented entity relationship without treating every connection as control.",
+      "assessment": "ICIJ publishes entity and relationship records from offshore investigations and warns that inclusion does not establish wrongdoing. Ownership, investment, an officer role and a service-provider relationship mean different things. A claim of unified hidden control requires evidence beyond a connected diagram.",
+      "question": "What dated records establish beneficial control, and what alternative relationship types must be ruled out?",
+      "tags": [
+        "ownership",
+        "shell companies",
+        "offshore",
+        "Pandora Papers",
+        "Paradise Papers",
+        "BlackRock"
+      ],
+      "sources": [
+        {
+          "title": "ICIJ: Offshore Leaks data and limitations",
+          "url": "https://offshoreleaks.icij.org/pages/database",
+          "kind": "primary",
+          "note": "Primary investigation dataset and its explicit interpretation limits."
+        }
+      ],
+      "related": [
+        {
+          "title": "Explore source relationships",
+          "url": "./connection-explorer.html"
+        },
+        {
+          "title": "Inspect published paper trails",
+          "url": "./paper-trails.html"
+        }
+      ]
+    },
+    {
+      "id": "rh2026-human-obsolescence",
+      "sourceNumber": 38,
+      "title": "Human obsolescence predictions",
+      "category": "AI & digital life",
+      "status": "Speculation",
+      "summary": "Distinguish measurable task substitution from forecasts about human purpose or worth.",
+      "assessment": "The ILO's exposure index evaluates work tasks. It cannot establish that people will become unnecessary, or measure human value. A forecast about jobs needs a horizon, assumptions and observable outcomes; a judgment about human worth is not a labor-market statistic.",
+      "question": "What measurable prediction would distinguish task transformation from lasting elimination of a job?",
+      "tags": [
+        "AI",
+        "human labor",
+        "automation",
+        "creativity",
+        "future"
+      ],
+      "sources": [
+        {
+          "title": "ILO: occupational exposure to generative AI (2025)",
+          "url": "https://www.ilo.org/publications/generative-ai-and-jobs-refined-global-index-occupational-exposure",
+          "kind": "research",
+          "note": "Occupational-exposure research; not a forecast of human obsolescence."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-currency-reset",
+      "sourceNumber": 39,
+      "title": "Crypto reset narratives",
+      "category": "Power & money",
+      "status": "Speculation",
+      "summary": "Look for an identifiable monetary decision behind a forecast of financial transformation.",
+      "assessment": "The Bank of England distinguishes its digital-pound proposal from privately issued cryptocurrency. One documented proposal does not establish a coordinated worldwide reset or validate predictions about a token's future value. An alleged plan needs attributable documents, dates and implementing authorities.",
+      "question": "Which authenticated decision authorizes the claimed conversion, and what conditions would falsify the forecast?",
+      "tags": [
+        "cryptocurrency",
+        "financial reset",
+        "blockchain",
+        "central banks",
+        "digital assets"
+      ],
+      "sources": [
+        {
+          "title": "Bank of England: digital pound design proposal",
+          "url": "https://www.bankofengland.co.uk/digital-pound",
+          "kind": "primary",
+          "note": "One institution's proposal and definitions; not evidence of a global reset."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-post-2020",
+      "sourceNumber": 40,
+      "title": "Post-2020 reality narratives",
+      "category": "Mind & reality",
+      "status": "Speculation",
+      "summary": "Distinguish a personal description of change from a claim that physical reality was altered.",
+      "assessment": "People can describe the same period very differently. This entry contains no empirical evidence for a change in the underlying nature of reality. Before evaluating such a claim, specify a shared measurable observation, reliable baseline and alternative explanations.",
+      "question": "What repeatable observation goes beyond a personal sense that the world feels different?",
+      "tags": [
+        "2020",
+        "reality",
+        "perception",
+        "time",
+        "simulation"
+      ],
+      "sources": [],
+      "related": [
+        {
+          "title": "Related hypothesis: simulated reality",
+          "url": "./rabbit-hole.html#rh2026-simulation"
+        }
+      ]
+    },
+    {
+      "id": "rh2026-sports-integrity",
+      "sourceNumber": 41,
+      "title": "Competition integrity",
+      "category": "Media & culture",
+      "status": "Unverified",
+      "summary": "Investigate a particular contest using financial, communication and sporting records.",
+      "assessment": "DOJ documents a 2013 sentence after a former University of San Diego basketball player pleaded guilty to a sports-bribery conspiracy. That establishes a specific corruption case. It does not show that an entire league routinely predetermines results for ratings.",
+      "question": "What communications or payments connect a named participant to a specific manipulation?",
+      "tags": [
+        "sports",
+        "match fixing",
+        "betting",
+        "bribery",
+        "leagues"
+      ],
+      "sources": [
+        {
+          "title": "DOJ: college sports-bribery sentence (2013)",
+          "url": "https://www.justice.gov/usao-sdca/pr/former-usd-basketball-player-brandon-johnson-sentenced-conspiring-commit-sports-bribery",
+          "kind": "primary",
+          "note": "A sentencing record for a specific offense; not support for a league-wide claim."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-dating-design",
+      "sourceNumber": 42,
+      "title": "Dating-platform incentives",
+      "category": "AI & digital life",
+      "status": "Unverified",
+      "summary": "Measure whether a defined matching or subscription feature disadvantages users.",
+      "assessment": "FTC research describes deceptive interface practices, but this record contains no finding that a particular dating service intentionally withholds compatible matches. Poor outcomes, business incentives and deliberate interference are distinct propositions requiring different evidence.",
+      "question": "What controlled audit or internal design record shows matches were withheld for the alleged reason?",
+      "tags": [
+        "dating apps",
+        "AI matching",
+        "subscriptions",
+        "incentives"
+      ],
+      "sources": [
+        {
+          "title": "FTC: deceptive interface patterns (2022)",
+          "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/P214800%20Dark%20Patterns%20Report%209.14.2022%20-%20FINAL.pdf",
+          "kind": "primary",
+          "note": "A framework for examining design incentives; not an adjudication of a dating platform."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-attention-design",
+      "sourceNumber": 43,
+      "title": "Attention and dependency",
+      "category": "AI & digital life",
+      "status": "Unverified",
+      "summary": "Examine the effect of an identifiable interface feature on behavior and choice.",
+      "assessment": "The FTC documents designs that can impair consumer choice. That is narrower than proving addiction, a particular dopamine mechanism or a universal coordination theory. Test the claimed effect with an appropriate outcome measure and compare designs with the feature removed.",
+      "question": "What measured behavior changes when the specific design feature is removed or altered?",
+      "tags": [
+        "attention economy",
+        "addiction",
+        "dark patterns",
+        "engagement",
+        "apps"
+      ],
+      "sources": [
+        {
+          "title": "FTC: deceptive interface patterns (2022)",
+          "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/P214800%20Dark%20Patterns%20Report%209.14.2022%20-%20FINAL.pdf",
+          "kind": "primary",
+          "note": "Documents manipulative design concerns; not clinical evidence for every claim about addiction."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-arctic-security",
+      "sourceNumber": 44,
+      "title": "Arctic security secrecy",
+      "category": "Power & money",
+      "status": "Unverified",
+      "summary": "Compare a named operation with public strategy, exercise records and attributable observations.",
+      "assessment": "The US Department of Defense's 2024 Arctic strategy publicly discusses monitoring, capabilities and allied cooperation. A public military presence does not authenticate an additional covert operation. An allegation needs a location, date, actors and evidence beyond the strategic importance of the region.",
+      "question": "What independently corroborated activity falls outside the declared operation?",
+      "tags": [
+        "Arctic",
+        "military",
+        "geopolitics",
+        "secret operations"
+      ],
+      "sources": [
+        {
+          "title": "US Department of Defense: Arctic strategy (2024)",
+          "url": "https://media.defense.gov/2024/Jul/22/2003507411/-1/-1/0/dod-arctic-strategy-2024.pdf",
+          "kind": "primary",
+          "note": "The government's published strategy; not a complete inventory of classified activity."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-manufactured-authenticity",
+      "sourceNumber": 45,
+      "title": "Manufactured online authenticity",
+      "category": "Media & culture",
+      "status": "Unverified",
+      "summary": "Check whether a supposedly spontaneous endorsement has an undisclosed commercial relationship.",
+      "assessment": "The FTC's revised endorsement guidance addresses disclosures and deceptive reviews. That provides a concrete route for investigating a particular campaign. It does not establish that all personal expression is manufactured or that every polished post conceals a sponsor.",
+      "question": "What contract, payment or disclosure record establishes the relationship behind this specific post?",
+      "tags": [
+        "influencers",
+        "authenticity",
+        "sponsorship",
+        "marketing"
+      ],
+      "sources": [
+        {
+          "title": "FTC: revised endorsement guidance (2023)",
+          "url": "https://www.ftc.gov/news-events/news/press-releases/2023/06/federal-trade-commission-announces-updated-advertising-guides-combat-deceptive-reviews-endorsements",
+          "kind": "primary",
+          "note": "Regulatory context for endorsements; not a finding against an unnamed creator."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-withheld-inventions",
+      "sourceNumber": 46,
+      "title": "Withheld inventions",
+      "category": "Science & health",
+      "status": "Unverified",
+      "summary": "Evaluate a technology's demonstrated performance separately from claims about restricted publication.",
+      "assessment": "USPTO administers secrecy orders for patent applications on national-security grounds. This is a documented mechanism for withholding information. It does not demonstrate that a particular claimed energy device or medical breakthrough works, or that a specific inventor was suppressed.",
+      "question": "What reproducible test and authenticated restriction record support both parts of the claim?",
+      "tags": [
+        "suppressed technology",
+        "inventions",
+        "energy",
+        "medicine",
+        "patent secrecy"
+      ],
+      "sources": [
+        {
+          "title": "USPTO: invention secrecy procedures",
+          "url": "https://www.uspto.gov/patents/invention-secrecy",
+          "kind": "primary",
+          "note": "Primary description of the secrecy-order process; not validation of a particular invention."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-neural-privacy",
+      "sourceNumber": 47,
+      "title": "Neural data privacy",
+      "category": "Science & health",
+      "status": "Unverified",
+      "summary": "Compare a proposed thought-reading capability with actual recording and training requirements.",
+      "assessment": "Research demonstrates language decoding from fMRI and intended speech decoding with implanted electrodes under specific conditions. The cited fMRI study found participant cooperation necessary for training and successful application. These capabilities raise privacy questions but do not establish remote, unrestricted access to anyone's thoughts.",
+      "question": "What sensors, training data, access and participant cooperation does the claimed system require?",
+      "tags": [
+        "brain computer interface",
+        "BCI",
+        "neural interface",
+        "thought surveillance",
+        "neuroprivacy"
+      ],
+      "sources": [
+        {
+          "title": "Tang and colleagues: language decoding from fMRI (2023)",
+          "url": "https://www.nature.com/articles/s41593-023-01304-9",
+          "kind": "research",
+          "note": "Original study with constrained recording conditions and cooperation requirements."
+        },
+        {
+          "title": "Metzger and colleagues: implanted speech interface (2023)",
+          "url": "https://www.nature.com/articles/s41586-023-06443-4",
+          "kind": "research",
+          "note": "Original implanted-interface study; not evidence of covert remote mind reading."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-synthetic-persuasion",
+      "sourceNumber": 48,
+      "title": "Corporate synthetic persuasion",
+      "category": "Media & culture",
+      "status": "Unverified",
+      "summary": "Authenticate a campaign's generated material, sponsor and distribution strategy.",
+      "assessment": "NIST provides a framework for assessing generative AI risks. The availability of synthetic content does not establish who sponsored a particular campaign or what its effects were. Record provenance and funding, then test audience impact separately from the allegation of intent.",
+      "question": "Which production records and distribution evidence connect the material to its alleged sponsor?",
+      "tags": [
+        "corporate AI",
+        "propaganda",
+        "synthetic narratives",
+        "influence operations"
+      ],
+      "sources": [
+        {
+          "title": "NIST: generative AI risk profile (2024)",
+          "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+          "kind": "primary",
+          "note": "Risk context; not proof of attribution for an influence campaign."
+        }
+      ],
+      "related": [
+        {
+          "title": "Historical context: CIA relationships with journalists",
+          "url": "./paper-trails.html#case-19"
+        }
+      ]
+    },
+    {
+      "id": "rh2026-distraction",
+      "sourceNumber": 49,
+      "title": "Coordinated distraction",
+      "category": "Media & culture",
+      "status": "Speculation",
+      "summary": "Compare the timing of an entertainment story with evidence of an actual coordination decision.",
+      "assessment": "This entry contains no directive connecting a selected diversion to a hidden event. Concurrent news cycles alone cannot establish deliberate distraction. Identify the claimed organizer, access to information and a mechanism linking the two stories, while retaining ordinary explanations.",
+      "question": "What contemporaneous communication shows the story was scheduled to obscure the other event?",
+      "tags": [
+        "mass distraction",
+        "entertainment",
+        "news cycles",
+        "coordination"
+      ],
+      "sources": [
+        {
+          "title": "Library of Congress: examining primary material",
+          "url": "https://www.loc.gov/programs/teachers/getting-started-with-primary-sources/guides/",
+          "kind": "research",
+          "note": "Method for examining contemporaneous sources; not evidence of a distraction operation."
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rh2026-anxiety-incentives",
+      "sourceNumber": 50,
+      "title": "Anxiety as an incentive",
+      "category": "Media & culture",
+      "status": "Speculation",
+      "summary": "Test a defined relationship between alarming content, engagement and revenue.",
+      "assessment": "The Facebook feed experiment concerns emotional language, and FTC research examines deceptive interface practices. Neither establishes that all institutions coordinate to maintain fear. A narrower claim needs actual content, audience and revenue measurements, with causal limits stated.",
+      "question": "Does a controlled comparison show that the specific fear-based tactic increases the claimed revenue?",
+      "tags": [
+        "fear economy",
+        "anxiety",
+        "engagement",
+        "incentives",
+        "media"
+      ],
+      "sources": [
+        {
+          "title": "Kramer and colleagues: Facebook feed experiment (2014)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4066473/",
+          "kind": "research",
+          "note": "Specific experimental results, not a theory of every institution's motives."
+        },
+        {
+          "title": "FTC: deceptive interface patterns (2022)",
+          "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/P214800%20Dark%20Patterns%20Report%209.14.2022%20-%20FINAL.pdf",
+          "kind": "primary",
+          "note": "Examples of interface manipulation, not evidence of a universal fear agenda."
+        }
+      ],
+      "related": []
+    }
+  ]
+}
