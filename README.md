@@ -10,6 +10,12 @@ A source-grounded research workspace for case files, claims, source references, 
 
 GitHub Pages is the browser-facing host. Supabase Edge Functions serve JSON APIs and retain a synchronized HTML copy; Supabase gateway headers can prevent rendering HTML directly, so use the primary browser address.
 
+## Rabbit Hole topic collection (December 6, 2026)
+
+`rabbit-hole.html#topics-2026` adds all 50 topics from the owner-supplied stupidDOPE roundup as public research leads. Readers can search locally, filter by category and claim status, expand evidence notes, open source references and share individual topic links. Each topic preserves its source item number and distinguishes the discovery article from independently selected context. Global Search shows these topics in a separate section with visible uncertainty labels. Existing case records and private workspace permissions are unchanged.
+
+The collection contains independently written questions and assessments, not copied article text or 50 verified findings. See [provenance, review scope and integration notes](docs/rabbit-hole-topics-2026.md) and the versioned [topic data](rabbit-hole-topics-2026.json).
+
 ## World Religions & Accountability (November 14, 2026)
 
 The public GitHub Pages site now links to `religion-accountability.html` from the homepage and reader menu. The section begins with Watch Tower/Bible Students research and the existing `jehovahs-witnesses.html` hub. `watchtower-authority-history.html` compares Russell’s 1904 congregational model, the 1932 transition, and the 1938 appointment resolution. It identifies source types and reading limits, distinguishes documented policy from religious interpretation, and includes one understanding check. Study continuity and the next research topic are recorded in `docs/watchtower-study-progress.md`.
@@ -220,7 +226,11 @@ Mental-health source pages: NIMH Caring for Your Mental Health; NHS breathing ex
 
 ## Ask Evidence Atlas (1.10)
 
-The floating assistant is available on the public reader, workspace and Healing page. It searches published records only, provides source links and site guidance, and clearly labels keyword retrieval versus AI summaries. Case links open the selected case; sensitive case disclosure still applies. No chat, mood selection, reflection or private workspace record is included in saved chat data. There is no chat-history database.
+The floating assistant is available on the homepage, public reader, workspace and Healing page. Open `discover.html#ask-evidence` for a direct assistant link. It searches published records only, provides source links and site guidance, and clearly labels keyword retrieval versus AI summaries. Case links open the selected case; sensitive case disclosure still applies. No chat, mood selection, reflection or private workspace record is included in saved chat data. There is no chat-history database.
+
+**Activation check, November 15, 2026:** the live source finder returns published records, the budget table/function are installed with backend-only privileges, and the endpoint reports `ai_available:false`. AI-generated answers remain pending provider setup and a successful real-provider test. See [activation instructions and verification](docs/ask-evidence-activation.md). Connecting a provider account alone does not install its key in Supabase Edge Function secrets.
+
+Natural questions ignore generic research words such as “documented,” “evidence” and “records” when matching topics, so those words do not add unrelated cases to the answer context. Run `node tests/evidence-research.mjs` for this retrieval regression check. Versioned assistant assets keep the direct-open link current after deployment; the Edge page generator also inlines versioned script references.
 
 Deploy `evidence-chat` and apply `supabase/assistant-budget.sql`. Source-finder mode works without a paid AI provider. To enable optional AI summaries, add `OPENAI_API_KEY` and `EVIDENCE_AI_PUBLIC_ENABLED=true` in Supabase Edge Function secrets, then redeploy `evidence-chat`. Never put provider keys in the frontend or repository. `EVIDENCE_AI_MODEL` defaults to `gpt-4.1-mini`; `EVIDENCE_AI_DAILY_LIMIT` defaults to 30 requests per UTC day, clamped to 1–100. Use provider account spend controls too. The aggregate counter is atomic, service-role only, with RLS and no user/chat identifiers. Requests failing after reserving a slot still count.
 
@@ -238,4 +248,5 @@ The current pillars are Self-Care & Inner Peace, Positive Progress, Government A
 The manual two-report comparison keeps notes in page memory, escapes input, allows only http(s) links, and gives reading prompts. It does not fetch article bodies, verify claims, or detect propaganda automatically. The Gates farmland starting note links dated personal statements and an independent ownership profile, separates acreage categories and personal investments from foundation activity, and makes no allegation of wrongdoing. No complete ownership audit has been performed.
 
 Community posting, public Q&A, movement organising, automated source-quality review, and automatically publishing monitored findings are not implemented. A separately configured ChatGPT hourly public-source watch reports only substantive new findings to the user; it does not modify this website.
+
 
