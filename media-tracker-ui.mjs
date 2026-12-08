@@ -22,7 +22,13 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     node.append(make('p',[r.outlet,r.publisher_country||'Publisher country unavailable',r.language,date(r)].join(' · ')));
     node.append(link(r.attribution_url,'Attribution / content-use source (new tab)'));
     node.append(make('p','Reporting tone: '+r.tone+' — '+r.tone_rationale));
-    if(headlines.value==='translated'&&r.headline_translated)node.append(make('p','Original: '+r.headline_original+' · Translation: '+r.translation_attribution));
+    if(headlines.value==='translated'&&r.headline_translated){
+      const original=make('span',r.headline_original);
+      original.lang=r.language;
+      const credit=make('p','Original: ');
+      credit.append(original,' · Translation: '+r.translation_attribution);
+      node.append(credit);
+    }
     const loc=locFor(r);
     node.append(make('p',loc?((mode()==='event'?'Event':'Publication')+' location: '+loc.label+' — '+loc.basis):'No sourced location in this map mode; no pin.'));
     if(full&&loc)node.append(link(loc.source_url,'Inspect location evidence (new tab)'),make('p','Displayed point: '+loc.lat+', '+loc.lon));

@@ -51,8 +51,15 @@ try{
   await page.locator('#media-detail button').click();
   await page.locator('#media-query').fill('Agua');await page.locator('#media-query').press('Enter');
   await page.locator('#media-status').filter({hasText:'1 indexed reports'}).waitFor();
+  const result=page.locator('#media-results article');
+  assert.equal(await result.getByRole('heading',{name:'Agua',exact:true}).getAttribute('lang'),'es');
   await page.locator('#media-headline-mode').selectOption('translated');
-  assert.match(await page.locator('#media-results').textContent(),/Synthetic translation/);
+  assert.equal(await result.getByRole('heading',{name:'Water',exact:true}).count(),1);
+  assert.equal(await result.locator('span[lang="es"]').textContent(),'Agua');
+  assert.match(await result.textContent(),/Original: Agua · Translation: Synthetic translation/);
+  const inspect=result.getByRole('button',{name:'Inspect story and focus map'});
+  if(mobile)await inspect.tap();else await inspect.press('Enter');
+  assert.equal(await page.locator('#media-detail span[lang="es"]').textContent(),'Agua');
   await page.locator('#media-map-mode').selectOption('event');
   assert.equal(await page.locator('#media-clusters button').count(),0);
   await page.locator('#media-clear').click();
