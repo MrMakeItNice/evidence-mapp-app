@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "public_media_reports",
-  "checked_at": "2026-12-07T02:02:12.498Z",
-  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 morning: six additional individually reviewed original links; Phys.org, Border Lens and UNDP pages retrieved via Exa. All date-only because exact publication hours or timezones were not established on original pages. Some reports describe earlier developments; research and project estimates are attributed, not independently audited. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 evening: five original-source link-only records; one explicit PT timestamp, four date-only. Caseville displayed time is an update, not confirmed original publication time. JGI original page retrieved via Exa. No new geographic pins; translated headline AI-assisted; awards, projects and research are attributed reports, not independent verification. Sample only; no exact-window or global coverage claim. December 5 morning: five source-reviewed link-only records, including four date-only and one explicit IST time. The Hindu, MMO News and Mongabay Latam originals retrieved through Exa. Mongabay is a roundup of earlier ongoing projects, not multiple fresh events. No new pins or independent investigation findings. No global or exact-window completeness claim. December 5 evening: six source-reviewed link-only records, five date-only; one publisher-displayed CST timestamp. No new geographic pins. Disaster assistance updates are distinct from original disaster reports; no independent claim verification or global census. December 6 morning: seven link-only source-reviewed metadata records; original Fiji, Ecuador and Argentina pages retrieved through Exa. Date-only publication metadata used conservatively; no new pins or independently verified outcomes. Includes earlier activities newly reported. December 6 evening: six source-reviewed link-only records; two explicitly timed SAST articles and four date-only records. Original publisher text retrieved via Exa or web. The Tauranga and Gumine articles report earlier community work; Bhiwandi shows an update time only. Daily Maverick participates in the Missionvale food campaign. No new pins, unreviewed accusations, or independent investigation findings. Coverage remains a limited sample.",
+  "checked_at": "2026-12-07T14:01:30.574Z",
+  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 morning: six additional individually reviewed original links; Phys.org, Border Lens and UNDP pages retrieved via Exa. All date-only because exact publication hours or timezones were not established on original pages. Some reports describe earlier developments; research and project estimates are attributed, not independently audited. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 evening: five original-source link-only records; one explicit PT timestamp, four date-only. Caseville displayed time is an update, not confirmed original publication time. JGI original page retrieved via Exa. No new geographic pins; translated headline AI-assisted; awards, projects and research are attributed reports, not independent verification. Sample only; no exact-window or global coverage claim. December 5 morning: five source-reviewed link-only records, including four date-only and one explicit IST time. The Hindu, MMO News and Mongabay Latam originals retrieved through Exa. Mongabay is a roundup of earlier ongoing projects, not multiple fresh events. No new pins or independent investigation findings. No global or exact-window completeness claim. December 5 evening: six source-reviewed link-only records, five date-only; one publisher-displayed CST timestamp. No new geographic pins. Disaster assistance updates are distinct from original disaster reports; no independent claim verification or global census. December 6 morning: seven link-only source-reviewed metadata records; original Fiji, Ecuador and Argentina pages retrieved through Exa. Date-only publication metadata used conservatively; no new pins or independently verified outcomes. Includes earlier activities newly reported. December 6 evening: six source-reviewed link-only records; two explicitly timed SAST articles and four date-only records. Original publisher text retrieved via Exa or web. The Tauranga and Gumine articles report earlier community work; Bhiwandi shows an update time only. Daily Maverick participates in the Missionvale food campaign. No new pins, unreviewed accusations, or independent investigation findings. Coverage remains a limited sample. December 7 morning: seven source-reviewed original links; five date-only and two local timestamps supported by publisher context and extracted metadata. No new geographic pins. Community offers, project reports and research findings are attributed, not independently audited; limited sample, not worldwide totals.",
   "reports": [
     {
       "id": "malabon-mangroves-20261130",
@@ -1787,6 +1787,153 @@
       "topics": [
         "cancer research",
         "chromatin"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "kalbeo-zenga-water-20261207",
+      "original_url": "https://www.a1radioonline.com/85297/rotary-club-commissions-water-and-sanitation-project-in-kalbeo-zenga/index.html",
+      "outlet": "A1 Radio",
+      "headline_original": "Rotary Club commissions water and sanitation project in Kalbeo-Zenga",
+      "language": "en",
+      "attribution_url": "https://www.a1radioonline.com/85297/rotary-club-commissions-water-and-sanitation-project-in-kalbeo-zenga/index.html",
+      "author": "Joshua Asaah",
+      "publisher_country": "Ghana",
+      "published_date_reported": "2026-12-07",
+      "publication_time_source_url": "https://www.a1radioonline.com/85297/rotary-club-commissions-water-and-sanitation-project-in-kalbeo-zenga/index.html",
+      "tone": "positive",
+      "tone_rationale": "Local reporting attributes completed water and sanitation facilities to Rotary and community partners; long-term output and safety are not independently audited.",
+      "topics": [
+        "water",
+        "sanitation"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "siraha-water-20261207",
+      "original_url": "https://english.onlinekhabar.com/2-drinking-water-projects-benefit-162-households-in-siraha.html",
+      "outlet": "OnlineKhabar",
+      "headline_original": "2 drinking water projects benefit 162 households in Siraha",
+      "language": "en",
+      "attribution_url": "https://english.onlinekhabar.com/2-drinking-water-projects-benefit-162-households-in-siraha.html",
+      "author": "Sangita Shrestha",
+      "publisher_country": "Nepal",
+      "published_date_reported": "2026-12-07",
+      "publication_time_source_url": "https://english.onlinekhabar.com/2-drinking-water-projects-benefit-162-households-in-siraha.html",
+      "tone": "positive",
+      "tone_rationale": "The outlet reports inauguration of two water systems, citing local officials; beneficiary and water-quality results remain attributed.",
+      "topics": [
+        "water",
+        "infrastructure"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "matawalu-water-sharing-20261207",
+      "original_url": "https://www.fijivillage.com/new/humanity-and-resilience-natou-offers-matawalu-people-water-for-free-from-his-borehole-04ea7e/",
+      "outlet": "FijiVillage",
+      "headline_original": "Humanity and resilience -Natou offers Matawalu people water for free from his borehole",
+      "language": "en",
+      "attribution_url": "https://www.fijivillage.com/new/humanity-and-resilience-natou-offers-matawalu-people-water-for-free-from-his-borehole-04ea7e/",
+      "author": "Vijay Narayan",
+      "publisher_country": "Fiji",
+      "published_date_reported": "2026-12-07",
+      "publication_time_source_url": "https://www.fijivillage.com/new/humanity-and-resilience-natou-offers-matawalu-people-water-for-free-from-his-borehole-04ea7e/",
+      "tone": "positive",
+      "tone_rationale": "Interview documents a resident's public offer to share borehole water; quantities distributed and drinking-water safety are not established.",
+      "topics": [
+        "water",
+        "community aid"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "higuero-restoration-20261207",
+      "original_url": "https://eldia.com.do/una-jornada-de-reforestacion-en-el-higuero/",
+      "outlet": "El Día",
+      "headline_original": "Una jornada de reforestación en el Higüero",
+      "language": "es",
+      "attribution_url": "https://eldia.com.do/una-jornada-de-reforestacion-en-el-higuero/",
+      "author": "El Día",
+      "publisher_country": "Dominican Republic",
+      "published_at": "2026-12-07T00:01:00-04:00",
+      "published_date_reported": "2026-12-07",
+      "publication_time_source_url": "https://eldia.com.do/una-jornada-de-reforestacion-en-el-higuero/",
+      "tone": "positive",
+      "tone_rationale": "Local coverage reports an eighth reforestation activity by partner organizations; ecological results are not yet measured.",
+      "topics": [
+        "restoration",
+        "watersheds"
+      ],
+      "headline_translated": "A reforestation day in Higüero",
+      "translation_attribution": "AI-assisted English translation",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "criciuma-water-outage-20261207",
+      "original_url": "https://engeplus.com.br/noticia/rompimento-de-rede-deixa-mais-de-dez-bairros-de-criciuma-sem-agua",
+      "outlet": "Portal Engeplus",
+      "headline_original": "Rompimento de rede deixa mais de dez bairros de Criciúma sem água",
+      "language": "pt",
+      "attribution_url": "https://engeplus.com.br/noticia/rompimento-de-rede-deixa-mais-de-dez-bairros-de-criciuma-sem-agua",
+      "author": "Rafaela Custódio",
+      "publisher_country": "Brazil",
+      "published_at": "2026-12-07T08:51:00-03:00",
+      "published_date_reported": "2026-12-07",
+      "publication_time_source_url": "https://engeplus.com.br/noticia/rompimento-de-rede-deixa-mais-de-dez-bairros-de-criciuma-sem-agua",
+      "tone": "negative",
+      "tone_rationale": "The outlet cites utility Casan on a distribution pipe break affecting 13 neighborhoods; restoration was expected, not confirmed.",
+      "topics": [
+        "water",
+        "service outage"
+      ],
+      "headline_translated": "Pipe break leaves more than ten Criciúma neighborhoods without water",
+      "translation_attribution": "AI-assisted English translation",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "ipiales-wetland-20261207",
+      "original_url": "https://www.radiovivafenix.com/1220/noticia/regionales/jornada-ambiental-apunta-a-la-recuperacion-de-ecosistemas-y-fuentes-hidricas-de-ipiales",
+      "outlet": "Radio Viva Fénix",
+      "headline_original": "Jornada ambiental apunta a la recuperación de ecosistemas y fuentes hídricas de Ipiales",
+      "language": "es",
+      "attribution_url": "https://www.radiovivafenix.com/1220/noticia/regionales/jornada-ambiental-apunta-a-la-recuperacion-de-ecosistemas-y-fuentes-hidricas-de-ipiales",
+      "publisher_country": "Colombia",
+      "published_date_reported": "2026-12-07",
+      "publication_time_source_url": "https://www.radiovivafenix.com/1220/noticia/regionales/jornada-ambiental-apunta-a-la-recuperacion-de-ecosistemas-y-fuentes-hidricas-de-ipiales",
+      "tone": "positive",
+      "tone_rationale": "Regional reporting describes a first community restoration activity coordinated by SENA; wetland and spring recovery remain objectives.",
+      "topics": [
+        "wetlands",
+        "restoration"
+      ],
+      "headline_translated": "Environmental workday aims to restore ecosystems and water sources in Ipiales",
+      "translation_attribution": "AI-assisted English translation",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "english-river-fish-20261207",
+      "original_url": "https://www.qmul.ac.uk/news/latest-news/2026/science-and-engineering/se/fish-diversity-in-english-rivers-has-improved-survey-suggests.html",
+      "outlet": "Queen Mary University of London",
+      "headline_original": "Fish diversity in English rivers has improved, survey suggests",
+      "language": "en",
+      "attribution_url": "https://www.qmul.ac.uk/news/latest-news/2026/science-and-engineering/se/fish-diversity-in-english-rivers-has-improved-survey-suggests.html",
+      "publisher_country": "United Kingdom",
+      "published_date_reported": "2026-12-07",
+      "publication_time_source_url": "https://www.qmul.ac.uk/news/latest-news/2026/science-and-engineering/se/fish-diversity-in-english-rivers-has-improved-survey-suggests.html",
+      "tone": "mixed",
+      "tone_rationale": "University announcement describes research finding increased overall fish biodiversity but declines in migratory species; causes were not established.",
+      "topics": [
+        "biodiversity",
+        "rivers",
+        "research"
       ],
       "publication_status": "published",
       "editorial_status": "cleared_for_public_index"
