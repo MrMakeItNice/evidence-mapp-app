@@ -4,6 +4,7 @@ import {validatePublicMediaExport} from '../media-tracker.mjs';
 import {readFileSync} from 'node:fs';
 const base='http://127.0.0.1:8123';
 const fixtureURL='https://example.invalid';
+const texture=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aGwQAAAAASUVORK5CYII=','base64');
 const date=new Date().toISOString();
 const location={kind:'publisher',lat:0,lon:-90,label:'Synthetic fixture point',basis:'Browser test only; not evidence',source_url:fixtureURL+'/place',review_status:'verified'};
 const story=(id,extra={})=>({id,original_url:fixtureURL+'/'+id,outlet:'Fixture outlet A',headline_original:'Synthetic water story '+id,language:'en',publisher_country:'Fixture country',attribution_url:fixtureURL+'/terms',publication_status:'published',editorial_status:'cleared_for_public_index',published_at:date,tone:'positive',tone_rationale:'Synthetic only',coverage_group:'water',publisher_location:location,...extra});
@@ -17,11 +18,22 @@ const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use
 try{
  for(const mobile of [false,true]){
   const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1}:{viewport:{width:1360,height:900}});
-  const page=await context.newPage();let unavailable=false,invalid=false,stale=false;
+  const page=await context.newPage();let unavailable=false,invalid=false,stale=false,blockGlobeModule=false,blockTexture=false;
+  await page.addInitScript(()=>{
+    const getContext=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(kind,...args){
+      if(this.id!=='earth'||!['webgl','webgl2','experimental-webgl'].includes(kind))return getContext.call(this,kind,...args);
+      if(new URLSearchParams(location.search).has('blockWebGL'))return null;
+      const context=getContext.call(this,kind,...args);
+      if(context)window.testGlobeContext=context;
+      return context;
+    };
+  });
   await page.route('**/*',async route=>{
     const url=route.request().url();
     if(url===base+'/public-media-reports.json')return route.fulfill({status:unavailable?503:200,contentType:'application/json',body:JSON.stringify(invalid?{...feed,reports:[...feed.reports,story('d',{editorial_status:'pending',headline_original:'Private fixture never visible'})]}:stale?{...feed,checked_at:'2000-01-01T00:00:00Z'}:feed)});
-    if(url.includes('cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js'))return route.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:readFileSync('node_modules/three/build/three.module.js','utf8')});
+    if(url==='https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg')return blockTexture?route.abort():route.fulfill({contentType:'image/png',headers:{'access-control-allow-origin':'*'},body:texture});
+    if(url.includes('cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js'))return blockGlobeModule?route.abort():route.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:readFileSync('node_modules/three/build/three.module.js','utf8')});
     if(url.startsWith(base+'/'))return route.continue();
     return route.abort();
   });
@@ -82,6 +94,43 @@ try{
   await page.locator('#media-status').filter({hasText:'Public reporting feed unavailable'}).waitFor();
   assert.equal(await page.locator('[data-tone="positive"] strong').textContent(),'—');
   assert.equal(await page.locator('#media-clusters button').count(),0);
+  const globeStatus=page.locator('#globe-status'),staticEarth=page.locator('#fallback');
+  await globeStatus.filter({hasText:'Interactive Earth ready'}).waitFor();
+  assert.equal(await staticEarth.isVisible(),false);
+  await page.evaluate(()=>{
+    window.testGlobeRecovery=window.testGlobeContext.getExtension('WEBGL_lose_context');
+    if(!window.testGlobeRecovery)throw Error('WebGL context loss extension unavailable in test browser');
+    window.testGlobeRecovery.loseContext();
+  });
+  await globeStatus.filter({hasText:'paused while graphics recover'}).waitFor();
+  assert.equal(await staticEarth.isVisible(),true);
+  assert.equal(await page.locator('#earth').evaluate(canvas=>getComputedStyle(canvas).opacity),'0');
+  await page.evaluate(()=>window.testGlobeRecovery.restoreContext());
+  await globeStatus.filter({hasText:'Interactive Earth ready'}).waitFor();
+  assert.equal(await staticEarth.isVisible(),false);
+  assert.equal(await page.evaluate(()=>window.testGlobeContext.isContextLost()),false);
+  assert.equal(await page.locator('#earth').evaluate(canvas=>getComputedStyle(canvas).opacity),'1');
+
+  unavailable=false;
+  blockTexture=true;
+  await page.reload();
+  await globeStatus.filter({hasText:'Earth texture unavailable'}).waitFor();
+  assert.equal(await staticEarth.isVisible(),true);
+  assert.equal(await page.locator('#globe-in').isVisible(),true);
+  blockTexture=false;
+  for(const failure of ['module','renderer']){
+    blockGlobeModule=failure==='module';
+    await page.goto(base+'/index.html'+(failure==='renderer'?'?blockWebGL':''));
+    if(await page.locator('#ea-opening-skip').isVisible())await page.locator('#ea-opening-skip').click();
+    await globeStatus.filter({hasText:'Interactive Earth couldn’t load'}).waitFor();
+    assert.equal(await staticEarth.isVisible(),true);
+    assert.equal(await page.locator('#earth').isVisible(),false);
+    assert.equal(await page.locator('#globe-in').isVisible(),false);
+    await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
+    const explore=page.getByRole('link',{name:/Ready to explore/});
+    if(mobile)await explore.tap();else await explore.press('Enter');
+    await page.waitForURL(/#explore$/);
+  }
   await context.close();
  }
  console.log('Desktop keyboard and mobile touch browser fixture checks passed.');
