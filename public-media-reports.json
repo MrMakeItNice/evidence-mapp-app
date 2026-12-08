@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "public_media_reports",
-  "checked_at": "2026-12-07T14:01:30.574Z",
-  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 morning: six additional individually reviewed original links; Phys.org, Border Lens and UNDP pages retrieved via Exa. All date-only because exact publication hours or timezones were not established on original pages. Some reports describe earlier developments; research and project estimates are attributed, not independently audited. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 evening: five original-source link-only records; one explicit PT timestamp, four date-only. Caseville displayed time is an update, not confirmed original publication time. JGI original page retrieved via Exa. No new geographic pins; translated headline AI-assisted; awards, projects and research are attributed reports, not independent verification. Sample only; no exact-window or global coverage claim. December 5 morning: five source-reviewed link-only records, including four date-only and one explicit IST time. The Hindu, MMO News and Mongabay Latam originals retrieved through Exa. Mongabay is a roundup of earlier ongoing projects, not multiple fresh events. No new pins or independent investigation findings. No global or exact-window completeness claim. December 5 evening: six source-reviewed link-only records, five date-only; one publisher-displayed CST timestamp. No new geographic pins. Disaster assistance updates are distinct from original disaster reports; no independent claim verification or global census. December 6 morning: seven link-only source-reviewed metadata records; original Fiji, Ecuador and Argentina pages retrieved through Exa. Date-only publication metadata used conservatively; no new pins or independently verified outcomes. Includes earlier activities newly reported. December 6 evening: six source-reviewed link-only records; two explicitly timed SAST articles and four date-only records. Original publisher text retrieved via Exa or web. The Tauranga and Gumine articles report earlier community work; Bhiwandi shows an update time only. Daily Maverick participates in the Missionvale food campaign. No new pins, unreviewed accusations, or independent investigation findings. Coverage remains a limited sample. December 7 morning: seven source-reviewed original links; five date-only and two local timestamps supported by publisher context and extracted metadata. No new geographic pins. Community offers, project reports and research findings are attributed, not independently audited; limited sample, not worldwide totals.",
+  "checked_at": "2026-12-08T02:02:38.540Z",
+  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 morning: six additional individually reviewed original links; Phys.org, Border Lens and UNDP pages retrieved via Exa. All date-only because exact publication hours or timezones were not established on original pages. Some reports describe earlier developments; research and project estimates are attributed, not independently audited. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 evening: five original-source link-only records; one explicit PT timestamp, four date-only. Caseville displayed time is an update, not confirmed original publication time. JGI original page retrieved via Exa. No new geographic pins; translated headline AI-assisted; awards, projects and research are attributed reports, not independent verification. Sample only; no exact-window or global coverage claim. December 5 morning: five source-reviewed link-only records, including four date-only and one explicit IST time. The Hindu, MMO News and Mongabay Latam originals retrieved through Exa. Mongabay is a roundup of earlier ongoing projects, not multiple fresh events. No new pins or independent investigation findings. No global or exact-window completeness claim. December 5 evening: six source-reviewed link-only records, five date-only; one publisher-displayed CST timestamp. No new geographic pins. Disaster assistance updates are distinct from original disaster reports; no independent claim verification or global census. December 6 morning: seven link-only source-reviewed metadata records; original Fiji, Ecuador and Argentina pages retrieved through Exa. Date-only publication metadata used conservatively; no new pins or independently verified outcomes. Includes earlier activities newly reported. December 6 evening: six source-reviewed link-only records; two explicitly timed SAST articles and four date-only records. Original publisher text retrieved via Exa or web. The Tauranga and Gumine articles report earlier community work; Bhiwandi shows an update time only. Daily Maverick participates in the Missionvale food campaign. No new pins, unreviewed accusations, or independent investigation findings. Coverage remains a limited sample. December 7 morning: seven source-reviewed original links; five date-only and two local timestamps supported by publisher context and extracted metadata. No new geographic pins. Community offers, project reports and research findings are attributed, not independently audited; limited sample, not worldwide totals. December 7 evening: seven original publisher links individually opened and reviewed for link-only metadata. All date-only because exact original publication hours or timezones were not established unequivocally. Africa CDC is a primary public health statement; Ghana school boreholes are not complete. Research and community figures remain attributed, not independent Atlas findings. No geographic pins or article bodies/images. Limited sample, no worldwide or exact-window census.",
   "reports": [
     {
       "id": "malabon-mangroves-20261130",
@@ -1934,6 +1934,150 @@
         "biodiversity",
         "rivers",
         "research"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "abrolhos-marine-forest-20261207",
+      "original_url": "https://agenciabrasil.ebc.com.br/meio-ambiente/noticia/2026-12/cientistas-mapeiam-maior-floresta-marinha-tropical-do-mundo-no-brasil",
+      "outlet": "Agência Brasil (public news agency)",
+      "headline_original": "Cientistas mapeiam maior floresta marinha tropical do mundo no Brasil",
+      "language": "pt",
+      "attribution_url": "https://agenciabrasil.ebc.com.br/meio-ambiente/noticia/2026-12/cientistas-mapeiam-maior-floresta-marinha-tropical-do-mundo-no-brasil",
+      "author": "Rafael Cardoso",
+      "publisher_country": "Brazil",
+      "published_date_reported": "2026-12-07",
+      "publication_time_source_url": "https://agenciabrasil.ebc.com.br/meio-ambiente/noticia/2026-12/cientistas-mapeiam-maior-floresta-marinha-tropical-do-mundo-no-brasil",
+      "tone": "positive",
+      "tone_rationale": "Brazilian public news agency reports a published mapping study identifying at least 14,500 square kilometers of tropical marine algae habitat; its northern extent remains uncertain.",
+      "topics": [
+        "marine ecology",
+        "Brazil",
+        "research"
+      ],
+      "headline_translated": "Scientists map the world's largest tropical marine forest in Brazil",
+      "translation_attribution": "Evidence Atlas AI-assisted English translation",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "nigeria-ebola-containment-20261207",
+      "original_url": "https://africacdc.org/news-item/nigeria-declared-ebola-free-a-victory-for-preparedness-and-continental-solidarity/",
+      "outlet": "Africa CDC",
+      "headline_original": "Nigeria Declared Ebola-Free: A Victory for Preparedness and Continental Solidarity",
+      "language": "en",
+      "attribution_url": "https://africacdc.org/news-item/nigeria-declared-ebola-free-a-victory-for-preparedness-and-continental-solidarity/",
+      "published_date_reported": "2026-12-07",
+      "publication_time_source_url": "https://africacdc.org/news-item/nigeria-declared-ebola-free-a-victory-for-preparedness-and-continental-solidarity/",
+      "tone": "positive",
+      "tone_rationale": "Africa CDC confirms Nigeria's declaration after 42 days without further confirmed cases; the regional outbreak continues.",
+      "topics": [
+        "Ebola",
+        "public health",
+        "Nigeria"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "ga-schools-sanitation-20261207",
+      "original_url": "https://gna.org.gh/2026/12/church-ga-mantse-foundation-provide-wash-facilities-for-seven-schools/",
+      "outlet": "Ghana News Agency",
+      "headline_original": "Church, Ga Mantse Foundation provide WASH facilities for seven schools",
+      "language": "en",
+      "attribution_url": "https://gna.org.gh/2026/12/church-ga-mantse-foundation-provide-wash-facilities-for-seven-schools/",
+      "author": "GNA",
+      "publisher_country": "Ghana",
+      "published_date_reported": "2026-12-07",
+      "publication_time_source_url": "https://gna.org.gh/2026/12/church-ga-mantse-foundation-provide-wash-facilities-for-seven-schools/",
+      "tone": "positive",
+      "tone_rationale": "The agency reports seven school sanitation facilities provided by partners; three associated boreholes are still in preparation or construction.",
+      "topics": [
+        "schools",
+        "sanitation",
+        "Ghana"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "aguas-ramon-fire-prevention-20261207",
+      "original_url": "https://www.diariosustentable.com/2026/12/mas-de-200-voluntarios-limpian-el-parque-aguas-de-ramon-para-prevenir-incendios-ante-un-verano-que-se-proyecta-caluroso/",
+      "outlet": "Diario Sustentable",
+      "headline_original": "Más de 200 voluntarios limpian el Parque Aguas de Ramón para prevenir incendios ante un verano que se proyecta caluroso",
+      "language": "es",
+      "attribution_url": "https://www.diariosustentable.com/2026/12/mas-de-200-voluntarios-limpian-el-parque-aguas-de-ramon-para-prevenir-incendios-ante-un-verano-que-se-proyecta-caluroso/",
+      "author": "Diario Sustentable",
+      "publisher_country": "Chile",
+      "published_date_reported": "2026-12-07",
+      "publication_time_source_url": "https://www.diariosustentable.com/2026/12/mas-de-200-voluntarios-limpian-el-parque-aguas-de-ramon-para-prevenir-incendios-ante-un-verano-que-se-proyecta-caluroso/",
+      "tone": "positive",
+      "tone_rationale": "Specialist outlet reports a completed volunteer cleanup intended to reduce vegetation fuel; future fire prevention outcomes remain unmeasured.",
+      "topics": [
+        "volunteers",
+        "fire prevention",
+        "Chile"
+      ],
+      "headline_translated": "More than 200 volunteers clean Aguas de Ramón Park to prevent fires ahead of an expected hot summer",
+      "translation_attribution": "Evidence Atlas AI-assisted English translation",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "manassas-food-drive-20261207",
+      "original_url": "https://www.potomaclocal.com/2026/12/07/fall-food-drive-collects-more-than-18000-pounds-for-manassas-hunger-center/",
+      "outlet": "Potomac Local News",
+      "headline_original": "Fall food drive collects more than 18,000 pounds for Manassas hunger center",
+      "language": "en",
+      "attribution_url": "https://www.potomaclocal.com/2026/12/07/fall-food-drive-collects-more-than-18000-pounds-for-manassas-hunger-center/",
+      "author": "PLN News",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-07",
+      "publication_time_source_url": "https://www.potomaclocal.com/2026/12/07/fall-food-drive-collects-more-than-18000-pounds-for-manassas-hunger-center/",
+      "tone": "positive",
+      "tone_rationale": "Local reporting attributes the completed food collection to the nonprofit; final household distributions remain prospective.",
+      "topics": [
+        "food security",
+        "volunteering"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "clay-blue-grass-water-advisory-20261207",
+      "original_url": "https://clayutility.org/water-service-interruption-and-precautionary-boil-water-advisory-portion-of-blue-grass-court/",
+      "outlet": "Clay County Utility Authority",
+      "headline_original": "Water Service Interruption and Precautionary Boil Water Advisory - Portion of Blue Grass Court",
+      "language": "en",
+      "attribution_url": "https://clayutility.org/water-service-interruption-and-precautionary-boil-water-advisory-portion-of-blue-grass-court/",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-07",
+      "publication_time_source_url": "https://clayutility.org/water-service-interruption-and-precautionary-boil-water-advisory-portion-of-blue-grass-court/",
+      "tone": "negative",
+      "tone_rationale": "The utility reports an emergency repair and precautionary advisory; no confirmed contamination or illness is asserted.",
+      "topics": [
+        "water",
+        "service interruption"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "vai-leukemia-research-20261207",
+      "original_url": "https://www.vai.org/article/drug-combination-may-overcome-immune-evasion-in-aggressive-leukemia/",
+      "outlet": "Van Andel Institute",
+      "headline_original": "Drug combination may overcome immune evasion in aggressive leukemia",
+      "language": "en",
+      "attribution_url": "https://www.vai.org/article/drug-combination-may-overcome-immune-evasion-in-aggressive-leukemia/",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-07",
+      "publication_time_source_url": "https://www.vai.org/article/drug-combination-may-overcome-immune-evasion-in-aggressive-leukemia/",
+      "tone": "positive",
+      "tone_rationale": "Institutional release describes preclinical research on a rare leukemia subtype; human therapeutic efficacy remains unestablished.",
+      "topics": [
+        "cancer research",
+        "leukemia"
       ],
       "publication_status": "published",
       "editorial_status": "cleared_for_public_index"
