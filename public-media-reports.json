@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "public_media_reports",
-  "checked_at": "2026-12-08T14:01:37Z",
-  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 morning: six additional individually reviewed original links; Phys.org, Border Lens and UNDP pages retrieved via Exa. All date-only because exact publication hours or timezones were not established on original pages. Some reports describe earlier developments; research and project estimates are attributed, not independently audited. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 evening: five original-source link-only records; one explicit PT timestamp, four date-only. Caseville displayed time is an update, not confirmed original publication time. JGI original page retrieved via Exa. No new geographic pins; translated headline AI-assisted; awards, projects and research are attributed reports, not independent verification. Sample only; no exact-window or global coverage claim. December 5 morning: five source-reviewed link-only records, including four date-only and one explicit IST time. The Hindu, MMO News and Mongabay Latam originals retrieved through Exa. Mongabay is a roundup of earlier ongoing projects, not multiple fresh events. No new pins or independent investigation findings. No global or exact-window completeness claim. December 5 evening: six source-reviewed link-only records, five date-only; one publisher-displayed CST timestamp. No new geographic pins. Disaster assistance updates are distinct from original disaster reports; no independent claim verification or global census. December 6 morning: seven link-only source-reviewed metadata records; original Fiji, Ecuador and Argentina pages retrieved through Exa. Date-only publication metadata used conservatively; no new pins or independently verified outcomes. Includes earlier activities newly reported. December 6 evening: six source-reviewed link-only records; two explicitly timed SAST articles and four date-only records. Original publisher text retrieved via Exa or web. The Tauranga and Gumine articles report earlier community work; Bhiwandi shows an update time only. Daily Maverick participates in the Missionvale food campaign. No new pins, unreviewed accusations, or independent investigation findings. Coverage remains a limited sample. December 7 morning: seven source-reviewed original links; five date-only and two local timestamps supported by publisher context and extracted metadata. No new geographic pins. Community offers, project reports and research findings are attributed, not independently audited; limited sample, not worldwide totals. December 7 evening: seven original publisher links individually opened and reviewed for link-only metadata. All date-only because exact original publication hours or timezones were not established unequivocally. Africa CDC is a primary public health statement; Ghana school boreholes are not complete. Research and community figures remain attributed, not independent Atlas findings. No geographic pins or article bodies/images. Limited sample, no worldwide or exact-window census. December 8 morning: six individually reviewed original publisher or institutional links; one explicitly zoned timestamp, five date-only. Three original pages retrieved via Exa after direct web access failed. Link-only metadata and original rationales; no added geographic pins, independently audited outcomes or exhaustive coverage claims. Includes earlier activities and research newly reported.",
+  "checked_at": "2026-12-09T02:06:12.083Z",
+  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 morning: six additional individually reviewed original links; Phys.org, Border Lens and UNDP pages retrieved via Exa. All date-only because exact publication hours or timezones were not established on original pages. Some reports describe earlier developments; research and project estimates are attributed, not independently audited. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 evening: five original-source link-only records; one explicit PT timestamp, four date-only. Caseville displayed time is an update, not confirmed original publication time. JGI original page retrieved via Exa. No new geographic pins; translated headline AI-assisted; awards, projects and research are attributed reports, not independent verification. Sample only; no exact-window or global coverage claim. December 5 morning: five source-reviewed link-only records, including four date-only and one explicit IST time. The Hindu, MMO News and Mongabay Latam originals retrieved through Exa. Mongabay is a roundup of earlier ongoing projects, not multiple fresh events. No new pins or independent investigation findings. No global or exact-window completeness claim. December 5 evening: six source-reviewed link-only records, five date-only; one publisher-displayed CST timestamp. No new geographic pins. Disaster assistance updates are distinct from original disaster reports; no independent claim verification or global census. December 6 morning: seven link-only source-reviewed metadata records; original Fiji, Ecuador and Argentina pages retrieved through Exa. Date-only publication metadata used conservatively; no new pins or independently verified outcomes. Includes earlier activities newly reported. December 6 evening: six source-reviewed link-only records; two explicitly timed SAST articles and four date-only records. Original publisher text retrieved via Exa or web. The Tauranga and Gumine articles report earlier community work; Bhiwandi shows an update time only. Daily Maverick participates in the Missionvale food campaign. No new pins, unreviewed accusations, or independent investigation findings. Coverage remains a limited sample. December 7 morning: seven source-reviewed original links; five date-only and two local timestamps supported by publisher context and extracted metadata. No new geographic pins. Community offers, project reports and research findings are attributed, not independently audited; limited sample, not worldwide totals. December 7 evening: seven original publisher links individually opened and reviewed for link-only metadata. All date-only because exact original publication hours or timezones were not established unequivocally. Africa CDC is a primary public health statement; Ghana school boreholes are not complete. Research and community figures remain attributed, not independent Atlas findings. No geographic pins or article bodies/images. Limited sample, no worldwide or exact-window census. December 8 morning: six individually reviewed original publisher or institutional links; one explicitly zoned timestamp, five date-only. Three original pages retrieved via Exa after direct web access failed. Link-only metadata and original rationales; no added geographic pins, independently audited outcomes or exhaustive coverage claims. Includes earlier activities and research newly reported. December 8 evening: seven original-source link-only metadata records; two supported local timestamps and five date-only. Exa retrieved original KTRE, Kyoto University and Neuquén Informa pages. Township report describes November planting; Argentine inauguration occurred December 7. WHO figures are modeled estimates. No new pins, independently verified outcomes, full articles, conflict allegations or global census.",
   "reports": [
     {
       "id": "malabon-mangroves-20261130",
@@ -2205,6 +2205,148 @@
       "topics": [
         "water",
         "recovery"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "lufkin-holiday-meals-20261208",
+      "original_url": "https://www.ktre.com/2026/12/08/east-texas-food-bank-hands-out-holiday-meals-lufkin/",
+      "outlet": "KTRE",
+      "headline_original": "East Texas Food Bank hands out holiday meals in Lufkin",
+      "language": "en",
+      "attribution_url": "https://www.ktre.com/2026/12/08/east-texas-food-bank-hands-out-holiday-meals-lufkin/",
+      "author": "Daniel Mireles",
+      "publisher_country": "United States",
+      "published_at": "2026-12-08T17:12:00-06:00",
+      "published_date_reported": "2026-12-08",
+      "publication_time_source_url": "https://www.ktre.com/2026/12/08/east-texas-food-bank-hands-out-holiday-meals-lufkin/",
+      "tone": "positive",
+      "tone_rationale": "Local reporting describes a completed food distribution serving approximately 1,200 people, with the count attributed to the food bank.",
+      "topics": [
+        "food assistance",
+        "volunteers"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "piura-curumuy-water-recovery-20261208",
+      "original_url": "https://andina.pe/agencia/noticia-tres-distritos-piura-recuperan-servicio-agua-tras-paralizacion-planta-lluvias-1103069.aspx",
+      "outlet": "Agencia Andina (state news agency)",
+      "headline_original": "Tres distritos de Piura recuperan servicio de agua tras paralización de planta por lluvias",
+      "language": "es",
+      "attribution_url": "https://andina.pe/agencia/noticia-tres-distritos-piura-recuperan-servicio-agua-tras-paralizacion-planta-lluvias-1103069.aspx",
+      "publisher_country": "Peru",
+      "published_at": "2026-12-08T14:19:00-05:00",
+      "published_date_reported": "2026-12-08",
+      "publication_time_source_url": "https://andina.pe/agencia/noticia-tres-distritos-piura-recuperan-servicio-agua-tras-paralizacion-planta-lluvias-1103069.aspx",
+      "tone": "mixed",
+      "tone_rationale": "The outlet cites EPS Grau on restarting treatment after severe turbidity; household service was expected to recover progressively.",
+      "topics": [
+        "water service",
+        "flood recovery"
+      ],
+      "headline_translated": "Three Piura districts recover water service after rain-related plant shutdown",
+      "translation_attribution": "Evidence Atlas AI-assisted English translation",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "kyoto-food-spoilage-20261208",
+      "original_url": "https://www.kyoto-u.ac.jp/index.php/en/research-news/2026-12-08",
+      "outlet": "Kyoto University",
+      "headline_original": "A better way to measure food spoilage",
+      "language": "en",
+      "attribution_url": "https://www.kyoto-u.ac.jp/index.php/en/research-news/2026-12-08",
+      "publisher_country": "Japan",
+      "published_date_reported": "2026-12-08",
+      "publication_time_source_url": "https://www.kyoto-u.ac.jp/index.php/en/research-news/2026-12-08",
+      "tone": "positive",
+      "tone_rationale": "The university reports an experimental nondestructive imaging method to estimate microbial growth on food surfaces; routine industrial performance is not established.",
+      "topics": [
+        "food safety",
+        "research"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "chos-malal-water-20261208",
+      "original_url": "https://www.neuqueninforma.gob.ar/noticias/2026/12/08/268541-chos-malal-241-familias-tendran-agua-potable-de-red-por-primera-vez",
+      "outlet": "Neuquén Informa (provincial government)",
+      "headline_original": "Chos Malal: 241 familias tendrán agua potable de red por primera vez",
+      "language": "es",
+      "attribution_url": "https://www.neuqueninforma.gob.ar/noticias/2026/12/08/268541-chos-malal-241-familias-tendran-agua-potable-de-red-por-primera-vez",
+      "author": "Secretaría de Prensa y Comunicación",
+      "publisher_country": "Argentina",
+      "published_date_reported": "2026-12-08",
+      "publication_time_source_url": "https://www.neuqueninforma.gob.ar/noticias/2026/12/08/268541-chos-malal-241-familias-tendran-agua-potable-de-red-por-primera-vez",
+      "tone": "positive",
+      "tone_rationale": "Provincial government reports inauguration of distribution lines on December 7 intended to serve 241 families; individual connections and water quality are not independently audited.",
+      "topics": [
+        "water access",
+        "infrastructure"
+      ],
+      "headline_translated": "Chos Malal: 241 families will have piped drinking water for the first time",
+      "translation_attribution": "Evidence Atlas AI-assisted English translation",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "boone-water-break-20261208",
+      "original_url": "https://www.boonenc.gov/AlertCenter.aspx?AID=December-8th-Break-in-the-Water-System-a-405",
+      "outlet": "Town of Boone",
+      "headline_original": "December 8th: Break in the Water System at Industrial Park Drive, Water Off from Industrial Park Drive to 1864 Old 421 South",
+      "language": "en",
+      "attribution_url": "https://www.boonenc.gov/AlertCenter.aspx?AID=December-8th-Break-in-the-Water-System-a-405",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-08",
+      "publication_time_source_url": "https://www.boonenc.gov/AlertCenter.aspx?AID=December-8th-Break-in-the-Water-System-a-405",
+      "tone": "negative",
+      "tone_rationale": "Municipal utility notice reports a localized water shutdown for repairs; duration and cause were not established.",
+      "topics": [
+        "water service",
+        "infrastructure"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "timarron-native-trees-20261208",
+      "original_url": "https://hellowoodlands.com/grant-helps-the-woodlands-plant-over-300-native-trees-timarron-park/",
+      "outlet": "Hello Woodlands",
+      "headline_original": "Grant helps The Woodlands plant over 300 native trees in Timarron Park",
+      "language": "en",
+      "attribution_url": "https://hellowoodlands.com/grant-helps-the-woodlands-plant-over-300-native-trees-timarron-park/",
+      "author": "The Woodlands Township",
+      "publisher_country": "United States",
+      "published_date_reported": "2026-12-08",
+      "publication_time_source_url": "https://hellowoodlands.com/grant-helps-the-woodlands-plant-over-300-native-trees-timarron-park/",
+      "tone": "positive",
+      "tone_rationale": "Township-supplied local report describes a November planting event involving 72 volunteers; survival and ecological impact are not yet measured.",
+      "topics": [
+        "restoration",
+        "volunteers"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "who-wash-burden-20261208",
+      "original_url": "https://www.who.int/news/item/08-12-2026-water-sanitation-and-hygiene-improvements-saved-3.8-million-lives-since-2000-yet-the-most-vulnerable-continue-to-bear-the-greatest-burden",
+      "outlet": "WHO",
+      "headline_original": "Water, sanitation and hygiene improvements saved 3.8 million lives since 2000, yet the most vulnerable continue to bear the greatest burden",
+      "language": "en",
+      "attribution_url": "https://www.who.int/news/item/08-12-2026-water-sanitation-and-hygiene-improvements-saved-3.8-million-lives-since-2000-yet-the-most-vulnerable-continue-to-bear-the-greatest-burden",
+      "published_date_reported": "2026-12-08",
+      "publication_time_source_url": "https://www.who.int/news/item/08-12-2026-water-sanitation-and-hygiene-improvements-saved-3.8-million-lives-since-2000-yet-the-most-vulnerable-continue-to-bear-the-greatest-burden",
+      "tone": "mixed",
+      "tone_rationale": "WHO reports modeled reductions in WASH-attributable mortality through 2023 alongside continued unequal disease burden; estimates are not a direct count.",
+      "topics": [
+        "water",
+        "sanitation",
+        "public health"
       ],
       "publication_status": "published",
       "editorial_status": "cleared_for_public_index"
