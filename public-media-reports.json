@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "public_media_reports",
-  "checked_at": "2026-12-09T02:06:12.083Z",
-  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 morning: six additional individually reviewed original links; Phys.org, Border Lens and UNDP pages retrieved via Exa. All date-only because exact publication hours or timezones were not established on original pages. Some reports describe earlier developments; research and project estimates are attributed, not independently audited. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 evening: five original-source link-only records; one explicit PT timestamp, four date-only. Caseville displayed time is an update, not confirmed original publication time. JGI original page retrieved via Exa. No new geographic pins; translated headline AI-assisted; awards, projects and research are attributed reports, not independent verification. Sample only; no exact-window or global coverage claim. December 5 morning: five source-reviewed link-only records, including four date-only and one explicit IST time. The Hindu, MMO News and Mongabay Latam originals retrieved through Exa. Mongabay is a roundup of earlier ongoing projects, not multiple fresh events. No new pins or independent investigation findings. No global or exact-window completeness claim. December 5 evening: six source-reviewed link-only records, five date-only; one publisher-displayed CST timestamp. No new geographic pins. Disaster assistance updates are distinct from original disaster reports; no independent claim verification or global census. December 6 morning: seven link-only source-reviewed metadata records; original Fiji, Ecuador and Argentina pages retrieved through Exa. Date-only publication metadata used conservatively; no new pins or independently verified outcomes. Includes earlier activities newly reported. December 6 evening: six source-reviewed link-only records; two explicitly timed SAST articles and four date-only records. Original publisher text retrieved via Exa or web. The Tauranga and Gumine articles report earlier community work; Bhiwandi shows an update time only. Daily Maverick participates in the Missionvale food campaign. No new pins, unreviewed accusations, or independent investigation findings. Coverage remains a limited sample. December 7 morning: seven source-reviewed original links; five date-only and two local timestamps supported by publisher context and extracted metadata. No new geographic pins. Community offers, project reports and research findings are attributed, not independently audited; limited sample, not worldwide totals. December 7 evening: seven original publisher links individually opened and reviewed for link-only metadata. All date-only because exact original publication hours or timezones were not established unequivocally. Africa CDC is a primary public health statement; Ghana school boreholes are not complete. Research and community figures remain attributed, not independent Atlas findings. No geographic pins or article bodies/images. Limited sample, no worldwide or exact-window census. December 8 morning: six individually reviewed original publisher or institutional links; one explicitly zoned timestamp, five date-only. Three original pages retrieved via Exa after direct web access failed. Link-only metadata and original rationales; no added geographic pins, independently audited outcomes or exhaustive coverage claims. Includes earlier activities and research newly reported. December 8 evening: seven original-source link-only metadata records; two supported local timestamps and five date-only. Exa retrieved original KTRE, Kyoto University and Neuquén Informa pages. Township report describes November planting; Argentine inauguration occurred December 7. WHO figures are modeled estimates. No new pins, independently verified outcomes, full articles, conflict allegations or global census.",
+  "checked_at": "2026-12-09T14:02:36.161Z",
+  "coverage_note": "Initial source-reviewed link index, limited sample; not worldwide totals or independently verified investigations. Source titles and original links only, with original editorial rationales; no article bodies or images. Date-only records are searchable but excluded from Pacific daily counts. For publisher-displayed times without zone, local time is used only where supported by the publication context (NBC PNG and Andina). Publisher pins are documented office cities, not event sites or exact reporter locations. Other locations remain unmapped. GeoNames city data CC BY. Includes earlier developments newly reported; care is taken not to count syndicated duplicates. December 1 follow-up: eight source-reviewed links only; exact publisher-displayed local times used for Fiji (FJT indicated) and Sarawak (local time specified), remaining six date-only because timezone or publication hour was not confirmed. No new coordinates asserted. Translations AI-assisted; announcements and participant reports are not independently verified outcomes. Date-only articles are not assumed to fall within the 12-hour window. December 1 evening follow-up: 4 additional source-reviewed link metadata records, date-only where publisher timezone or time was not explicitly established. Ghana News Agency article text was accessible via search extraction and Exa; direct standard page open returned a challenge. GuelphToday community feature reports an ongoing appeal, not new donations. UCR and amfAR are institutional announcements. No new geographic pins or independently verified outcomes. No claim of complete or exact-window ingestion. December 2 morning follow-up: six additional source-reviewed links; exact IST time for ThePrint and UTC time for Reuters, date-only otherwise because publication zone or time was not established from the original page. Wollongong awards occurred November 13; report dated December 2. ThePrint original page retrieved with Exa. No new geographic pins, no investigation findings, no worldwide or exact-window completeness claim. December 2 evening follow-up: eight individually source-reviewed link-only records. One exact UTC publication time (Reuters); seven date-only. Kenya spring project completion celebrated November 4. UNICEF, church, county and state announcements are attributed participant or institutional reports, not audited outcomes. Chesapeake storm reports share a coverage group but describe distinct pollution and recovery perspectives. No new pins, no independent-investigation verdicts or worldwide coverage claim. Publisher country omitted where regional publisher basis was unclear. December 3 morning follow-up: six original source link-only records, three retrieved through Exa when direct web access failed. All date-only because exact publisher timezone or hour was not established. Uganda project launched December 1; Nepal report follows August flooding. No new pins or independent verification; no global coverage claim. December 3 evening follow-up: five original-publisher link-only records; date-only because original publication hours or timezones were unavailable. PAHO original page retrieved through Exa; its report describes results presented December 1. Research and grant announcements are attributed, not verified outcomes. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 morning: six additional individually reviewed original links; Phys.org, Border Lens and UNDP pages retrieved via Exa. All date-only because exact publication hours or timezones were not established on original pages. Some reports describe earlier developments; research and project estimates are attributed, not independently audited. No new geographic pins, no conflict allegations, no exhaustive or exact-window coverage claim. December 4 evening: five original-source link-only records; one explicit PT timestamp, four date-only. Caseville displayed time is an update, not confirmed original publication time. JGI original page retrieved via Exa. No new geographic pins; translated headline AI-assisted; awards, projects and research are attributed reports, not independent verification. Sample only; no exact-window or global coverage claim. December 5 morning: five source-reviewed link-only records, including four date-only and one explicit IST time. The Hindu, MMO News and Mongabay Latam originals retrieved through Exa. Mongabay is a roundup of earlier ongoing projects, not multiple fresh events. No new pins or independent investigation findings. No global or exact-window completeness claim. December 5 evening: six source-reviewed link-only records, five date-only; one publisher-displayed CST timestamp. No new geographic pins. Disaster assistance updates are distinct from original disaster reports; no independent claim verification or global census. December 6 morning: seven link-only source-reviewed metadata records; original Fiji, Ecuador and Argentina pages retrieved through Exa. Date-only publication metadata used conservatively; no new pins or independently verified outcomes. Includes earlier activities newly reported. December 6 evening: six source-reviewed link-only records; two explicitly timed SAST articles and four date-only records. Original publisher text retrieved via Exa or web. The Tauranga and Gumine articles report earlier community work; Bhiwandi shows an update time only. Daily Maverick participates in the Missionvale food campaign. No new pins, unreviewed accusations, or independent investigation findings. Coverage remains a limited sample. December 7 morning: seven source-reviewed original links; five date-only and two local timestamps supported by publisher context and extracted metadata. No new geographic pins. Community offers, project reports and research findings are attributed, not independently audited; limited sample, not worldwide totals. December 7 evening: seven original publisher links individually opened and reviewed for link-only metadata. All date-only because exact original publication hours or timezones were not established unequivocally. Africa CDC is a primary public health statement; Ghana school boreholes are not complete. Research and community figures remain attributed, not independent Atlas findings. No geographic pins or article bodies/images. Limited sample, no worldwide or exact-window census. December 8 morning: six individually reviewed original publisher or institutional links; one explicitly zoned timestamp, five date-only. Three original pages retrieved via Exa after direct web access failed. Link-only metadata and original rationales; no added geographic pins, independently audited outcomes or exhaustive coverage claims. Includes earlier activities and research newly reported. December 8 evening: seven original-source link-only metadata records; two supported local timestamps and five date-only. Exa retrieved original KTRE, Kyoto University and Neuquén Informa pages. Township report describes November planting; Argentine inauguration occurred December 7. WHO figures are modeled estimates. No new pins, independently verified outcomes, full articles, conflict allegations or global census. December 9 morning: eight original-source link-only records reviewed via Exa or web; three local timestamps supported by publisher context, five date-only. FBC report falls before the strict window but is supplemental. NU Online is affiliated reporting of an earlier donation. No new pins or independent investigation findings; limited sample, not global totals.",
   "reports": [
     {
       "id": "malabon-mangroves-20261130",
@@ -2347,6 +2347,180 @@
         "water",
         "sanitation",
         "public health"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "misau-wateraid-20261209",
+      "original_url": "https://independent.ng/wateraid-nigeria-hands-over-water-sanitation-facilities-to-communities-in-misau-lga/",
+      "outlet": "Independent Nigeria",
+      "headline_original": "WaterAid Nigeria Hands Over Water, Sanitation Facilities To Communities In Misau LGA",
+      "language": "en",
+      "attribution_url": "https://independent.ng/wateraid-nigeria-hands-over-water-sanitation-facilities-to-communities-in-misau-lga/",
+      "author": "Suzan Edeh",
+      "publisher_country": "Nigeria",
+      "published_date_reported": "2026-12-09",
+      "publication_time_source_url": "https://independent.ng/wateraid-nigeria-hands-over-water-sanitation-facilities-to-communities-in-misau-lga/",
+      "tone": "positive",
+      "tone_rationale": "Local reporting attributes commissioned solar water systems and sanitation facilities to WaterAid and partners; broader beneficiary figures and water quality are not independently audited.",
+      "topics": [
+        "water",
+        "sanitation",
+        "solar"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "suralaya-youth-water-20261209",
+      "original_url": "https://faktabanten.co.id/cilegon/suralaya-gunung-masih-kekurangan-air-karang-taruna-cilegon-salurkan-136-ton-air-bersih/",
+      "outlet": "Fakta Banten",
+      "headline_original": "Suralaya Gunung Masih Kekurangan Air, Karang Taruna Cilegon Salurkan 136 Ton Air Bersih",
+      "language": "id",
+      "attribution_url": "https://faktabanten.co.id/cilegon/suralaya-gunung-masih-kekurangan-air-karang-taruna-cilegon-salurkan-136-ton-air-bersih/",
+      "author": "Yosep Aulia",
+      "publisher_country": "Indonesia",
+      "published_date_reported": "2026-12-09",
+      "publication_time_source_url": "https://faktabanten.co.id/cilegon/suralaya-gunung-masih-kekurangan-air-karang-taruna-cilegon-salurkan-136-ton-air-bersih/",
+      "tone": "mixed",
+      "tone_rationale": "Local reporting attributes 136 tonnes of emergency water distribution to youth groups; residents report ongoing shortages and organizers call for permanent piping.",
+      "topics": [
+        "water",
+        "volunteers",
+        "drought"
+      ],
+      "headline_translated": "Suralaya Gunung still lacks water; Cilegon youth groups distribute 136 tonnes of water",
+      "translation_attribution": "AI-assisted English translation by Evidence Atlas",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "manggarai-pump-20261209",
+      "original_url": "https://teropong.news/2026/12/pln-dukung-operasional-pompa-air-203-keluarga-di-manggarai-berpeluang-pangkas-pengeluaran-air-bersih/",
+      "outlet": "Teropong News",
+      "headline_original": "PLN Dukung Operasional Pompa Air, 203 Keluarga di Manggarai Berpeluang Pangkas Pengeluaran Air Bersih",
+      "language": "id",
+      "attribution_url": "https://teropong.news/2026/12/pln-dukung-operasional-pompa-air-203-keluarga-di-manggarai-berpeluang-pangkas-pengeluaran-air-bersih/",
+      "author": "Labu Nggiku Mbuhang",
+      "publisher_country": "Indonesia",
+      "published_date_reported": "2026-12-09",
+      "publication_time_source_url": "https://teropong.news/2026/12/pln-dukung-operasional-pompa-air-203-keluarga-di-manggarai-berpeluang-pangkas-pengeluaran-air-bersih/",
+      "tone": "positive",
+      "tone_rationale": "Regional reporting cites utility and project participants on a pump inaugurated December 6; anticipated savings for 203 households are not measured outcomes.",
+      "topics": [
+        "water",
+        "infrastructure"
+      ],
+      "headline_translated": "PLN supports water pump operation; 203 Manggarai families may reduce water costs",
+      "translation_attribution": "AI-assisted English translation by Evidence Atlas",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "yasawa-water-relief-20261209",
+      "original_url": "https://www.fijivillage.com/news-feature/over-600-yasawa-households-to-receive-18-000-litres-of-drinking-water-786e9d/",
+      "outlet": "FijiVillage",
+      "headline_original": "Over 600 yasawa households to receive 18,000 litres of drinking water",
+      "language": "en",
+      "attribution_url": "https://www.fijivillage.com/news-feature/over-600-yasawa-households-to-receive-18-000-litres-of-drinking-water-786e9d/",
+      "author": "Pita Toganivalu",
+      "publisher_country": "Fiji",
+      "published_date_reported": "2026-12-09",
+      "publication_time_source_url": "https://www.fijivillage.com/news-feature/over-600-yasawa-households-to-receive-18-000-litres-of-drinking-water-786e9d/",
+      "tone": "mixed",
+      "tone_rationale": "Local reporting cites organizers on a relief shipment begun December 7; the full 18,000-litre delivery remains planned and drought persists.",
+      "topics": [
+        "water",
+        "drought",
+        "humanitarian aid"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "landak-school-tank-20261209",
+      "original_url": "https://www.nu.or.id/daerah/kolaborasi-lazisnu-nganjuk-jatim-dan-lazisnu-kalbar-salurkan-tandon-air-ke-pesantren-di-landak-loZXc",
+      "outlet": "NU Online",
+      "headline_original": "Kolaborasi LAZISNU Nganjuk Jatim dan LAZISNU Kalbar Salurkan Tandon Air ke Pesantren di Landak",
+      "language": "id",
+      "attribution_url": "https://www.nu.or.id/daerah/kolaborasi-lazisnu-nganjuk-jatim-dan-lazisnu-kalbar-salurkan-tandon-air-ke-pesantren-di-landak-loZXc",
+      "author": "Kendi Setiawan",
+      "publisher_country": "Indonesia",
+      "published_date_reported": "2026-12-09",
+      "publication_time_source_url": "https://www.nu.or.id/daerah/kolaborasi-lazisnu-nganjuk-jatim-dan-lazisnu-kalbar-salurkan-tandon-air-ke-pesantren-di-landak-loZXc",
+      "published_at": "2026-12-09T14:30:00+07:00",
+      "tone": "positive",
+      "tone_rationale": "Affiliated organization reports a completed water tank donation to a remote school, previously reported by project partners December 5; drinking-water quality not established.",
+      "topics": [
+        "water",
+        "education",
+        "charity"
+      ],
+      "headline_translated": "LAZISNU groups from East Java and West Kalimantan donate a water tank to a boarding school in Landak",
+      "translation_attribution": "AI-assisted English translation by Evidence Atlas",
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "fiji-accessible-tanks-20261209",
+      "original_url": "https://duavata.news/accessible-water-project-launched-for-women-and-persons-with-disabilities/",
+      "outlet": "Duavata News",
+      "headline_original": "Accessible Water Project Launched for Women and Persons With Disabilities",
+      "language": "en",
+      "attribution_url": "https://duavata.news/accessible-water-project-launched-for-women-and-persons-with-disabilities/",
+      "author": "Zakiah Khan",
+      "publisher_country": "Fiji",
+      "published_date_reported": "2026-12-09",
+      "publication_time_source_url": "https://duavata.news/accessible-water-project-launched-for-women-and-persons-with-disabilities/",
+      "published_at": "2026-12-09T13:05:00+12:00",
+      "tone": "neutral",
+      "tone_rationale": "Local reporting describes launch of a project for 12 accessible rainwater storage tanks; installation and resulting access remain prospective.",
+      "topics": [
+        "water",
+        "accessibility",
+        "rainwater"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "fiji-borehole-activation-20261209",
+      "original_url": "https://www.fbcnews.com.fj/news/90-boreholes-waiting-to-be-put-to-work/",
+      "outlet": "FBC News",
+      "headline_original": "90 boreholes waiting to be put to work",
+      "language": "en",
+      "attribution_url": "https://www.fbcnews.com.fj/news/90-boreholes-waiting-to-be-put-to-work/",
+      "author": "Litia Cava",
+      "publisher_country": "Fiji",
+      "published_date_reported": "2026-12-09",
+      "publication_time_source_url": "https://www.fbcnews.com.fj/news/90-boreholes-waiting-to-be-put-to-work/",
+      "published_at": "2026-12-09T07:05:00+12:00",
+      "tone": "mixed",
+      "tone_rationale": "Public broadcaster reports government efforts to activate 90 previously drilled boreholes and equipment shortages; sites are not all operational.",
+      "topics": [
+        "water",
+        "drought",
+        "infrastructure"
+      ],
+      "publication_status": "published",
+      "editorial_status": "cleared_for_public_index"
+    },
+    {
+      "id": "abyei-pastoral-dialogue-20261209",
+      "original_url": "https://www.radiotamazuj.org/en/news/article/abyei-peace-conference-discusses-challenges-ahead-of-cattle-migration",
+      "outlet": "Radio Tamazuj",
+      "headline_original": "Abyei peace conference discusses challenges ahead of cattle migration",
+      "language": "en",
+      "attribution_url": "https://www.radiotamazuj.org/en/news/article/abyei-peace-conference-discusses-challenges-ahead-of-cattle-migration",
+      "published_date_reported": "2026-12-09",
+      "publication_time_source_url": "https://www.radiotamazuj.org/en/news/article/abyei-peace-conference-discusses-challenges-ahead-of-cattle-migration",
+      "tone": "neutral",
+      "tone_rationale": "Regional reporting cites local leaders on a dialogue meeting concerning seasonal water and pasture access; future conflict prevention outcomes are unresolved.",
+      "topics": [
+        "peacebuilding",
+        "water",
+        "pastoralism"
       ],
       "publication_status": "published",
       "editorial_status": "cleared_for_public_index"
