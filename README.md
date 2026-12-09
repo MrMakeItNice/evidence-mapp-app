@@ -4,9 +4,13 @@ A source-grounded research workspace for case files, claims, source references, 
 
 ## Live web app
 
-**Primary browser address:** https://mrmakeitnice.github.io/evidence-mapp-app/
+**Primary browser address:** https://www.makeitnice.org/
 
-**Owner workspace:** https://mrmakeitnice.github.io/evidence-mapp-app/workspace.html?workspace=1
+**Owner workspace:** https://www.makeitnice.org/workspace.html?workspace=1
+
+**Make It Nice website directory:** https://www.makeitnice.org/our-websites.html
+
+The custom domain opens Evidence Atlas. Other public projects are linked from the website directory. See the [domain cutover and recovery procedure](docs/makeitnice-domain-cutover.md) for the coordinated GitHub Pages and DNS configuration.
 
 GitHub Pages is the browser-facing host. Supabase Edge Functions serve JSON APIs and retain a synchronized HTML copy; Supabase gateway headers can prevent rendering HTML directly, so use the primary browser address.
 
