@@ -17,6 +17,8 @@
 .globe-viewport .fallback{inset:50% auto auto 50%;width:70%;max-width:470px;aspect-ratio:1;transform:translate(-50%,-50%)}
 .globe-canvas{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
 .globe-tools button{min-width:44px;min-height:44px;touch-action:manipulation}
+.globe-area :is(.globe-canvas,.globe-tools,.globe-hint,.geo-panel)[hidden]{display:none}
+@media(min-width:801px){.globe-status.globe-status-unavailable{bottom:82px;right:20px}}
 .globe-hint-touch{display:none}
 @media(pointer:coarse){.globe-hint-mouse{display:none}.globe-hint-touch{display:inline}}
 @media(max-width:800px){
@@ -489,7 +491,7 @@ try{
  camera.position.z=8.5;
  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
  const globe=new THREE.Group();globe.scale.setScalar(.72);scene.add(globe);
- const texture=new THREE.TextureLoader().load('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg',()=>{status.textContent='Interactive Earth ready';fallback.style.display='none'},undefined,()=>{status.textContent='Earth texture unavailable — globe controls still work'});
+ const texture=new THREE.TextureLoader().load('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg',()=>{if(!canvas.hidden){status.textContent='Interactive Earth ready';fallback.style.display='none'}},undefined,()=>{if(!canvas.hidden)status.textContent='Earth texture unavailable — globe controls still work'});
  texture.colorSpace=THREE.SRGBColorSpace;
  const earth=new THREE.Mesh(new THREE.SphereGeometry(1.53,96,64),new THREE.MeshPhongMaterial({map:texture,shininess:5,specular:0x163b4a}));globe.add(earth);
  const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.565,64,48),new THREE.MeshBasicMaterial({color:0x5b9fc0,transparent:true,opacity:.065,side:THREE.BackSide}));globe.add(atmosphere);
@@ -659,7 +661,13 @@ try{
   globe.rotation.x+=(targetX-globe.rotation.x)*smoothing;globe.rotation.y+=(targetY-globe.rotation.y)*smoothing;
   camera.position.z+=(zoom-camera.position.z)*(active?1:.16);renderer.render(scene,camera);
  }animate();
-}catch(e){console.warn('Globe initialization failed',e);status.textContent='3D globe unavailable on this connection. Investigation links remain accessible.';fallback.style.display='block'}
+}catch(e){
+ console.warn('Globe initialization failed',e);
+ document.querySelectorAll('.globe-area :is(.globe-canvas,.globe-tools,.globe-hint,.geo-panel)').forEach(element=>{element.hidden=true});
+ fallback.style.display='block';
+ status.classList.add('globe-status-unavailable');
+ status.textContent='Interactive Earth couldn’t load. Use Ready to explore to browse investigations.';
+}
 </script><script>
   {
     const magazine = document.querySelector(".magazine");
