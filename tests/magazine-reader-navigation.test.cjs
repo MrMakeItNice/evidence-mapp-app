@@ -100,3 +100,20 @@ test('editorial source limitations are visible and described without relabeling 
     assert.equal(page.focusCalls,0);
   }
 });
+
+test('the research shortcut targets the focusable heading immediately before research links',()=>{
+  for(const search of ['', '?story=history', '?story=money', '?story=mind', '?story=missing']){
+    const {article}=render(search);
+    const jumps=article.children.filter(node=>node.className==='research-jump');
+    assert.equal(jumps.length,1);
+    assert.equal(jumps[0].tag,'a');
+    assert.equal(jumps[0].textContent,'Jump to research pathways');
+    const headings=article.children.filter(node=>'#'+node.id===jumps[0].href);
+    assert.equal(headings.length,1);
+    const index=article.children.indexOf(headings[0]);
+    assert.equal(headings[0].tag,'h3');
+    assert.equal(headings[0].attributes.tabindex,'-1');
+    assert.equal(headings[0].textContent,'Research pathways (not source citations)');
+    assert.equal(article.children[index+1].tag,'ul');
+  }
+});
