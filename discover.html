@@ -322,7 +322,7 @@ function openCase(id){
   $("confirmCase").addEventListener("click",showBody);
   $("cancelCase").addEventListener("click",()=>pane.hidden=true);
  }else showBody();
- pane.scrollIntoView({behavior:"smooth",block:"start"});
+ pane.scrollIntoView({block:"start"});
 }
 $("caseGrid").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b)openCase(b.dataset.id)});
 $("featuredCase").addEventListener("click",()=>{let c=cases.find(c=>/cointelpro/i.test(c.title));if(c)openCase(c.id);else document.getElementById("history").scrollIntoView()});
