@@ -70,10 +70,10 @@ export function readMediaFeed(feed) {
   return {checked_at:feed.checked_at,coverage_note:clean(feed.coverage_note),reports};
 }
 function fold(v){return String(v??'').normalize('NFKC').toLocaleLowerCase().trim();}
-export function selectMedia(feed,{query='',country='',language='',outlet='',now=new Date(),mode='publisher'}={}) {
+export function selectMedia(feed,{query='',country='',language='',outlet='',now=new Date(),mode='publisher',allDates=false}={}) {
   if (!['publisher','event'].includes(mode)) throw new Error('Invalid location mode');
   const day=pacificDay(now), terms=fold(query).split(/\s+/u).filter(Boolean);
-  const searching=terms.length>0||!!country||!!language||!!outlet;
+  const searching=allDates||terms.length>0||!!country||!!language||!!outlet;
   const reports=feed.reports.filter(r=>{
     if(!searching&&(!r.published_at||pacificDay(r.published_at)!==day)) return false;
     if(country&&fold(r.publisher_country)!==fold(country)||language&&fold(r.language)!==fold(language)||outlet&&fold(r.outlet)!==fold(outlet)) return false;
@@ -92,7 +92,7 @@ export function selectMedia(feed,{query='',country='',language='',outlet='',now=
     if(!clusters.has(key))clusters.set(key,{lat:loc.lat,lon:loc.lon,stories:[],counts:Object.fromEntries(TONES.map(t=>[t,0]))});
     const c=clusters.get(key);c.stories.push(r);c.counts[r.tone]++;
   }
-  return {day,searching,mode,reports,counts,outlets:[...outlets],clusters:[...clusters.values()],
+  return {day,searching,allDates,mode,reports,counts,outlets:[...outlets],clusters:[...clusters.values()],
     unlocated:reports.filter(r=>!(mode==='publisher'?r.publisher_location:r.event_location)),
     undated:reports.filter(r=>!r.published_at),dateOnly:reports.filter(r=>!r.published_at&&r.published_date_reported),coverageGroups:[...groups],
     checked_at:feed.checked_at,coverage_note:feed.coverage_note};

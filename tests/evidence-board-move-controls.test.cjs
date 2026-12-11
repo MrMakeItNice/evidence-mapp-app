@@ -96,7 +96,7 @@ async function createBoard(publishedCases = [{ id: '1', title: 'Published case' 
   if (savedLayout !== undefined) stored.set('atlas-evidence-board-layout-v2-1', savedLayout);
   const make = tag => ({
     tag, children: [], style: {}, attributes: {}, dataset: {}, listeners: {}, textContent: '', className: '',
-    focus() { document.activeElement = this; }, blur() { if (document.activeElement === this) document.activeElement = undefined; },
+    select() { this.selectionStart=0; this.selectionEnd=this.value.length; }, focus() { document.activeElement = this; }, blur() { if (document.activeElement === this) document.activeElement = undefined; },
     captures: new Set(), setPointerCapture(id) { this.captures.add(id); }, hasPointerCapture(id) { return this.captures.has(id); },
     releasePointerCapture(id) { this.captures.delete(id); this.listeners.lostpointercapture?.({ pointerId: id }); },
     append(...items) { this.children.push(...items); },
@@ -267,7 +267,7 @@ test('focused cards retain focus on Escape and leave modified activation/browser
 });
 
 
-test('case navigation identifies the current case without replacing the focused button or search', async () => {
+test('case navigation focuses the new investigation without replacing navigation buttons or search', async () => {
   const { get, document } = await createBoard([{ id: '1', title: 'Published case' }, { id: '2', title: 'Second investigation' }]);
   assert.deepEqual(get('cases').children.map(b => b.attributes['aria-pressed']), ['true', 'false']);
   get('search').value = 'i';
@@ -276,7 +276,7 @@ test('case navigation identifies the current case without replacing the focused 
   buttons[1].focus();
   buttons[1].listeners.click();
   assert.equal(get('cases').children[1], buttons[1], 'selection updates existing navigation buttons');
-  assert.equal(document.activeElement, buttons[1]);
+  assert.equal(document.activeElement, get('heading'));
   assert.equal(get('search').value, 'i');
   assert.deepEqual(buttons.map(b => b.attributes['aria-pressed']), ['false', 'true']);
   assert.equal(get('heading').textContent, 'Second investigation');
@@ -416,7 +416,7 @@ test('case identity stays aligned in the tab and named board group without follo
   assert.equal(document.title, title + ' · Evidence Board | Evidence Atlas');
   assert.equal(get('heading').textContent, title);
   assert.equal([...html.matchAll(/id="heading"/g)].length, 1);
-  assert.match(html, /<h1 id="heading">/);
+  assert.match(html, /<h1 id="heading" tabindex="-1" aria-describedby="case-return-instructions">/);
   const viewport = html.match(/<div class="viewport"[^>]+>/)[0];
   assert.match(viewport, /role="group"/); assert.match(viewport, /aria-labelledby="heading"/);
   assert.match(viewport, /aria-describedby="board-instructions"/);
@@ -667,11 +667,15 @@ test('copy citation preserves indexed provenance and full URL without opening a 
 
 test('copy citation reports unavailable or denied clipboard access without claiming success', async () => {
   for (const clipboard of [undefined, { writeText: async () => { throw Error('denied'); } }]) {
-    const { get } = await createBoard(undefined, undefined, false, undefined, clipboard);
+    const { get, document } = await createBoard(undefined, undefined, false, undefined, clipboard);
     get('cards').children[1].listeners.keydown({ key: 'Enter', preventDefault() {} });
     const children = get('details').children;
-    await children.find(n => n.className === 'copy-citation').listeners.click();
-    assert.match(children.find(n => n.attributes.role === 'status').textContent, /Could not copy citation/);
+    const button=children.find(n=>n.className==='copy-citation');button.focus();await button.listeners.click();
+    assert.match(children.find(n => n.attributes.role === 'status').textContent, /Could not confirm citation copying/);
+    const field=children.find(n=>n.className==='manual-citation');assert.equal(field.readOnly,true);
+    assert.match(field.value,/Indexed source citation — not independently verified/);assert.match(field.value,/Indexed URL: /);
+    assert.equal(document.activeElement,field);assert.equal(field.selectionEnd,field.value.length);
+    button.focus();await button.listeners.click();assert.equal(children.filter(n=>n.className==='manual-citation').length,1);
   }
 });
 
@@ -1069,7 +1073,7 @@ test('case selection creates shareable history; hash traversal preserves non-cas
   assert.equal(f.get('heading').textContent, 'Second case');
   assert.equal(f.location.hash, '#case=2');
   assert.equal(f.historyCalls[1].method, 'pushState');
-  assert.equal(f.document.activeElement, second);
+  assert.equal(f.document.activeElement, f.get('heading'));
   const card = f.get('cards').children[0];
   f.location.hash = '#board-controls'; f.windowListeners.hashchange();
   assert.equal(f.get('cards').children[0], card);
@@ -1185,7 +1189,7 @@ test('gesture Escape cancellation leaves idle Escape, ordinary keys and modified
   assert.equal(prevented, 1);
 });
 
-test('board status identifies the investigation on deep links, case selection and history without moving focus', async () => {
+test('board status identifies investigation arrival while history navigation preserves existing focus', async () => {
   const cases = [{ id: '1', title: 'First investigation' }, { id: '2', title: 'Second <investigation>' }];
   const references = cases.map(c => ({ case_id: c.id, title: 'Citation', url: 'https://records.example.org/' + c.id }));
   const { get, document, location, windowListeners } = await createBoard(cases, references, false, undefined, undefined, undefined, undefined, { hash: '#case=2' });
@@ -1195,7 +1199,8 @@ test('board status identifies the investigation on deep links, case selection an
   get('search').focus();
   get('cases').children[0].listeners.click();
   assert.ok(status.textContent.startsWith('Opened investigation: First investigation. '));
-  assert.equal(document.activeElement, get('search'));
+  assert.equal(document.activeElement, get('heading'));
+  get('search').focus();
   location.hash = '#case=2'; windowListeners.hashchange();
   assert.ok(status.textContent.startsWith('Opened investigation: Second <investigation>. '));
   assert.equal(document.activeElement, get('search'));
@@ -1453,4 +1458,96 @@ test('shared citation inspector caps other published cases and discloses the tot
   const group=get('details').children.find(n=>n.className==='shared-citations');
   assert.equal(group.children[2].children.length,8);
   assert.equal(group.children[3].textContent,'Showing 8 of 10 other published cases.');
+});
+
+ test('investigation heading Escape returns to visible case or search without changing the board', async () => {
+  const {get,document}=await createBoard([{id:'1',title:'First case'},{id:'2',title:'Second case'}]);
+  const second=get('cases').children[1];second.listeners.click();
+  const heading=get('heading'),card=get('cards').children[0];let prevented=0;
+  const event=(extra={})=>({key:'Escape',target:heading,preventDefault(){prevented++},...extra});
+  heading.listeners.keydown(event({altKey:true}));assert.equal(document.activeElement,heading);assert.equal(prevented,0);
+  heading.listeners.keydown(event());assert.equal(document.activeElement,second);assert.equal(prevented,1);
+  get('search').value='First';get('search').listeners.input({target:get('search')});heading.focus();
+  heading.listeners.keydown(event());assert.equal(document.activeElement,get('search'));assert.equal(get('search').value,'First');
+  assert.equal(get('cards').children[0],card);assert.equal(get('heading').textContent,'Second case');
+});
+
+test('late denied copy cannot insert an old manual citation or take focus from a new record', async()=>{
+ let reject;const {get,document}=await createBoard(undefined,undefined,false,undefined,{writeText:()=>new Promise((_,r)=>{reject=r})});
+ get('cards').children[1].listeners.keydown({key:'Enter',preventDefault(){}});
+ const button=get('details').children.find(n=>n.className==='copy-citation');button.focus();const pending=button.listeners.click();
+ get('cards').children[0].listeners.keydown({key:'Enter',preventDefault(){}});const heading=document.activeElement;
+ reject(Error('denied'));await pending;assert.equal(document.activeElement,heading);assert.ok(!get('details').children.some(n=>n.className==='manual-citation'));
+});
+
+test('late denied copy after reopening the same source cannot append a detached handler field',async()=>{
+ let reject;const {get}=await createBoard(undefined,undefined,false,undefined,{writeText:()=>new Promise((_,r)=>{reject=r})});
+ const card=get('cards').children[1];card.listeners.keydown({key:'Enter',preventDefault(){}});
+ const pending=get('details').children.find(n=>n.className==='copy-citation').listeners.click();
+ card.listeners.keydown({key:'Enter',preventDefault(){}});reject(Error('denied'));await pending;
+ assert.ok(!get('details').children.some(n=>n.className==='manual-citation'));
+});
+
+
+test('stalled citation copying offers manual recovery without stealing moved focus or accepting late completion', async () => {
+  for (const moveFocus of [false, true]) {
+    let nextId=0, complete;
+    const timers=new Map();
+    const clock={setTimeout(fn,ms){const id=++nextId;timers.set(id,{fn,ms});return id;},clearTimeout(id){timers.delete(id);}};
+    const {get,document}=await createBoard(undefined,undefined,false,undefined,{writeText:()=>new Promise(resolve=>{complete=resolve;})},undefined,clock);
+    assert.equal(timers.size,0,'record loading timer was cleared');
+    get('cards').children[1].listeners.keydown({key:'Enter',preventDefault(){}});
+    const children=get('details').children,button=children.find(n=>n.className==='copy-citation');
+    button.focus();const pending=button.listeners.click();
+    assert.match(children.find(n=>n.attributes.role==='status').textContent,/Copying indexed citation/);
+    if(moveFocus)get('search').focus();
+    const timer=[...timers.values()].find(t=>t.ms===5000);assert.ok(timer);timer.fn();await pending;
+    assert.equal(timers.size,0);
+    const field=children.find(n=>n.className==='manual-citation'),feedback=children.find(n=>n.attributes.role==='status');
+    assert.equal(field.readOnly,true);assert.match(field.value,/Indexed URL: https:\/\/records.example.org\/archive\?id=1/);
+    assert.match(feedback.textContent,/Could not confirm citation copying/);
+    assert.equal(document.activeElement,moveFocus?get('search'):field);
+    if(!moveFocus)assert.equal(field.selectionEnd,field.value.length);
+    const message=feedback.textContent;complete();await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(feedback.textContent,message,'late completion does not replace recovery feedback');
+    assert.equal(document.activeElement,moveFocus?get('search'):field);
+  }
+});
+
+
+test('touch tap opens inspector focus while touch drag and cancellation preserve focus', async () => {
+  for(const mode of ['tap','drag','cancel']){
+    const {get,document,getOpened}=await createBoard();const card=get('cards').children[1];
+    const original=get('details').children[0],marker={};document.activeElement=marker;
+    const event={clientX:0,clientY:0,pointerId:41,button:0,isPrimary:true,pointerType:'touch',stopPropagation(){}};
+    card.listeners.pointerdown(event);
+    if(mode==='drag')card.listeners.pointermove({...event,clientX:20});
+    if(mode==='cancel')card.listeners.pointercancel(event);
+    card.listeners.pointerup(event);
+    if(mode==='tap')card.focus(); // Browser compatibility mousedown precedes the completed click.
+    card.listeners.click({...event,detail:1});
+    if(mode==='tap'){
+      assert.equal(document.activeElement,get('details').children[0]);
+      assert.equal(document.activeElement.textContent,'Original document');
+      assert.equal(card.attributes['aria-pressed'],'true');
+      get('selected-record').listeners.keydown({key:'Escape',preventDefault(){}});assert.equal(document.activeElement,card);
+    }else{
+      assert.equal(document.activeElement,marker);assert.equal(get('details').children[0],original);
+    }
+    assert.equal(getOpened(),0,'touch inspection never opens the source');
+  }
+});
+
+
+test('board citation summary links to its exact Paper Trails case and clears stale destinations', async () => {
+  const references=Array.from({length:13},(_,i)=>({case_id:'1',title:'Record '+i,url:'https://records.example/'+i}));
+  const {get,getOpened}=await createBoard([{id:'1',title:'Case <one>'},{id:'2',title:'Second case'}],references);
+  const box=get('citation-count');assert.match(box.textContent,/Showing 12 of 13/);
+  assert.equal(box.children.length,1);assert.equal(box.children[0].href,'./paper-trails.html#case-1');
+  assert.equal(box.children[0].textContent,'Read Case <one> in Paper Trails →');
+  get('cases').children[1].listeners.click();assert.equal(box.children.length,1);
+  assert.equal(box.children[0].href,'./paper-trails.html#case-2');
+  assert.match(box.textContent,/No eligible indexed citation URLs/);assert.equal(getOpened(),0);
+  const unsupported=await createBoard([{id:'case/name',title:'Non-numeric case'}],[]);
+  assert.equal(unsupported.get('citation-count').children.length,0,'do not offer a hash the existing destination cannot resolve');
 });
