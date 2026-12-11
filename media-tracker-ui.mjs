@@ -85,7 +85,14 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
       feed=next;populate(country,feed.reports.map(r=>r.publisher_country),'All countries');populate(language,feed.reports.map(r=>r.language),'All languages');populate(outlet,feed.reports.map(r=>r.outlet),'All outlets');render();
     }catch(error){if(request!==generation)return;feed=null;render();status.textContent='Public reporting feed unavailable. No global or outlet counts can be calculated. Private/pending review queues are not a fallback.';}
   }
-  form.addEventListener('submit',e=>{e.preventDefault();submitted=query.value;render();$('media-results-panel').open=true;});
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    submitted=query.value;
+    render();
+    const resultsPanel=$('media-results-panel');
+    resultsPanel.open=true;
+    if(feed)resultsPanel.querySelector('summary').focus();
+  });
   for(const control of [country,language,outlet,mapMode,headlines])control.addEventListener('change',render);
   $('media-clear').addEventListener('click',()=>{query.value='';submitted='';country.value=language.value=outlet.value='';mapMode.value='publisher';render();focusHandler(null);query.focus();});
   $('media-refresh').addEventListener('click',refresh);
