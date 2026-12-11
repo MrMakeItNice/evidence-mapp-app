@@ -17,7 +17,7 @@ function setup({width=358,height=351,compact=true,reduced=false}={}){
  };
  const camera={fov:37,aspect:width/height,position:{z:8.5},updateProjectionMatrix(){}};
  const globe={rotation:{x:0,y:0}};
- const context={canvas,camera,globe,document,Math,Map,
+ const context={canvas,camera,globe,document,Math,Map,contextLost:false,
   window:{addEventListener(type,fn){windowHandlers.set(type,fn)}},
   matchMedia:query=>({matches:query.includes('max-width')?compact:reduced}),
   ResizeObserver:class{observe(){}},requestAnimationFrame(){},scene:{},
