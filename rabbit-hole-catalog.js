@@ -273,7 +273,12 @@
     }
   }
 
-  filters.addEventListener('submit', event => { event.preventDefault(); render(); });
+  filters.addEventListener('submit', event => {
+    event.preventDefault();
+    render();
+    const firstResult = output.querySelector('details:not([hidden]) > summary');
+    (firstResult || search).focus();
+  });
   search.addEventListener('input', render);
   category.addEventListener('change', render);
   claimStatus.addEventListener('change', render);
