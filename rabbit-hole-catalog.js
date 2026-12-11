@@ -132,7 +132,15 @@
     if (connections.children.length) body.append(element('h3', 'Continue in Evidence Atlas'), connections);
     const permalink = element('a', 'Link to this topic', 'topic-permalink');
     permalink.href = '#' + topic.id;
-    body.append(permalink);
+    const closeTopic = element('button', 'Close topic', 'topic-close');
+    closeTopic.type = 'button';
+    closeTopic.addEventListener('click', () => {
+      card.open = false;
+      summary.focus();
+    });
+    const actions = element('div', undefined, 'topic-actions');
+    actions.append(permalink, closeTopic);
+    body.append(actions);
     card.append(body);
     return card;
   }
