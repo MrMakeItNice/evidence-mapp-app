@@ -97,6 +97,10 @@ try{
   const globeStatus=page.locator('#globe-status'),staticEarth=page.locator('#fallback');
   await globeStatus.filter({hasText:'Interactive Earth ready'}).waitFor();
   assert.equal(await staticEarth.isVisible(),false);
+  const earth=page.locator('#earth');
+  const zoomIn=page.locator('#globe-in');
+  const explore=page.getByRole('link',{name:/Ready to explore/});
+  await (mobile ? zoomIn : earth).focus();
   await page.evaluate(()=>{
     window.testGlobeRecovery=window.testGlobeContext.getExtension('WEBGL_lose_context');
     if(!window.testGlobeRecovery)throw Error('WebGL context loss extension unavailable in test browser');
@@ -105,11 +109,17 @@ try{
   await globeStatus.filter({hasText:'paused while graphics recover'}).waitFor();
   assert.equal(await staticEarth.isVisible(),true);
   assert.equal(await page.locator('#earth').evaluate(canvas=>getComputedStyle(canvas).opacity),'0');
+  assert.equal(await earth.evaluate(canvas=>canvas.inert),true);
+  assert.equal(await zoomIn.isVisible(),false);
+  assert.equal(await explore.evaluate(link=>link===document.activeElement),true);
   await page.evaluate(()=>window.testGlobeRecovery.restoreContext());
   await globeStatus.filter({hasText:'Interactive Earth ready'}).waitFor();
   assert.equal(await staticEarth.isVisible(),false);
   assert.equal(await page.evaluate(()=>window.testGlobeContext.isContextLost()),false);
   assert.equal(await page.locator('#earth').evaluate(canvas=>getComputedStyle(canvas).opacity),'1');
+  assert.equal(await earth.evaluate(canvas=>canvas.inert),false);
+  assert.equal(await zoomIn.isVisible(),true);
+  assert.equal(await explore.evaluate(link=>link===document.activeElement),true);
 
   unavailable=false;
   blockTexture=true;
@@ -127,7 +137,6 @@ try{
     assert.equal(await page.locator('#earth').isVisible(),false);
     assert.equal(await page.locator('#globe-in').isVisible(),false);
     await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
-    const explore=page.getByRole('link',{name:/Ready to explore/});
     if(mobile)await explore.tap();else await explore.press('Enter');
     await page.waitForURL(/#explore$/);
   }

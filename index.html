@@ -490,11 +490,16 @@ try{
  camera.position.z=8.5;
  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
  const globe=new THREE.Group();globe.scale.setScalar(.72);scene.add(globe);
+ const globeTools=document.querySelector('.globe-tools');
+ const globeHint=document.querySelector('.globe-hint');
  let contextLost=false;
  let textureStatus='Loading interactive Earth…';
  function updateGlobeStatus(){
   if(canvas.hidden)return;
   canvas.classList.toggle('context-lost',contextLost);
+  canvas.inert=contextLost;
+  globeTools.hidden=contextLost;
+  globeHint.hidden=contextLost;
   status.textContent=contextLost
    ? 'Interactive Earth paused while graphics recover. Research links are still available.'
    : textureStatus;
@@ -503,6 +508,9 @@ try{
  canvas.addEventListener('webglcontextlost',event=>{
   event.preventDefault();
   contextLost=true;
+  if(document.activeElement===canvas||globeTools.contains(document.activeElement)){
+   document.querySelector('.globe-cta').focus({preventScroll:true});
+  }
   updateGlobeStatus();
  });
  canvas.addEventListener('webglcontextrestored',()=>{
