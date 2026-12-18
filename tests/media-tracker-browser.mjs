@@ -7,7 +7,7 @@ const fixtureURL='https://example.invalid';
 const date=new Date().toISOString();
 const location={kind:'publisher',lat:0,lon:-90,label:'Synthetic fixture point',basis:'Browser test only; not evidence',source_url:fixtureURL+'/place',review_status:'verified'};
 const story=(id,extra={})=>({id,original_url:fixtureURL+'/'+id,outlet:'Fixture outlet A',headline_original:'Synthetic water story '+id,language:'en',publisher_country:'Fixture country',attribution_url:fixtureURL+'/terms',publication_status:'published',editorial_status:'cleared_for_public_index',published_at:date,tone:'positive',tone_rationale:'Synthetic only',coverage_group:'water',publisher_location:location,...extra});
-const feed={schema_version:1,kind:'public_media_reports',checked_at:date,coverage_note:'Synthetic browser fixture, not live data',reports:[story('a',{author:'Synthetic <author> & credit',publication_time_source_url:fixtureURL+'/rss?edition=local#entry'}),story('b',{tone:'negative',outlet:'Fixture outlet B',language:'es',headline_original:'Agua',headline_translated:'Water',translation_attribution:'Synthetic translation'}),story('c',{tone:'neutral',publisher_location:null}),story('old',{published_at:null,published_date_reported:'2000-01-01',tone:'uncertain',publisher_location:null})]};
+const feed={schema_version:1,kind:'public_media_reports',checked_at:date,coverage_note:'Synthetic browser fixture, not live data. '.repeat(250)+'<img src=x>',reports:[story('a',{author:'Synthetic <author> & credit',publication_time_source_url:fixtureURL+'/rss?edition=local#entry'}),story('b',{tone:'negative',outlet:'Fixture outlet B',language:'es',headline_original:'Agua',headline_translated:'Water',translation_attribution:'Synthetic translation'}),story('c',{tone:'neutral',publisher_location:null}),story('old',{published_at:null,published_date_reported:'2000-01-01',tone:'uncertain',publisher_location:null})]};
 // Structural preflight checks before launching the browser.
 assert.equal(validatePublicMediaExport(feed).reports[0].publication_time_source_url,fixtureURL+'/rss?edition=local#entry');
 assert.equal(validatePublicMediaExport(feed).reports[1].publication_time_source_url,null);
@@ -29,6 +29,23 @@ try{
   if(await page.locator('#ea-opening-skip').isVisible())await page.locator('#ea-opening-skip').click();
   await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
   assert.match(await page.locator('#media-status').textContent(),/Feed freshness: Checked in latest briefing window/);
+  const coverage=page.locator('#media-coverage-details'),notes=page.locator('#media-coverage'),summary=coverage.locator('summary');
+  assert.equal((await page.locator('#media-status').textContent()).includes(feed.coverage_note),false);
+  assert.ok((await page.locator('#media-status').textContent()).length<500);
+  assert.equal(await notes.isVisible(),false);
+  assert.equal(await notes.textContent(),feed.coverage_note);
+  if(mobile)await summary.tap();else{await summary.focus();await page.keyboard.press('Enter');}
+  assert.equal(await notes.isVisible(),true);
+  assert.equal(await notes.locator('img').count(),0);
+  await page.locator('#media-refresh').click();
+  await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
+  assert.equal(await notes.isVisible(),true);
+  await summary.click();
+  assert.equal(await notes.isVisible(),false);
+  if(mobile){
+    const map=await page.locator('#media-map-mode').boundingBox(),outlet=await page.locator('#media-outlet').boundingBox();
+    assert.ok(map.width>280&&outlet.width>280,'Mobile filters have dedicated full-width rows');
+  }
   assert.equal(await page.locator('[data-tone="positive"] strong').textContent(),'1');
   assert.equal(await page.locator('[data-tone="negative"] strong').textContent(),'1');
   assert.equal(await page.locator('[data-tone="neutral"] strong').textContent(),'1');
@@ -72,6 +89,8 @@ try{
   await page.locator('#media-status').filter({hasText:'Checked in latest briefing window'}).waitFor();
   invalid=true;await page.locator('#media-refresh').click();
   await page.locator('#media-status').filter({hasText:'Public reporting feed unavailable'}).waitFor();
+  assert.equal(await coverage.isVisible(),false);
+  assert.equal(await notes.textContent(),'');
   assert.equal(await page.locator('[data-tone="positive"] strong').textContent(),'—');
   assert.equal(await page.locator('#media-clusters button').count(),0);
   assert.equal(await page.locator('#media-results article').count(),0);
@@ -80,6 +99,8 @@ try{
   await page.locator('#media-status').filter({hasText:'3 indexed reports'}).waitFor();
   unavailable=true;await page.locator('#media-refresh').click();
   await page.locator('#media-status').filter({hasText:'Public reporting feed unavailable'}).waitFor();
+  assert.equal(await coverage.isVisible(),false);
+  assert.equal(await notes.textContent(),'');
   assert.equal(await page.locator('[data-tone="positive"] strong').textContent(),'—');
   assert.equal(await page.locator('#media-clusters button').count(),0);
   await context.close();
