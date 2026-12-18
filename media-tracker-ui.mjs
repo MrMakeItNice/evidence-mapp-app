@@ -9,6 +9,10 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
   const refreshKey=()=>pacificDay(now())+'|'+pacificRefreshWindow(now());
   let lastRefresh=0,lastRefreshKey='';
   const make=(tag,content)=>{const el=document.createElement(tag);if(content!==undefined)el.textContent=content;return el;};
+  // Keep the growing historical coverage log out of the live status and initial reading flow.
+  const coverage=make('p');coverage.id='media-coverage';
+  const coverageDetails=make('details');coverageDetails.id='media-coverage-details';coverageDetails.hidden=true;
+  coverageDetails.append(make('summary','About this news feed'),coverage);status.after(coverageDetails);
   const link=(url,label)=>{const el=make('a',label);el.href=url;el.target='_blank';el.rel='noopener noreferrer';return el;};
   const button=(label,fn)=>{const el=make('button',label);el.type='button';el.addEventListener('click',fn);return el;};
   const locFor=r=>mode()==='event'?r.event_location:r.publisher_location;
@@ -54,7 +58,7 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
     for(const row of tallies)row.querySelector('strong').textContent=String(view.counts[row.dataset.tone]);
     const freshness=mediaFeedFreshness(feed.checked_at,now());
     const freshnessText=freshness.state==='checked'?'Checked in latest briefing window':freshness.state==='stale'?'Not checked since latest briefing window':'Feed check time unconfirmed';
-    status.textContent=(view.searching?'Search results across indexed dates':'Today: '+view.day+' (Pacific)')+' · '+view.reports.length+' indexed reports · '+view.unlocated.length+' without mapped location · '+view.undated.length+' without publication timestamp ('+view.dateOnly.length+' publisher-date-only). Feed checked: '+feed.checked_at+'. Feed freshness: '+freshnessText+' ('+freshness.window+' Pacific); this does not establish coverage completeness. '+feed.coverage_note;
+    status.textContent=(view.searching?'Search results across indexed dates':'Today: '+view.day+' (Pacific)')+' · '+view.reports.length+' indexed reports · '+view.unlocated.length+' without mapped location · '+view.undated.length+' without publication timestamp ('+view.dateOnly.length+' publisher-date-only). Feed checked: '+feed.checked_at+'. Feed freshness: '+freshnessText+' ('+freshness.window+' Pacific); this does not establish coverage completeness.';
     $('media-result-total').textContent='('+view.reports.length+')';
     for(const [name,count] of view.outlets)outlets.append(make('li',name+': '+count));
     for(const cluster of view.clusters){
@@ -74,7 +78,9 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
   }
   async function refresh(){
     lastRefresh=Date.now();lastRefreshKey=refreshKey();
-    const request=++generation;feed=null;render();status.textContent='Loading public reporting feed; counts unavailable.';
+    const request=++generation;feed=null;
+    if(!coverageDetails.hidden)coverage.textContent='Updating coverage notes…';
+    render();status.textContent='Loading public reporting feed; counts unavailable.';
     try{
       const response=await fetcher('./public-media-reports.json',{cache:'no-store',credentials:'omit',redirect:'error'});
       if(!response.ok)throw Error('Public media export unavailable');
@@ -82,8 +88,12 @@ export function mountMediaTracker(document,{fetcher=globalThis.fetch,now=()=>new
       // Producer-side clearance is still required; browser checks cannot undo an exposure.
       const next=validatePublicMediaExport(await response.json());
       if(request!==generation)return;
+      coverage.textContent=next.coverage_note;coverageDetails.hidden=false;
       feed=next;populate(country,feed.reports.map(r=>r.publisher_country),'All countries');populate(language,feed.reports.map(r=>r.language),'All languages');populate(outlet,feed.reports.map(r=>r.outlet),'All outlets');render();
-    }catch(error){if(request!==generation)return;feed=null;render();status.textContent='Public reporting feed unavailable. No global or outlet counts can be calculated. Private/pending review queues are not a fallback.';}
+    }catch(error){if(request!==generation)return;
+      if(coverageDetails.contains(document.activeElement))$('media-refresh').focus();
+      coverage.textContent='';coverageDetails.open=false;coverageDetails.hidden=true;
+      feed=null;render();status.textContent='Public reporting feed unavailable. No global or outlet counts can be calculated. Private/pending review queues are not a fallback.';}
   }
   form.addEventListener('submit',e=>{e.preventDefault();submitted=query.value;render();$('media-results-panel').open=true;});
   for(const control of [country,language,outlet,mapMode,headlines])control.addEventListener('change',render);
