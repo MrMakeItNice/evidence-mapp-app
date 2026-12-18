@@ -437,7 +437,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;padding:6px 8px;
 </script>
 <script type="module">
 import {reviewedEventsFromFeed} from "./pulse-events.mjs";
-import {mountMediaTracker} from "./media-tracker-ui.mjs";
+import {mountMediaTracker} from "./media-tracker-ui.mjs?v=20261218-compact-status";
 import {renderReviewedMapList, showReviewedMapSource, inspectReviewedMapSource, reviewedMapAvailability} from "./globe-reviewed-events.mjs";
 const mediaTracker=mountMediaTracker(document);
 const pulseCriteria={positive:"Documented improvements in health, rights, peace, environmental restoration, safety or well-being. Requires an identifiable event and source.",negative:"Documented harm, violence, rights violations, preventable damage or deterioration. Requires an identifiable event and source.",neutral:"Mixed, uncertain, procedural or not-yet-assessable developments. Uncertainty must not be forced into good or bad."};
