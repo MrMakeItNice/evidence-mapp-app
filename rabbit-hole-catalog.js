@@ -17,7 +17,7 @@
     'religion-accountability.html', 'watchtower-authority-history.html', 'paper-trails.html',
     'global-search.html', 'connection-explorer.html', 'investigation-reader.html',
     'black-book-audit.html', 'discover.html', 'index.html', 'research-quality.html',
-    'first-investigation-guide.html', 'shared-future.html', 'rabbit-hole.html'
+    'first-investigation-guide.html', 'shared-future.html', 'rabbit-hole.html', 'project-blue-beam.html'
   ]);
   let collection = null;
   let topics = [];
@@ -93,7 +93,7 @@
     badge.dataset.status = topic.status;
     summary.append(badge);
     summary.append(element('span', topic.summary, 'topic-summary'));
-    summary.append(element('span', 'Source item ' + topic.sourceNumber + ' · ' + topic.category, 'topic-meta'));
+    summary.append(element('span', (topic.editorialAddition === true ? 'Evidence Atlas investigation' : 'Source item ' + topic.sourceNumber) + ' · ' + topic.category, 'topic-meta'));
     card.append(summary);
 
     const body = element('div', undefined, 'topic-details');
@@ -105,7 +105,7 @@
     const discoveryLink = sourceLink('Discovery article · item ' + topic.sourceNumber, collection.source.url);
     discovery.append(discoveryLink);
     discovery.append(element('span', 'Topic provenance only; this article is not proof of the claim.', 'source-note'));
-    references.append(discovery);
+    if (topic.editorialAddition !== true) references.append(discovery);
     for (const source of topic.sources) {
       if (!source || typeof source.title !== 'string') continue;
       const link = sourceLink(source.title, source.url);
