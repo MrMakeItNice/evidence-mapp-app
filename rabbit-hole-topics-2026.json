@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "collection": {
     "id": "stupiddope-2026-rabbit-hole-topics",
-    "title": "50 rabbit holes to investigate",
-    "description": "A source-linked index of the 50 topics in the supplied roundup, with independently written research questions, context and evidence limits.",
+    "title": "51 rabbit holes to investigate",
+    "description": "The 50 topics from the original roundup, plus independently added Evidence Atlas investigations, with research questions and source notes.",
     "source": {
       "url": "https://stupiddope.com/2026/05/the-top-50-conspiracy-theories-taking-over-2026/",
       "publisher": "stupidDOPE",
@@ -15,13 +15,13 @@
     },
     "reviewedAt": "2026-12-06",
     "reviewer": "Evidence Atlas editorial preparation (AI-assisted)",
-    "reviewScope": "Topic provenance and selected primary-source context reviewed. Each status applies to the broader claim, not every fact in its background. This is a research-lead collection, not 50 verified findings. Follow-up questions identify what remains to be investigated.",
+    "reviewScope": "Topic provenance and selected primary-source context reviewed. Each status applies to the broader claim, not every fact in its background. This is a research-lead collection, not 50 verified findings. Follow-up questions identify what remains to be investigated. Project Blue Beam is an independent editorial addition reviewed December 19, 2026; it is not item 51 of the original roundup.",
     "statusDefinitions": {
       "Unverified": "A claim requiring further evidence; documented background does not establish the broader allegation.",
       "Speculation": "A hypothesis, interpretation or prediction not established by the evidence linked here.",
       "Disputed": "The stated claim faces relevant counterevidence described in its evidence note."
     },
-    "totalTopics": 50
+    "totalTopics": 51
   },
   "topics": [
     {
@@ -1442,6 +1442,120 @@
         }
       ],
       "related": []
+    },
+    {
+      "id": "project-blue-beam",
+      "sourceNumber": 51,
+      "editorialAddition": true,
+      "title": "Project Blue Beam",
+      "category": "Space & unexplained",
+      "status": "Unverified",
+      "summary": "Trace Serge Monast’s 1990s allegations of a staged religious or extraterrestrial spectacle and compare them with documented technologies and authentic operational records.",
+      "assessment": "No authenticated operational evidence for the alleged coordinated Blue Beam program was located in the initial research. The Monast-attributed text is claim provenance, not independent corroboration. Real artificial auroras, seismic induction, small laser displays and microwave auditory research have documented but limited capabilities. None establishes the claimed program. A 2024 viral sky-figure clip was traced to CGI.",
+      "question": "Can authenticated, independently corroborated records connect a named agency, technology, budget, event and operational objective to the alleged program, rather than merely showing that similar technologies exist?",
+      "tags": [
+        "bluebeam",
+        "blue beam",
+        "project bluebeam",
+        "Serge Monast",
+        "hologram",
+        "NASA",
+        "United Nations",
+        "UFO",
+        "UAP",
+        "artificial aurora",
+        "microwave hearing"
+      ],
+      "sources": [
+        {
+          "title": "Monast-attributed text, Internet Archive (listed as 1994)",
+          "url": "https://archive.org/details/project-blue-beam-revival-of-the-fake-alien-invasion-technology-serge-monast",
+          "kind": "research",
+          "note": "Later uploaded English compilation; its description includes post-1994 commentary. It is not an authenticated original French edition or proof of the operation."
+        },
+        {
+          "title": "IFLScience: history and four stages (April 2026)",
+          "url": "https://www.iflscience.com/project-blue-beam-the-1990s-ufo-conspiracy-that-keeps-coming-back-83240",
+          "kind": "research",
+          "note": "Traces the allegations to Monast, explains their subsequent circulation and notes the lack of verification."
+        },
+        {
+          "title": "Factchequeado: Spanish-language review (2023)",
+          "url": "https://factchequeado.com/teexplicamos/20231020/proyecto-blue-beam-teoria-conspirativa-plan-secreto-nuevo-orden-mundial/",
+          "kind": "research",
+          "note": "Describes contemporary adaptations of the theory; the number of stages varies in later retellings."
+        },
+        {
+          "title": "USGS: induced seismicity",
+          "url": "https://www.usgs.gov/communications-and-publishing/news/earthword-induced-seismicity",
+          "kind": "primary",
+          "note": "Human activities can induce seismic events. This is not evidence of a staged archaeological discovery or deliberate Blue Beam operation."
+        },
+        {
+          "title": "NASA / University of Alaska: artificial aurora report (1974)",
+          "url": "https://ntrs.nasa.gov/api/citations/19750005379/downloads/19750005379.pdf",
+          "kind": "primary",
+          "note": "Reports a rocket experiment and one observed artificial aurora; not a projected deity or global deception."
+        },
+        {
+          "title": "NASA: Wallops vapor-tracer experiment (2017)",
+          "url": "https://www.nasa.gov/missions/sounding-rockets/nasa-wallops-rocket-launch-lights-up-the-mid-atlantic-coast/",
+          "kind": "primary",
+          "note": "Documents artificial colored clouds during a publicly described technology experiment, not an image of a person or craft."
+        },
+        {
+          "title": "Ochiai et al.: Fairy Lights in Femtoseconds (2015)",
+          "url": "https://arxiv.org/abs/1506.06668",
+          "kind": "research",
+          "note": "Reports tiny aerial volumetric graphics, with an experimental workspace of up to one cubic centimeter. Does not demonstrate sky-scale holographic figures."
+        },
+        {
+          "title": "Frey: auditory response to electromagnetic energy (1962)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/13895081/",
+          "kind": "research",
+          "note": "Early published auditory-effect study, not evidence that anyone can read thoughts, control beliefs or broadcast individualized messages globally."
+        },
+        {
+          "title": "Lin and Wang: microwave auditory effect review (2007)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/17495664/",
+          "kind": "research",
+          "note": "Reviews a physical sound-perception mechanism; distinguishes it from direct stimulation of auditory neurons. Does not substantiate telepathy."
+        },
+        {
+          "title": "U.S. Senate: MKULTRA hearing opening statement (1977), CIA archive",
+          "url": "https://www.cia.gov/readingroom/docs/CIA-RDP79M00983A001500060004-3.pdf",
+          "kind": "primary",
+          "note": "Documents congressional investigation into actual past abuses in behavioral research. Different program; not a link to Monast's allegations."
+        },
+        {
+          "title": "National Archives: Project BLUE BOOK",
+          "url": "https://www.archives.gov/research/military/air-force/ufos",
+          "kind": "primary",
+          "note": "Documents a separate Air Force UFO investigation, not Project Blue Beam. Unidentified observations do not establish a cause."
+        },
+        {
+          "title": "NASA UAP Independent Study Team report (2023)",
+          "url": "https://www.nasa.gov/wp-content/uploads/2023/09/uap-independent-study-team-final-report-0.pdf",
+          "kind": "primary",
+          "note": "Addresses evidence quality and scientific study of UAP; no conclusive evidence of extraterrestrial origin in the literature reviewed. Does not address every Blue Beam allegation."
+        },
+        {
+          "title": "Black Dot Research: alleged fake-god hologram video (2024)",
+          "url": "https://blackdotresearch.sg/does-this-video-show-a-hologram-of-a-fake-god/",
+          "kind": "research",
+          "note": "Traced a viral clip to a CGI creator and their production material; this particular video does not show a real sky projection."
+        }
+      ],
+      "related": [
+        {
+          "title": "Open the full Project Blue Beam investigation",
+          "url": "project-blue-beam.html"
+        },
+        {
+          "title": "UAP disclosure claims",
+          "url": "rabbit-hole.html#rh2026-uap-disclosure"
+        }
+      ]
     }
   ]
 }

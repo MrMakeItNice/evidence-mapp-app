@@ -35,3 +35,7 @@ Verify before release:
 - Safe text rendering and rejection of unsafe URL schemes.
 - Existing Global Search privacy behavior, especially URL-prefilled queries and clear-search races.
 - Public deployment and live rendering before describing the collection as live.
+
+## December 19 editorial addition
+
+Project Blue Beam is an independently requested 51st catalog record (not part of the original roundup). It links to `project-blue-beam.html`, a preliminary investigation with 13 annotated references. The original source-number mapping 1–50 stays intact. The new status is Unverified and no factual case or database record is created.
