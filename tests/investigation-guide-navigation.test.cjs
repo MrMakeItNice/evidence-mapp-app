@@ -20,11 +20,21 @@ function startGuide() {
       this.className = '';
       this.disabled = false;
     }
-    append(...elements) { this.children.push(...elements); }
-    replaceChildren(...elements) { this.children = [...elements]; }
+    append(...elements) {
+      for (const child of elements) {
+        if (child.parent) child.parent.children = child.parent.children.filter(element => element !== child);
+        child.parent = this;
+        this.children.push(child);
+      }
+    }
+    replaceChildren(...elements) {
+      for (const child of this.children) child.parent = null;
+      this.children = [];
+      this.append(...elements);
+    }
     focus() { focusHistory.push(this); }
   }
-  const ids = ['story', 'progress', 'back', 'next', 'guideStatus'];
+  const ids = ['story', 'progress', 'back', 'next', 'guideStatus', 'clueSources', 'guideResources'];
   const elements = Object.fromEntries(ids.map(id => [id, new FakeElement()]));
   const document = {
     getElementById(id) {
@@ -82,4 +92,20 @@ test('the source-inspection path labels citation metadata instead of equating it
   assert.match(html, /id="progress" aria-hidden="true"/);
   assert.match(html, /<div id="story"><\/div>/);
   assert.match(html, /\.paper h2:focus\{outline:/);
+});
+
+test('official source links move into Find your clues and return to the resource list on other steps', () => {
+  const {elements} = startGuide();
+  const {back, next, story, clueSources, guideResources} = elements;
+  assert.equal(clueSources.parent, guideResources);
+  next.onclick();
+  assert.equal(clueSources.parent, story);
+  assert.equal(guideResources.children.includes(clueSources), false);
+  next.onclick();
+  assert.equal(clueSources.parent, guideResources);
+  back.onclick();
+  assert.equal(clueSources.parent, story);
+  assert.deepEqual(story.children.map(element => element.tag), ['div', 'h2', 'ul', 'div', 'div']);
+  assert.match(html, /href="https:\/\/egymonuments\.gov\.eg\/monuments\/the-great-pyramid\/" target="_blank" rel="noopener noreferrer"/);
+  assert.match(html, /href="https:\/\/whc\.unesco\.org\/en\/list\/86\/" target="_blank" rel="noopener noreferrer"/);
 });
