@@ -5,6 +5,7 @@ on:
     paths:
       - 'first-investigation-guide.html'
       - 'tests/investigation-guide-navigation.test.cjs'
+      - 'tests/investigation-guide-browser.mjs'
       - '.github/workflows/investigation-guide-navigation.yml'
   workflow_dispatch:
 
@@ -22,3 +23,19 @@ jobs:
           node-version: '22'
       - name: Check beginner guide syntax and navigation
         run: node --test tests/investigation-guide-navigation.test.cjs
+  browser-focus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser dependency
+        run: npm install --prefix "$RUNNER_TEMP/guide-browser" --no-audit --no-fund --ignore-scripts playwright@1.62.1
+      - name: Install Chromium
+        run: node "$RUNNER_TEMP/guide-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Check guide focus and keyboard journey
+        env:
+          GUIDE_PLAYWRIGHT_MODULE: ${{ runner.temp }}/guide-browser/node_modules/playwright/index.mjs
+        run: node tests/investigation-guide-browser.mjs
