@@ -1,0 +1,26 @@
+name: Research quality keyboard pagination
+on:
+  pull_request:
+    paths:
+      - 'research-quality.html'
+      - 'tests/research-quality-pagination.mjs'
+      - '.github/workflows/research-quality-pagination.yml'
+permissions:
+  contents: read
+jobs:
+  keyboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test dependency
+        run: npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright@1.62.1
+      - name: Install Chromium
+        run: node "$RUNNER_TEMP/browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Test keyboard pagination
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/browser/node_modules/playwright/index.mjs
+        run: node tests/research-quality-pagination.mjs
