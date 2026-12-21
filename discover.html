@@ -58,6 +58,7 @@ main{padding:30px 0 65px}
 .eyebrow{font-size:10px;color:#168c72;letter-spacing:1px;text-transform:uppercase;font-weight:800}
 .case .btn{align-self:flex-start;min-height:36px;padding:7px 12px}
 .message{font-size:12px;color:#617f8e;line-height:1.6;padding:12px 0}
+.case-status-announcer{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .case-detail{background:white;border:1px solid #a7d9d2;border-radius:15px;padding:23px;margin:14px 0 20px;scroll-margin-top:80px}
 .case-detail h2{font:700 25px 'Space Grotesk';margin:9px 0}
 .case-detail h3{font-size:14px;margin:10px 0 3px}
@@ -187,7 +188,7 @@ html{scroll-behavior:smooth;scroll-padding-top:86px}body{line-height:1.55}.wrap{
 <div class="case-tools" aria-label="Case library controls"><label for="caseCategory">Topic <select id="caseCategory"><option value="">All topics</option></select></label><label for="caseSort">Sort <select id="caseSort"><option value="number">Case number</option><option value="title">Title A–Z</option><option value="category">Topic A–Z</option></select></label><button type="button" class="btn" id="resetCases">Clear filters</button></div><p class="case-help">Browse documented cases and open a record to examine findings, disputed questions, and source-search links. A topic match is not proof of a relationship.</p>
 <section id="caseDetail" class="case-detail" tabindex="-1" hidden></section>
 <div id="caseGrid" class="casegrid"><div class="message">Loading published historical cases…</div></div>
-<div class="actions" style="margin-top:16px"><button type="button" id="moreCases" class="btn">Show more cases</button><span class="message" id="caseStatus" role="status"></span></div>
+<div class="actions" style="margin-top:16px"><button type="button" id="moreCases" class="btn" hidden>Show more cases</button><span class="message case-status-announcer" id="caseStatus" role="status"></span></div>
 </section>
 <section class="news" id="news"><div class="sectionhead"><div><div class="kicker">Broader news discovery</div><h2>Compare what’s being reported?</h2><p>International news discovery. Read original publishers, compare claims, and stay curious.</p></div></div>
 <div class="topics" id="topics"><button type="button" data-topic="world">World</button><button type="button" data-topic="government">Government</button><button type="button" data-topic="environment">Environment</button><button type="button" data-topic="science">Science & Tech</button><button type="button" data-topic="health">Health</button><button type="button" data-topic="rights">Human rights</button></div>
@@ -289,16 +290,20 @@ const urlOK=x=>{try{const u=new URL(String(x));return ["https:","http:"].include
 const sensitive=/\b(kill|killed|murder|suicide|abuse|torture|rape|assault|shooting|trafficking|death|genocide|sexual|radiation|biological)\b/i;
 const snippet=(s,n=170)=>{s=String(s||"");return s.length>n?s.slice(0,n-1).trim()+"…":s};
 let cases=[],search="",shown=9,category="",sortBy="number";
+let casesReady=false,loadingCases=false;
 function filtered(){const q=search.toLowerCase();return cases.filter(c=>(!category||String(c.category||"Historical record")===category)&&(!q||String(c.case_number)===q||[c.title,c.summary,c.category,c.description].some(v=>String(v||"").toLowerCase().includes(q)))).sort((a,b)=>sortBy==="title"?String(a.title).localeCompare(String(b.title)):sortBy==="category"?String(a.category||"").localeCompare(String(b.category||""))||Number(a.case_number)-Number(b.case_number):Number(a.case_number)-Number(b.case_number))}
 function populateCaseTopics(){const options=[...new Set(cases.map(c=>String(c.category||"Historical record")))].sort((a,b)=>a.localeCompare(b));$("caseCategory").innerHTML='<option value="">All topics</option>'+options.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");$("caseCategory").value=category;}
 function renderCases(){
+ if(!casesReady)return;
  const matches=filtered(),visible=matches.slice(0,shown);
  $("caseCount").textContent=cases.length?cases.length+" published cases":"";
  $("caseGrid").innerHTML=visible.length?visible.map(c=>{
  const flagged=sensitive.test(String(c.title)+" "+String(c.summary));
  return '<article class="case"><div class="eyebrow">CASE #'+esc(c.case_number)+' · '+esc(c.category||"Historical record")+'</div><h3>'+esc(c.title)+'</h3><p>'+(flagged?"Sensitive subject. Tap to view the research summary.":esc(snippet(c.summary||"Research notes available.")))+'</p><button type="button" class="btn" data-id="'+esc(c.id)+'">Explore case →</button></article>';
- }).join(""):'<div class="message">No matching cases. Try shorter search terms.</div>';
- $("caseStatus").textContent="Showing "+visible.length+" of "+matches.length;
+ }).join(""):cases.length?'<div class="message">No matching cases. Try shorter search terms.</div>':'<div class="message">No published cases are available in the archive.</div>';
+ const status=$("caseStatus");
+ status.classList.toggle("case-status-announcer",!visible.length);
+ status.textContent=visible.length?"Showing "+visible.length+" of "+matches.length:cases.length?"No matching cases.":"No published cases available.";
  $("moreCases").hidden=visible.length>=matches.length;
 }
 function openCase(id){
@@ -333,11 +338,33 @@ $("caseSort").addEventListener("change",e=>{sortBy=e.target.value;shown=9;render
 $("resetCases").addEventListener("click",()=>{search="";category="";sortBy="number";shown=9;$("searchInput").value="";$("caseCategory").value="";$("caseSort").value="number";renderCases()});
 document.querySelectorAll("[data-search]").forEach(b=>b.addEventListener("click",()=>{search=b.dataset.search;$("searchInput").value=search;shown=9;renderCases();document.getElementById("history").scrollIntoView()}));
 async function getCases(){
+ if(loadingCases)return;
+ loadingCases=true;
+ const retry=$("retryCases");
+ if(retry){
+  retry.setAttribute("aria-disabled","true");
+  $("caseLoadMessage").textContent="Loading published historical cases…";
+ }
+ $("caseStatus").textContent="Loading published historical cases…";
  try{const c=new AbortController(),timer=setTimeout(()=>c.abort(),17000);let r;try{r=await fetch(API+"evidence-atlas/api/cases",{signal:c.signal})}finally{clearTimeout(timer)}
  if(!r.ok)throw Error("Historical cases unavailable");const data=await r.json();if(!Array.isArray(data))throw Error("Unexpected case response");
- cases=data.filter(x=>x?.id&&x.title).sort((a,b)=>Number(a.case_number)-Number(b.case_number));populateCaseTopics();renderCases();$("heroCaseCount").textContent=cases.length+" case files";
+ cases=data.filter(x=>x?.id&&x.title).sort((a,b)=>Number(a.case_number)-Number(b.case_number));
+ }catch{
+  if(!retry){
+   $("caseGrid").innerHTML='<div class="message"><span id="caseLoadMessage"></span> <button type="button" class="btn" id="retryCases">Try again</button></div>';
+   $("retryCases").addEventListener("click",getCases);
+  }
+  retry?.removeAttribute("aria-disabled");
+  const message="Historical library is temporarily unavailable.";
+  $("caseLoadMessage").textContent=message;
+  $("caseStatus").textContent=message;
+  $("caseCount").textContent="Offline";
+  return;
+ }finally{loadingCases=false;}
+ casesReady=true;
+ if(retry&&document.activeElement===retry)$("searchInput").focus();
+ populateCaseTopics();renderCases();$("heroCaseCount").textContent=cases.length+" case files";
  const linkedCase=cases.find(c=>String(c.id)===new URLSearchParams(location.search).get("case"));if(linkedCase)openCase(linkedCase.id);
- }catch(e){$("caseGrid").innerHTML='<div class="message">Historical library is temporarily unavailable. <button type="button" class="btn" id="retryCases">Try again</button></div>';$("caseCount").textContent="Offline";$("moreCases").hidden=true;$("retryCases")?.addEventListener("click",getCases);}
 }
 let newsController;
 async function getNews(topic){
