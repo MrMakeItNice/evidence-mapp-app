@@ -1445,12 +1445,16 @@ test('shared citation inspector links only other published cases with the same e
   assert.ok(!get('details').children.some(n=>n.className==='shared-citations'));
 });
 
-test('shared citation inspector caps other published cases and discloses the total', async () => {
+test('shared citation inspector offers the remaining published cases after the first eight', async () => {
   const cases = Array.from({length:11},(_,i)=>({id:i+1,title:'Case '+(i+1)}));
   const refs = cases.map(c=>({case_id:c.id,title:'Citation',url:'https://records.example.org/doc#page=2'}));
   const {get} = await createBoard(cases,refs);
   get('cards').children[1].listeners.keydown({key:'Enter',preventDefault(){}});
   const group=get('details').children.find(n=>n.className==='shared-citations');
   assert.equal(group.children[2].children.length,8);
-  assert.equal(group.children[3].textContent,'Showing 8 of 10 other published cases.');
+  const [summary, remaining] = group.children[3].children;
+  assert.equal(summary.textContent,'2 more cases citing this URL');
+  assert.deepEqual(remaining.children.map(button=>button.textContent),['Case 10','Case 11']);
+  remaining.children[1].listeners.click();
+  assert.equal(get('heading').textContent,'Case 11');
 });
