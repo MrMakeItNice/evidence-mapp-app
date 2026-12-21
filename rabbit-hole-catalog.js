@@ -22,6 +22,8 @@
   let collection = null;
   let topics = [];
   let loading = false;
+  const cards = new Map();
+  const emptyMessage = element('p', 'No topics match these filters. Try a broader phrase or clear the filters.', 'catalog-empty');
 
   function element(tag, text, className) {
     const node = document.createElement(tag);
@@ -150,15 +152,10 @@
   function render() {
     if (!collection) return;
     const matches = filteredTopics();
-    const openIds = new Set(Array.from(output.querySelectorAll('details[open]')).map(card => card.id));
-    output.replaceChildren();
-    for (const topic of matches) {
-      const card = topicCard(topic);
-      if (openIds.has(topic.id)) card.open = true;
-      output.append(card);
-    }
+    const visibleIds = new Set(matches.map(topic => topic.id));
+    for (const [id, card] of cards) card.hidden = !visibleIds.has(id);
+    emptyMessage.hidden = matches.length !== 0;
     status.textContent = matches.length + ' of ' + topics.length + ' topics · Open a topic to inspect evidence notes and sources.';
-    if (!matches.length) output.append(element('p', 'No topics match these filters. Try a broader phrase or clear the filters.', 'catalog-empty'));
   }
 
   function clearFilters() {
@@ -170,14 +167,12 @@
   function openHashTopic() {
     let id;
     try { id = decodeURIComponent(window.location.hash.slice(1)); } catch { return; }
-    if (!topics.some(topic => topic.id === id)) return;
-    let card = document.getElementById(id);
-    if (!card) {
+    const card = cards.get(id);
+    if (!card) return;
+    if (card.hidden) {
       clearFilters();
       render();
-      card = document.getElementById(id);
     }
-    if (!card) return;
     card.open = true;
     card.querySelector('summary').focus({preventScroll: true});
     card.scrollIntoView({block: 'start'});
@@ -257,12 +252,15 @@
       if (description && collection.description) description.textContent = collection.description;
       renderProvenance();
       renderStatusDefinitions();
+      for (const topic of topics) cards.set(topic.id, topicCard(topic));
+      output.replaceChildren(...cards.values(), emptyMessage);
       filters.hidden = false;
       render();
       openHashTopic();
     } catch {
       collection = null;
       topics = [];
+      cards.clear();
       output.replaceChildren();
       status.textContent = 'The topic collection could not load. Retry, open the public topic data above, or visit the discovery article.';
       retry.hidden = false;
