@@ -216,6 +216,36 @@ try {
   }
   console.log('PASS: Fit all cards frames every measured card at phone and desktop widths without moving or saving evidence.');
 
+  const pan = page.locator('#board-pan summary');
+  const transform = () => page.locator('#world').evaluate(el => {
+    const matrix = new DOMMatrix(getComputedStyle(el).transform);
+    return [matrix.e, matrix.f, matrix.a];
+  });
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await pan.press('Enter');
+    const initial = await transform();
+    const cards = await page.locator('.tile').evaluateAll(tiles => tiles.map(el => [el.style.left, el.style.top]));
+    const inspector = await page.locator('#details h2').textContent();
+    for (const [direction, dx, dy] of [['left', -40, 0], ['right', 40, 0], ['up', 0, -40], ['down', 0, 40]]) {
+      const button = page.getByRole('button', { name: `Pan ${direction}`, exact: true });
+      const [x, y, scale] = await transform();
+      const bounds = await button.boundingBox();
+      assert.ok(bounds.width >= 44 && bounds.height >= 44 && bounds.x >= 0 && bounds.x + bounds.width <= width);
+      if (width === 320) await button.click();
+      else await button.press('Space');
+      const [nextX, nextY, nextScale] = await transform();
+      assert.ok(Math.abs(nextX - x - dx) < .01 && Math.abs(nextY - y - dy) < .01);
+      assert.equal(nextScale, scale);
+    }
+    assert.ok((await transform()).every((value, i) => Math.abs(value - initial[i]) < .01));
+    assert.deepEqual(await page.locator('.tile').evaluateAll(tiles => tiles.map(el => [el.style.left, el.style.top])), cards);
+    assert.equal(await page.locator('#details h2').textContent(), inspector);
+    await pan.press('Enter');
+    assert.equal(await page.getByRole('button', { name: 'Pan left', exact: true }).count(), 0);
+  }
+  console.log('PASS: keyboard and pointer pan controls move only the view, fit at 320 px, and leave the tab order when collapsed.');
+
   for (const [width, height] of [[320,700], [768,1024], [1280,800]]) {
     await page.setViewportSize({ width, height });
     const layout = await page.evaluate(() => ({ width: innerWidth, content: document.documentElement.scrollWidth,
@@ -269,6 +299,7 @@ try {
   assert.match(await page.locator('#status').textContent(), /No sample evidence has been substituted/);
   assert.equal(await page.locator('.tile').count(), 0);
   assert.equal(await page.locator('#save').isDisabled(), true);
+  assert.equal(await pan.isHidden(), true);
   assert.equal(await page.locator('#search').isDisabled(), true);
   assert.ok(await retry.evaluate(el => el.getBoundingClientRect().height >= 44), 'phone retry touch target');
   rejectCaseRequest = false;
@@ -280,6 +311,7 @@ try {
   assert.equal(await page.locator('.tile').count(), 3);
   assert.match(await page.locator('#citation-count').textContent(), /Showing 2 of 2 unique indexed citation URLs/);
   assert.equal(await page.locator('#search').isEnabled(), true);
+  assert.equal(await pan.isVisible(), true);
   assert.equal(failedCaseRequests, 1);
   console.log('PASS: native keyboard retry restores published fixture citations and search focus after an HTTP 503, without sample evidence.');
   assert.deepEqual(errors, [], 'no uncaught frontend exceptions');
