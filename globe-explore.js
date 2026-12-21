@@ -12,6 +12,8 @@
   if (![form, input, panel, title, summary, links, status, close].every(Boolean)) return;
   const globeArea = panel.closest('.globe-area');
   if (!globeArea) return;
+  let submittingShortcut = null;
+  let returnFocus = input;
 
   const lenses = {
     rabbit: {
@@ -77,6 +79,7 @@
       return;
     }
     input.setCustomValidity('');
+    returnFocus = submittingShortcut || input;
     const lens = classify(query);
     const data = lenses[lens] || {
       title: 'Explore a research topic',
@@ -103,7 +106,12 @@
     button.addEventListener('click', () => {
       input.value = button.dataset.globeTopic;
       input.setCustomValidity('');
-      form.requestSubmit();
+      submittingShortcut = button;
+      try {
+        form.requestSubmit();
+      } finally {
+        submittingShortcut = null;
+      }
     });
   }
 
@@ -111,7 +119,7 @@
     if (panel.hidden) return;
     panel.hidden = true;
     globeArea.classList.remove('globe-lens-open');
-    input.focus();
+    returnFocus.focus();
     status.textContent = 'Research lens closed. Search another topic.';
   }
 
