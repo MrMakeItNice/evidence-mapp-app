@@ -282,6 +282,55 @@ try {
   assert.equal(await page.locator('#search').isEnabled(), true);
   assert.equal(failedCaseRequests, 1);
   console.log('PASS: native keyboard retry restores published fixture citations and search focus after an HTTP 503, without sample evidence.');
+  const phone = await browser.newPage({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true });
+  phone.on('pageerror', error => errors.push(error.message));
+  await phone.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'https://board.example' && url.pathname === '/evidence-board.html') {
+      return route.fulfill({ contentType: 'text/html', body: html });
+    }
+    if (url.origin === 'https://board.example' && url.pathname === '/paper-trails-data.json') {
+      return route.fulfill({ json: { references } });
+    }
+    if (url.hostname === 'nxlffnplqdobfqxogmxo.supabase.co' && url.pathname === '/functions/v1/evidence-atlas/api/cases') {
+      return route.fulfill({ json: cases, headers: { 'access-control-allow-origin': '*' } });
+    }
+    if (url.pathname === '/favicon.ico') return route.fulfill({ status: 204 });
+    unexpected.push(route.request().url());
+    return route.abort();
+  });
+  await phone.goto('https://board.example/evidence-board.html#case=1');
+  await phone.locator('#fit-all').tap();
+  const touchSource = phone.getByRole('button', { name: /^Browser fixture citation; select/ });
+  const touchHeading = phone.locator('#details h2');
+  await touchSource.tap();
+  assert.equal(await touchHeading.textContent(), 'Browser fixture citation');
+  const arrival = await touchHeading.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return { focused: el === document.activeElement, top: box.top, bottom: box.bottom, height: innerHeight };
+  });
+  assert.ok(arrival.focused && arrival.top >= 0 && arrival.bottom <= arrival.height,
+    'a tap moves focus and the viewport to the inspector heading: ' + JSON.stringify(arrival));
+  assert.equal(await phone.locator('#details a').first().getAttribute('href'), references[0].url);
+  await phone.getByRole('button', { name: 'Find selected card on board' }).tap();
+  assert.equal(await touchSource.evaluate(el => el === document.activeElement), true);
+  assert.equal(await touchSource.getAttribute('aria-pressed'), 'true');
+
+  const otherCard = phone.getByRole('button', { name: /^Second page citation; select/ });
+  await otherCard.scrollIntoViewIfNeeded();
+  const target = await otherCard.boundingBox();
+  const x = target.x + target.width / 2, y = target.y + target.height / 2;
+  const initialPosition = await otherCard.evaluate(el => el.style.left);
+  const session = await phone.context().newCDPSession(phone);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + 32, y }] });
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  assert.notEqual(await otherCard.evaluate(el => el.style.left), initialPosition, 'drag still moves a card');
+  assert.equal(await touchHeading.textContent(), 'Browser fixture citation', 'drag does not open a different inspector');
+  assert.equal(await phone.evaluate(() => document.activeElement === document.querySelector('#details h2')), false);
+  await phone.close();
+  console.log('PASS: native phone tap reveals indexed details, Find selected card restores focus, and touch dragging does not open an inspector.');
+
   assert.deepEqual(errors, [], 'no uncaught frontend exceptions');
   assert.deepEqual(unexpected, [], 'all requests use fixtures; no production data or outgoing source requests');
   console.log('PASS: no uncaught page errors or unexpected requests.');
