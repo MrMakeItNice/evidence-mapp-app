@@ -16,6 +16,26 @@ function render(search){
   return {document,article,heading,notice,current,focusCalls};
 }
 
+test('story timelines expose a named ordered list in editorial reading order',()=>{
+  const history=['5th century CE','8th–10th centuries CE','1991'];
+  for(const [search,labels] of [
+    ['',history], ['?story=history',history], ['?story=missing',history],
+    ['?story=money',['Identify','Document','Correlate','Review']],
+    ['?story=mind',['Experience','Study','Compare','Apply']]
+  ]){
+    const {article}=render(search);
+    const index=article.children.findIndex(node=>node.id==='story-timeline');
+    assert.ok(index>=0);
+    const heading=article.children[index],list=article.children[index+1];
+    assert.equal(heading.tag,'h3');
+    assert.equal(list.tag,'ol');
+    assert.equal(list.attributes.role,'list');
+    assert.equal(list.attributes['aria-labelledby'],heading.id);
+    assert.ok(list.children.every(entry=>entry.tag==='li'&&entry.children[1].textContent));
+    assert.deepEqual(list.children.map(entry=>entry.children[0].textContent),labels);
+  }
+});
+
 test('known stories and default entry keep tab, headline and current issue selection aligned',()=>{
   for(const [search,title] of [['','Empires rise. Empires fall. What repeats?'],['?story=','Empires rise. Empires fall. What repeats?'],['?story=history','Empires rise. Empires fall. What repeats?'],['?story=money','Who funds what—and who benefits?'],['?story=mind','Mind, matter & meaning.']]){
     const page=render(search);
