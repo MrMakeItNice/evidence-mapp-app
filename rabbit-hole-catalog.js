@@ -167,7 +167,7 @@
     claimStatus.value = '';
   }
 
-  function openHashTopic() {
+  function openHashTopic(moveFocus = true) {
     let id;
     try { id = decodeURIComponent(window.location.hash.slice(1)); } catch { return; }
     if (!topics.some(topic => topic.id === id)) return;
@@ -179,8 +179,11 @@
     }
     if (!card) return;
     card.open = true;
-    card.querySelector('summary').focus({preventScroll: true});
-    card.scrollIntoView({block: 'start'});
+    if (moveFocus) {
+      card.querySelector('summary').focus({preventScroll: true});
+      card.scrollIntoView({block: 'start'});
+    }
+    return true;
   }
 
   function fillSelect(select, values, label) {
@@ -235,8 +238,9 @@
 
   async function load() {
     if (loading) return;
+    const retrying = !retry.hidden;
     loading = true;
-    retry.hidden = true;
+    retry.setAttribute('aria-disabled', 'true');
     filters.hidden = true;
     status.textContent = 'Loading the topic collection…';
     output.setAttribute('aria-busy', 'true');
@@ -259,7 +263,10 @@
       renderStatusDefinitions();
       filters.hidden = false;
       render();
-      openHashTopic();
+      const retryFocused = document.activeElement === retry;
+      const openedTopic = openHashTopic(!retrying || retryFocused);
+      if (retryFocused && !openedTopic) search.focus();
+      retry.hidden = true;
     } catch {
       collection = null;
       topics = [];
@@ -268,6 +275,7 @@
       retry.hidden = false;
     } finally {
       clearTimeout(timer);
+      retry.removeAttribute('aria-disabled');
       output.removeAttribute('aria-busy');
       loading = false;
     }
@@ -279,6 +287,6 @@
   claimStatus.addEventListener('change', render);
   clear.addEventListener('click', () => { clearFilters(); render(); search.focus(); });
   retry.addEventListener('click', load);
-  window.addEventListener('hashchange', openHashTopic);
+  window.addEventListener('hashchange', () => openHashTopic());
   load();
 })();
