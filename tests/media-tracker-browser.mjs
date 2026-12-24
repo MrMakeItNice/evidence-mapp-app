@@ -99,6 +99,8 @@ try{
   assert.equal(await staticEarth.isVisible(),false);
   const earth=page.locator('#earth');
   const zoomIn=page.locator('#globe-in');
+  const locationHint=page.locator('#geo-panel').getByText('Tap to inspect. Drag to rotate. Pinch or scroll to zoom.',{exact:true});
+  assert.equal(await locationHint.isVisible(),true);
   const explore=page.getByRole('link',{name:/Ready to explore/});
   await (mobile ? zoomIn : earth).focus();
   await page.evaluate(()=>{
@@ -111,6 +113,7 @@ try{
   assert.equal(await page.locator('#earth').evaluate(canvas=>getComputedStyle(canvas).opacity),'0');
   assert.equal(await earth.evaluate(canvas=>canvas.inert),true);
   assert.equal(await zoomIn.isVisible(),false);
+  assert.equal(await locationHint.isVisible(),false);
   assert.equal(await explore.evaluate(link=>link===document.activeElement),true);
   await page.evaluate(()=>window.testGlobeRecovery.restoreContext());
   await globeStatus.filter({hasText:'Interactive Earth ready'}).waitFor();
@@ -119,6 +122,7 @@ try{
   assert.equal(await page.locator('#earth').evaluate(canvas=>getComputedStyle(canvas).opacity),'1');
   assert.equal(await earth.evaluate(canvas=>canvas.inert),false);
   assert.equal(await zoomIn.isVisible(),true);
+  assert.equal(await locationHint.isVisible(),true);
   assert.equal(await explore.evaluate(link=>link===document.activeElement),true);
 
   unavailable=false;
